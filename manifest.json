@@ -1,0 +1,10 @@
+{
+  "name": "Boardgame Shelf",
+  "short_name": "BoardGames",
+  "description": "Offline & online party board game shelf with Tapple and Connections.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f3ede2",
+  "theme_color": "#f3ede2",
+  "orientation": "portrait-primary"
+}

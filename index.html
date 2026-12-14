@@ -1,0 +1,3446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#f3ede2" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>Boardgame Shelf</title>
+  <link rel="manifest" href="manifest.json" />
+  <style>
+    :root {
+      --paper: #f3ede2;
+      --paper-dark: #e6dfd1;
+      --card: #fffdf8;
+      --ink: #1d1a16;
+      --ink-soft: #5c554c;
+      --ink-faint: #8f867b;
+      --border: #1d1a16;
+      --shadow-col: #1d1a16;
+      --line: #d6cec0;
+      --topbar-bg: rgba(243, 237, 226, 0.95);
+      --dot-color: rgba(29, 26, 22, 0.08);
+      --key-bg: #fffdf8;
+      --key-used-bg: #e6dfd1;
+      --key-used-text: #a9a090;
+      --key-used-border: #b7ae9e;
+      --active-turn-bg: #fdf0cc;
+      --danger-bg: #fde8e4;
+      --danger-text: #a8331f;
+      --spec-left-bg: #e3eff1;
+      --spec-left-text: #163a47;
+      --spec-right-bg: #f8e5df;
+      --spec-right-text: #8c2d19;
+      --clue-bg: #fdf3d7;
+      --score-bg: #e3f2ea;
+      --teal-text: #163a47;
+      --red: #d4472f;
+      --red-dark: #a8331f;
+      --mustard: #e6a732;
+      --teal: #163a47;
+      --teal-mid: #277e8c;
+      --sage: #2e7d5b;
+      --radius: 14px;
+      --shadow-sm: 0 2px 0 var(--shadow-col);
+      --shadow: 0 4px 0 var(--shadow-col);
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    [data-theme="dark"] {
+      --paper: #191715;
+      --paper-dark: #12100e;
+      --card: #25221e;
+      --ink: #f3ede2;
+      --ink-soft: #b2a99c;
+      --ink-faint: #7a7267;
+      --border: #4a433b;
+      --shadow-col: #090807;
+      --line: #38332d;
+      --topbar-bg: rgba(25, 23, 21, 0.95);
+      --dot-color: rgba(243, 237, 226, 0.06);
+      --key-bg: #2e2a25;
+      --key-used-bg: #151311;
+      --key-used-text: #564f47;
+      --key-used-border: #2c2823;
+      --active-turn-bg: #3b301b;
+      --danger-bg: #3b1e1a;
+      --danger-text: #f3a496;
+      --spec-left-bg: #182d35;
+      --spec-left-text: #9bd0dc;
+      --spec-right-bg: #361f1a;
+      --spec-right-text: #f3b1a2;
+      --clue-bg: #342b17;
+      --score-bg: #193025;
+      --teal-text: #85c7d4;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      margin: 0;
+      padding: 0;
+      height: auto;
+      overflow-x: clip;
+      overflow-y: auto;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--paper);
+      background-image: radial-gradient(var(--dot-color) 1px, transparent 1px);
+      background-size: 20px 20px;
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      min-height: 100dvh;
+      overflow-x: clip;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select, textarea {
+      font: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+      touch-action: manipulation;
+    }
+
+    .app-shell {
+      max-width: 560px;
+      margin: 0 auto;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      padding-top: var(--safe-top);
+      padding-bottom: calc(14px + var(--safe-bottom));
+    }
+
+    /* Top Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 10px 12px;
+      background: var(--topbar-bg);
+      backdrop-filter: blur(8px);
+      border-bottom: 2px solid var(--border);
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 900;
+      font-size: 1rem;
+      letter-spacing: -0.025em;
+      white-space: nowrap;
+      min-width: 0;
+      overflow: hidden;
+    }
+    .brand span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-mark {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      background: var(--ink);
+      color: var(--card);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      height: 34px;
+      min-width: 34px;
+      padding: 0 10px;
+      border-radius: 9px;
+      background: var(--card);
+      border: 2px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--ink);
+      white-space: nowrap;
+      transition: transform 0.08s ease, box-shadow 0.08s ease;
+    }
+
+    .icon-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 0 0 var(--shadow-col);
+    }
+
+    @media (max-width: 380px) {
+      .brand-mark { display: none; }
+      .icon-btn { padding: 0 8px; font-size: 0.75rem; }
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--ink-faint);
+      border: 1.5px solid var(--ink);
+      flex-shrink: 0;
+    }
+    .status-dot.online { background: var(--sage); }
+    .status-dot.room { background: var(--teal-mid); }
+    .status-dot.offline { background: var(--mustard); }
+
+    /* Main Content */
+    .view {
+      display: none;
+      flex: 1;
+      padding: 12px;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .view.active { display: flex; }
+
+    /* Cards & Panels */
+    .card {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 13px;
+      box-shadow: var(--shadow);
+    }
+
+    .section-title {
+      font-size: 0.7rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--ink-soft);
+      margin: 0 0 8px 0;
+    }
+
+    /* Hub Header (compact, editorial, no SaaS fluff) */
+    .shelf-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 2px 2px 0;
+    }
+    .shelf-header h1 {
+      margin: 0;
+      font-size: 1.45rem;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      line-height: 1.05;
+    }
+    .shelf-meta {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      color: var(--ink);
+    }
+
+    /* Game Slots Grid */
+    .games-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    @media (max-width: 310px) {
+      .games-grid { grid-template-columns: 1fr; }
+    }
+
+    .game-slot {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      text-align: left;
+      padding: 0;
+      border-radius: var(--radius);
+      background: var(--card);
+      border: 2px solid var(--border);
+      box-shadow: var(--shadow);
+      transition: transform 0.08s ease, box-shadow 0.08s ease;
+      overflow: hidden;
+    }
+
+    .game-slot.playable:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 var(--shadow-col);
+    }
+
+    .game-art {
+      height: 74px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-bottom: 2px solid var(--border);
+      position: relative;
+      overflow: hidden;
+    }
+    .tapple-card .game-art {
+      background: var(--red);
+    }
+    .connections-card .game-art {
+      background: var(--teal);
+    }
+
+    .game-body {
+      padding: 10px 11px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex: 1;
+    }
+
+    .game-slot h3 {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+    }
+
+    .game-slot p {
+      margin: 0;
+      font-size: 0.76rem;
+      color: var(--ink-soft);
+      line-height: 1.3;
+    }
+
+    .game-tag {
+      margin-top: auto;
+      padding-top: 6px;
+      align-self: flex-start;
+      font-size: 0.66rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: var(--paper);
+      border: 1.5px solid var(--ink);
+      color: var(--ink);
+      margin-top: 8px;
+    }
+
+    .game-slot.empty-slot {
+      border-style: dashed;
+      border-color: var(--ink-faint);
+      background: transparent;
+      box-shadow: none;
+      min-height: 92px;
+      padding: 12px;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      cursor: default;
+      gap: 3px;
+    }
+    .slot-num {
+      font-size: 0.7rem;
+      font-weight: 900;
+      letter-spacing: 0.12em;
+      color: var(--ink-faint);
+      text-transform: uppercase;
+    }
+
+    /* Mini tile artwork on Tapple card */
+    .mini-tiles {
+      display: flex;
+      gap: 6px;
+    }
+    .mini-tile {
+      width: 34px;
+      height: 36px;
+      border-radius: 7px;
+      background: #fbf7ef;
+      border: 2px solid var(--ink);
+      box-shadow: 0 3px 0 var(--ink);
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 1.05rem;
+      color: var(--ink);
+    }
+    .mini-tile.pressed {
+      background: #e6dfd1;
+      color: #9e9587;
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 var(--ink);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-height: 46px;
+      padding: 10px 16px;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      font-weight: 800;
+      font-size: 0.92rem;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, opacity 0.15s ease;
+    }
+    .btn:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: 0 0 0 var(--shadow-col);
+    }
+    .btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .btn-primary {
+      background: var(--red);
+      color: #fffdf8;
+    }
+    .btn-blue {
+      background: var(--teal);
+      color: #fffdf8;
+    }
+    .btn-success {
+      background: var(--sage);
+      color: #fffdf8;
+    }
+    .btn-danger {
+      background: var(--danger-bg);
+      color: var(--danger-text);
+    }
+    .btn-secondary {
+      background: var(--card);
+      color: var(--ink);
+    }
+    .btn-sm {
+      min-height: 36px;
+      padding: 6px 12px;
+      font-size: 0.82rem;
+      border-radius: 10px;
+    }
+    .btn-block { width: 100%; }
+
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .btn-row > .btn { flex: 1; min-width: 115px; }
+
+    /* Inputs & Form Controls */
+    .input {
+      width: 100%;
+      min-height: 42px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: var(--paper);
+      border: 2px solid var(--border);
+      color: var(--ink);
+      outline: none;
+      font-weight: 600;
+    }
+    .input:focus {
+      background: var(--card);
+      box-shadow: 0 0 0 3px rgba(39, 126, 140, 0.22);
+    }
+
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px 12px;
+      padding: 10px 0;
+      border-bottom: 1.5px solid var(--line);
+    }
+    .setting-row:last-child { border-bottom: none; padding-bottom: 0; }
+    .setting-label {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      flex: 1 1 155px;
+      min-width: 0;
+    }
+    .setting-label strong { font-size: 0.9rem; }
+    .setting-label span { font-size: 0.76rem; color: var(--ink-soft); }
+
+    /* Segmented Control */
+    .segmented {
+      display: inline-flex;
+      background: var(--paper);
+      border: 2px solid var(--ink);
+      border-radius: 10px;
+      padding: 2px;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+    .segmented button {
+      padding: 6px 11px;
+      border-radius: 7px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--ink-soft);
+      transition: background 0.12s, color 0.12s;
+    }
+    .segmented button.active {
+      background: var(--ink);
+      color: var(--card);
+    }
+
+    /* Toggle Switch */
+    .switch {
+      position: relative;
+      width: 48px;
+      height: 28px;
+      flex-shrink: 0;
+    }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .switch-track {
+      position: absolute;
+      inset: 0;
+      border-radius: 999px;
+      background: var(--paper-dark);
+      border: 2px solid var(--ink);
+      transition: background 0.18s;
+      cursor: pointer;
+    }
+    .switch-track::after {
+      content: "";
+      position: absolute;
+      left: 2px;
+      top: 2px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--card);
+      border: 2px solid var(--ink);
+      transition: transform 0.18s;
+    }
+    .switch input:checked + .switch-track { background: var(--sage); }
+    .switch input:checked + .switch-track::after { transform: translateX(20px); }
+
+    /* Player Roster */
+    .player-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .player-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 10px 5px 8px;
+      border-radius: 999px;
+      background: var(--paper);
+      border: 1.5px solid var(--border);
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+    .player-chip.active-turn {
+      background: var(--active-turn-bg);
+      border-width: 2px;
+      box-shadow: 0 2px 0 var(--shadow-col);
+    }
+    .player-chip.eliminated {
+      opacity: 0.42;
+      text-decoration: line-through;
+      border-style: dashed;
+    }
+    .player-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      border: 1.5px solid var(--ink);
+      flex-shrink: 0;
+    }
+    .player-score-badge {
+      background: var(--ink);
+      color: var(--card);
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+    .chip-remove {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      color: var(--ink-soft);
+      font-size: 0.95rem;
+      font-weight: 800;
+    }
+    .chip-remove:hover { background: #fde8e4; color: var(--red-dark); }
+
+    /* ================= TAPPLE STYLES ================= */
+    .category-banner {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      text-align: center;
+    }
+    .category-eyebrow {
+      background: var(--red);
+      color: #fffdf8;
+      padding: 6px 12px;
+      font-size: 0.7rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      border-bottom: 2px solid var(--border);
+    }
+    .category-inner {
+      padding: 11px 12px 10px;
+    }
+    .category-text {
+      font-size: 1.22rem;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      margin: 0;
+    }
+
+    .tapple-hud {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .timer-bar-wrap {
+      width: 100%;
+      height: 14px;
+      border-radius: 999px;
+      background: var(--paper-dark);
+      overflow: hidden;
+      border: 2px solid var(--ink);
+    }
+    .timer-bar-fill {
+      height: 100%;
+      width: 100%;
+      background: var(--sage);
+      transition: width 0.08s linear, background 0.2s;
+    }
+    .timer-bar-fill.urgent {
+      background: var(--red);
+    }
+    .timer-bar-fill.mystery {
+      background: repeating-linear-gradient(
+        -45deg,
+        var(--mustard),
+        var(--mustard) 10px,
+        #d69422 10px,
+        #d69422 20px
+      );
+      animation: pulseBar 0.9s infinite alternate;
+    }
+    @keyframes pulseBar {
+      from { opacity: 0.65; }
+      to { opacity: 1; }
+    }
+
+    .timer-num {
+      font-variant-numeric: tabular-nums;
+      font-size: 1.3rem;
+      font-weight: 900;
+      min-width: 48px;
+      text-align: right;
+    }
+    .timer-num.urgent { color: var(--red); }
+
+    .letter-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 7px;
+    }
+    .letter-grid.full-26 {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .letter-grid.full-26 .letter-key[data-letter="Y"] {
+      grid-column: 3;
+    }
+    .letter-grid.full-26 .letter-key[data-letter="Z"] {
+      grid-column: 4;
+    }
+
+    /* Physical mechanical keycap feel — compact height so full board fits on 1 phone screen */
+    .letter-key {
+      height: 48px;
+      border-radius: 11px;
+      background: var(--key-bg);
+      border: 2px solid var(--border);
+      border-bottom: 5px solid var(--shadow-col);
+      font-size: 1.22rem;
+      font-weight: 900;
+      color: var(--ink);
+      display: grid;
+      place-items: center;
+      transition: transform 0.06s ease, border-bottom-width 0.06s ease, background 0.12s ease;
+      user-select: none;
+    }
+    .letter-grid.full-26 .letter-key {
+      height: 43px;
+      font-size: 1.12rem;
+    }
+    .letter-key:active:not(:disabled) {
+      transform: translateY(3px);
+      border-bottom-width: 2px;
+    }
+    .letter-key.used {
+      background: var(--key-used-bg);
+      border-color: var(--key-used-border);
+      border-bottom-width: 2px;
+      color: var(--key-used-text);
+      transform: translateY(3px);
+      cursor: not-allowed;
+    }
+    .letter-key.just-used {
+      animation: popUsed 0.3s ease;
+    }
+    @keyframes popUsed {
+      0% { background: var(--mustard); color: #1d1a16; }
+      100% { background: var(--key-used-bg); color: var(--key-used-text); }
+    }
+
+    .overtime-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--red);
+      border: 1.5px solid var(--ink);
+      color: #fffdf8;
+      font-size: 0.74rem;
+      font-weight: 900;
+      letter-spacing: 0.05em;
+    }
+
+    /* ================= CONNECTIONS (WAVELENGTH) STYLES ================= */
+    .spectrum-card {
+      display: grid;
+      grid-template-columns: 1fr 2px 1fr;
+      align-items: stretch;
+      border-radius: var(--radius);
+      border: 2px solid var(--border);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      background: var(--card);
+    }
+    .spectrum-divider {
+      background: var(--border);
+    }
+    .spectrum-side {
+      padding: 10px 11px;
+      font-size: 0.88rem;
+      font-weight: 800;
+      line-height: 1.22;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 2px;
+    }
+    .spectrum-side.left {
+      text-align: left;
+      background: var(--spec-left-bg);
+      color: var(--spec-left-text);
+    }
+    .spectrum-side.right {
+      text-align: right;
+      background: var(--spec-right-bg);
+      color: var(--spec-right-text);
+    }
+    .spectrum-dir {
+      font-size: 0.62rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      opacity: 0.7;
+    }
+
+    .console-frame {
+      background: var(--teal);
+      border: 2px solid var(--border);
+      border-radius: 18px;
+      padding: 12px 10px 8px;
+      box-shadow: var(--shadow);
+    }
+
+    .dial-container {
+      position: relative;
+      width: 100%;
+      max-width: 360px;
+      margin: 0 auto;
+      user-select: none;
+      touch-action: none;
+    }
+    .dial-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      overflow: visible;
+    }
+
+    .clue-display {
+      text-align: center;
+      padding: 11px 14px;
+      border-radius: 12px;
+      background: var(--clue-bg);
+      border: 2px solid var(--border);
+      box-shadow: var(--shadow-sm);
+    }
+    .clue-display small {
+      display: block;
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--ink-soft);
+      font-weight: 800;
+      margin-bottom: 2px;
+    }
+    .clue-display strong {
+      font-size: 1.2rem;
+      color: var(--ink);
+    }
+
+    .privacy-box {
+      text-align: center;
+      padding: 18px 14px;
+      border-radius: 12px;
+      background: var(--paper);
+      border: 2px dashed var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .score-banner {
+      text-align: center;
+      padding: 13px;
+      border-radius: 12px;
+      background: var(--score-bg);
+      border: 2px solid var(--border);
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(10, 9, 8, 0.68);
+      backdrop-filter: blur(3px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 12px;
+    }
+    @media (min-width: 560px) {
+      .modal-backdrop { align-items: center; }
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 480px;
+      max-height: 86dvh;
+      overflow-y: auto;
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 8px 0 var(--shadow-col);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid var(--line);
+    }
+    .modal-header h2 {
+      margin: 0;
+      font-size: 1.12rem;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+    }
+
+    /* Lists inside settings */
+    .custom-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 170px;
+      overflow-y: auto;
+    }
+    .custom-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: var(--paper);
+      border: 1.5px solid var(--ink);
+      font-size: 0.84rem;
+      font-weight: 600;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(20px + var(--safe-bottom));
+      transform: translateX(-50%) translateY(16px);
+      background: var(--ink);
+      color: var(--card);
+      border: 2px solid var(--ink);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 800;
+      box-shadow: 0 6px 18px rgba(29, 26, 22, 0.28);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s, transform 0.18s;
+      z-index: 120;
+      white-space: nowrap;
+      max-width: 92vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .room-code-box {
+      font-size: 2rem;
+      font-weight: 900;
+      letter-spacing: 0.24em;
+      text-align: center;
+      padding: 12px;
+      border-radius: 12px;
+      background: var(--paper);
+      border: 2px solid var(--border);
+      color: var(--teal-text);
+      user-select: all;
+    }
+
+    .muted { color: var(--ink-soft); font-size: 0.84rem; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- TOP BAR -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button id="btn-home" class="icon-btn hidden" aria-label="Back to shelf">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+          Shelf
+        </button>
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.3" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.3" fill="currentColor"/><circle cx="15.5" cy="8.5" r="1.3" fill="currentColor"/><circle cx="8.5" cy="15.5" r="1.3" fill="currentColor"/></svg>
+          </div>
+          <span id="topbar-title">Boardgame Shelf</span>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button id="btn-theme" class="icon-btn" title="Toggle dark theme" aria-label="Toggle dark theme">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+        <button id="btn-sound" class="icon-btn" title="Toggle sound" aria-label="Toggle sound">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+        </button>
+        <button id="btn-online" class="icon-btn" title="Online / Offline Room">
+          <span id="net-dot" class="status-dot offline"></span>
+          <span id="net-label">Pass &amp; Play</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- ================= HUB VIEW ================= -->
+    <main id="view-hub" class="view active">
+      <div class="shelf-header">
+        <div>
+          <div class="section-title" style="margin-bottom:4px;">Tabletop Collection</div>
+          <h1>Game Shelf</h1>
+        </div>
+        <div class="shelf-meta">
+          <span class="pill" id="hub-mode-pill">Pass &amp; Play</span>
+          <span class="pill" id="hub-players-pill">2 Players</span>
+        </div>
+      </div>
+
+      <!-- Player Roster Card -->
+      <section class="card" id="hub-roster-card" style="padding:13px 14px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:9px;">
+          <h2 class="section-title" style="margin:0;">Players</h2>
+          <span class="muted" id="roster-hint" style="font-size:0.78rem; font-weight:700;">Same device</span>
+        </div>
+        <div class="player-chips" id="hub-player-chips"></div>
+        <div id="local-player-add" style="display:flex; gap:8px; margin-top:11px;">
+          <input id="new-player-input" class="input" type="text" maxlength="16" placeholder="Add player name..." />
+          <button id="btn-add-player" class="btn btn-secondary btn-sm" style="flex-shrink:0;">+ Add</button>
+        </div>
+      </section>
+
+      <!-- Game Slots Grid -->
+      <section>
+        <h2 class="section-title">Select a Game</h2>
+        <div class="games-grid" id="games-grid">
+          <!-- Populated by JS from GAMES registry -->
+        </div>
+      </section>
+    </main>
+
+    <!-- ================= GAME 1: TAPPLE VIEW ================= -->
+    <main id="view-tapple" class="view">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+        <div style="display:flex; align-items:center; gap:7px;">
+          <span class="pill" id="tapple-round-pill">Round 1</span>
+          <span class="overtime-badge hidden" id="tapple-overtime-badge">OVERTIME ×2</span>
+        </div>
+        <div style="display:flex; gap:6px;">
+          <button id="btn-tapple-rules" class="icon-btn">Rules</button>
+          <button id="btn-tapple-settings" class="icon-btn">Settings</button>
+        </div>
+      </div>
+
+      <!-- Scoreboard & Turn Indicator -->
+      <div class="card" style="padding:11px 12px;">
+        <div class="player-chips" id="tapple-players"></div>
+      </div>
+
+      <!-- Printed Category Card -->
+      <div class="category-banner">
+        <div class="category-eyebrow" id="tapple-category-source">CATEGORY</div>
+        <div class="category-inner">
+          <p class="category-text" id="tapple-category-text">Tap "Start Round" to draw a category</p>
+          <div style="margin-top:10px; display:flex; justify-content:center;">
+            <button id="btn-tapple-reroll" class="btn btn-secondary btn-sm">Shuffle Category</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Timer & Active Turn -->
+      <div class="card" style="padding:13px 14px; display:flex; flex-direction:column; gap:9px;">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <strong id="tapple-turn-label" style="font-size:0.96rem;">Ready to play</strong>
+          <span class="muted" id="tapple-letters-left" style="font-size:0.78rem; font-weight:700;">26 letters left</span>
+        </div>
+        <div class="tapple-hud">
+          <div class="timer-bar-wrap">
+            <div class="timer-bar-fill" id="tapple-timer-bar"></div>
+          </div>
+          <div class="timer-num" id="tapple-timer-num">10.0</div>
+        </div>
+      </div>
+
+      <!-- Letter Wheel Grid -->
+      <div class="letter-grid" id="tapple-letter-grid"></div>
+
+      <!-- Controls -->
+      <div class="btn-row" id="tapple-controls">
+        <button id="btn-tapple-start" class="btn btn-primary">Start Round</button>
+        <button id="btn-tapple-pause" class="btn btn-secondary hidden">Pause</button>
+        <button id="btn-tapple-undo" class="btn btn-secondary hidden">Undo</button>
+        <button id="btn-tapple-challenge" class="btn btn-danger hidden">Mark Out</button>
+      </div>
+    </main>
+
+    <!-- ================= GAME 2: CONNECTIONS (WAVELENGTH) VIEW ================= -->
+    <main id="view-connections" class="view">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+        <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap;">
+          <span class="pill" id="conn-round-pill">Round 1</span>
+          <span class="pill" id="conn-mode-badge">Single Score</span>
+        </div>
+        <div style="display:flex; gap:6px;">
+          <button id="btn-conn-rules" class="icon-btn">Rules</button>
+          <button id="btn-conn-settings" class="icon-btn">Settings</button>
+        </div>
+      </div>
+
+      <!-- Scoreboard (Shared or Separate) -->
+      <div class="card" style="padding:11px 14px;" id="conn-scoreboard-card">
+        <div id="conn-shared-score-wrap" style="display:flex; justify-content:space-between; align-items:center;">
+          <div>
+            <div class="section-title" style="margin:0 0 2px;">Team Score</div>
+            <div style="font-size:1.55rem; font-weight:900; color:var(--teal-text); font-variant-numeric:tabular-nums;" id="conn-shared-score">0 pts</div>
+          </div>
+          <div style="text-align:right;">
+            <div class="muted" id="conn-coop-cards-left" style="font-size:0.78rem; font-weight:700;">7 cards left</div>
+            <div id="conn-psychic-label" style="font-size:0.86rem; font-weight:800; color:var(--ink);">Psychic: Player 1</div>
+          </div>
+        </div>
+        <div id="conn-separate-score-wrap" class="hidden">
+          <div class="player-chips" id="conn-players-chips"></div>
+        </div>
+      </div>
+
+      <!-- Split Two-Tone Spectrum Card -->
+      <div class="spectrum-card">
+        <div class="spectrum-side left">
+          <span class="spectrum-dir">&larr; Left</span>
+          <span id="conn-left-label">Hot</span>
+        </div>
+        <div class="spectrum-divider"></div>
+        <div class="spectrum-side right">
+          <span class="spectrum-dir">Right &rarr;</span>
+          <span id="conn-right-label">Cold</span>
+        </div>
+      </div>
+
+      <!-- Clue Banner (when given) -->
+      <div class="clue-display hidden" id="conn-clue-display">
+        <small id="conn-clue-by">Psychic's Clue</small>
+        <strong id="conn-clue-text"></strong>
+      </div>
+
+      <!-- Retro Physical Semicircle Dial Console -->
+      <div class="console-frame">
+        <div class="dial-container" id="dial-container">
+          <svg id="dial-svg" class="dial-svg" viewBox="0 0 400 225" aria-label="Spectrum Dial">
+            <defs>
+              <clipPath id="semicircle-clip">
+                <path d="M 35 195 A 165 165 0 0 1 365 195 Z" />
+              </clipPath>
+            </defs>
+
+            <!-- Recessed Bezel Rim -->
+            <path d="M 27 195 A 173 173 0 0 1 373 195" fill="none" stroke="#0d2630" stroke-width="10" stroke-linecap="round" />
+
+            <!-- Warm Cream Dial Face -->
+            <path d="M 35 195 A 165 165 0 0 1 365 195 Z" fill="#f7f1e3" />
+
+            <!-- Target Scoring Wedges (authentic Wavelength palette) -->
+            <g id="dial-target-group" clip-path="url(#semicircle-clip)">
+              <path id="wedge-2-left" fill="#e6a732" />
+              <path id="wedge-3-left" fill="#de683e" />
+              <path id="wedge-4-center" fill="#277e8c" />
+              <path id="wedge-3-right" fill="#de683e" />
+              <path id="wedge-2-right" fill="#e6a732" />
+              <!-- Score numbers rendered dynamically -->
+              <g id="wedge-labels" font-weight="900" font-size="13" fill="#1d1a16" text-anchor="middle" dominant-baseline="central"></g>
+            </g>
+
+            <!-- Printed Tick Marks -->
+            <g id="dial-ticks" stroke="rgba(29,26,22,0.28)" stroke-width="1.5"></g>
+
+            <!-- Sliding Physical Shutter (covers target when hidden) -->
+            <g clip-path="url(#semicircle-clip)">
+              <g id="dial-shutter-group" style="transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease; transform-origin: 200px 195px;">
+                <path d="M 35 195 A 165 165 0 0 1 365 195 Z" fill="#1f4e5f" />
+                <path d="M 65 195 A 135 135 0 0 1 335 195" fill="none" stroke="rgba(247,241,227,0.16)" stroke-width="2" />
+                <path d="M 95 195 A 105 105 0 0 1 305 195" fill="none" stroke="rgba(247,241,227,0.12)" stroke-width="2" />
+                <text x="200" y="138" text-anchor="middle" fill="#e3eff1" font-size="12" font-weight="900" letter-spacing="3">HIDDEN</text>
+              </g>
+            </g>
+
+            <!-- Inner Ink Ring -->
+            <path d="M 35 195 A 165 165 0 0 1 365 195" fill="none" stroke="#1d1a16" stroke-width="2.5" />
+
+            <!-- Previous / Other Players' Locked Needles (Separate mode reveal) -->
+            <g id="dial-other-needles"></g>
+
+            <!-- Active Draggable Crimson Pointer Needle -->
+            <g id="dial-needle-group" style="cursor: grab;">
+              <line id="dial-needle-line" x1="200" y1="195" x2="200" y2="34" stroke="#c9382b" stroke-width="6.5" stroke-linecap="round" />
+              <circle id="dial-needle-knob" cx="200" cy="40" r="10" fill="#c9382b" stroke="#fffdf8" stroke-width="2.5" />
+            </g>
+
+            <!-- Console Base Bar -->
+            <line x1="20" y1="195" x2="380" y2="195" stroke="#1d1a16" stroke-width="6" stroke-linecap="round" />
+
+            <!-- Center Physical Pivot Knob -->
+            <circle cx="200" cy="195" r="22" fill="#c9382b" stroke="#1d1a16" stroke-width="3" />
+            <circle cx="200" cy="195" r="9" fill="#f7f1e3" stroke="#1d1a16" stroke-width="2" />
+
+            <text x="34" y="216" fill="#d3e4e8" font-size="10" font-weight="800" letter-spacing="1">LEFT</text>
+            <text x="366" y="216" text-anchor="end" fill="#f5cfc4" font-size="10" font-weight="800" letter-spacing="1">RIGHT</text>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Phase Action Panel -->
+      <div id="conn-action-panel" class="card" style="display:flex; flex-direction:column; gap:12px;">
+        <!-- Dynamically rendered per phase -->
+      </div>
+    </main>
+  </div>
+
+  <!-- ================= ONLINE / OFFLINE MODAL ================= -->
+  <div id="modal-online" class="modal-backdrop">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2>Multiplayer Mode</h2>
+        <button class="icon-btn" data-close-modal="modal-online" aria-label="Close">&times;</button>
+      </div>
+
+      <div id="online-status-banner" style="padding:12px; border-radius:10px; background:var(--paper); border:1.5px solid var(--ink);">
+        <strong id="online-banner-title">Offline Pass &amp; Play</strong>
+        <p class="muted" id="online-banner-desc" style="margin:4px 0 0;">Everyone plays on this device. No internet needed.</p>
+      </div>
+
+      <!-- Not in room UI -->
+      <div id="online-lobby-forms" style="display:flex; flex-direction:column; gap:12px;">
+        <div>
+          <label class="section-title" style="display:block;">Your Name</label>
+          <input id="online-my-name" class="input" type="text" maxlength="16" placeholder="Enter your name" />
+        </div>
+
+        <div class="btn-row">
+          <button id="btn-host-room" class="btn btn-blue">Host Online Room</button>
+        </div>
+
+        <div style="display:flex; align-items:center; gap:8px;">
+          <hr style="flex:1; border:none; border-top:1.5px solid var(--line);" />
+          <span class="muted" style="font-size:0.74rem; font-weight:800; letter-spacing:0.08em;">OR JOIN A ROOM</span>
+          <hr style="flex:1; border:none; border-top:1.5px solid var(--line);" />
+        </div>
+
+        <div style="display:flex; gap:8px;">
+          <input id="join-room-code" class="input" type="text" maxlength="6" placeholder="Room code (e.g. ABCD)" style="text-transform:uppercase; font-weight:800; letter-spacing:0.12em;" />
+          <button id="btn-join-room" class="btn btn-primary" style="flex-shrink:0;">Join</button>
+        </div>
+      </div>
+
+      <!-- Active room UI -->
+      <div id="online-room-active" class="hidden" style="display:flex; flex-direction:column; gap:12px;">
+        <div class="room-code-box" id="active-room-code">----</div>
+        <div class="btn-row">
+          <button id="btn-copy-link" class="btn btn-secondary btn-sm">Copy Invite Link</button>
+          <button id="btn-leave-room" class="btn btn-danger btn-sm">Leave Room</button>
+        </div>
+        <div>
+          <div class="section-title">Connected Players</div>
+          <div class="player-chips" id="online-room-players"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= TAPPLE SETTINGS MODAL ================= -->
+  <div id="modal-tapple-settings" class="modal-backdrop">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2>Tapple Settings</h2>
+        <button class="icon-btn" data-close-modal="modal-tapple-settings" aria-label="Close">&times;</button>
+      </div>
+
+      <div class="setting-row">
+        <div class="setting-label">
+          <strong>Timer Mode</strong>
+          <span>Fixed countdown or random surprise time</span>
+        </div>
+        <div class="segmented" id="tapple-timer-mode-seg">
+          <button data-val="fixed" class="active">Fixed</button>
+          <button data-val="random">Random</button>
+        </div>
+      </div>
+
+      <div id="tapple-fixed-time-row" class="setting-row">
+        <div class="setting-label">
+          <strong>Seconds per Turn</strong>
+          <span>Official Tapple uses 10 seconds</span>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <input id="tapple-fixed-sec" type="range" min="4" max="30" value="10" style="width:110px; accent-color:var(--red);" />
+          <strong id="tapple-fixed-sec-val" style="min-width:34px; text-align:right;">10s</strong>
+        </div>
+      </div>
+
+      <div id="tapple-random-time-row" class="setting-row hidden">
+        <div class="setting-label">
+          <strong>Random Range (sec)</strong>
+          <span>Min – Max seconds per turn</span>
+        </div>
+        <div style="display:flex; align-items:center; gap:6px;">
+          <input id="tapple-rand-min" class="input" type="number" min="3" max="20" value="5" style="width:62px; min-height:36px; padding:6px 8px; text-align:center;" />
+          <span>to</span>
+          <input id="tapple-rand-max" class="input" type="number" min="5" max="40" value="15" style="width:62px; min-height:36px; padding:6px 8px; text-align:center;" />
+        </div>
+      </div>
+
+      <div id="tapple-hide-timer-row" class="setting-row hidden">
+        <div class="setting-label">
+          <strong>Hide Random Countdown</strong>
+          <span>Hides exact time so nobody knows when it buzzes</span>
+        </div>
+        <label class="switch">
+          <input id="tapple-hide-timer" type="checkbox" checked />
+          <span class="switch-track"></span>
+        </label>
+      </div>
+
+      <div class="setting-row">
+        <div class="setting-label">
+          <strong>Letter Wheel</strong>
+          <span>Classic 20 (no Q, U, V, X, Y, Z) or Full 26</span>
+        </div>
+        <div class="segmented" id="tapple-wheel-seg">
+          <button data-val="26" class="active">Full 26</button>
+          <button data-val="20">Classic 20</button>
+        </div>
+      </div>
+
+      <div class="setting-row">
+        <div class="setting-label">
+          <strong>Points to Win Game</strong>
+          <span>Official Tapple: first to 3 category points</span>
+        </div>
+        <select id="tapple-win-target" class="input" style="width:94px; min-height:36px; padding:6px 10px;">
+          <option value="3" selected>3 pts</option>
+          <option value="5">5 pts</option>
+          <option value="7">7 pts</option>
+          <option value="99">Endless</option>
+        </select>
+      </div>
+
+      <div class="setting-row">
+        <div class="setting-label">
+          <strong>Category Deck</strong>
+          <span>Use built-in, custom, or both</span>
+        </div>
+        <div class="segmented" id="tapple-deck-seg">
+          <button data-val="both" class="active">Both</button>
+          <button data-val="custom">Custom</button>
+        </div>
+      </div>
+
+      <!-- Custom Categories Manager -->
+      <div style="display:flex; flex-direction:column; gap:8px; padding-top:6px;">
+        <div class="section-title" style="margin:0;">Custom Categories</div>
+        <div style="display:flex; gap:8px;">
+          <input id="tapple-custom-input" class="input" type="text" maxlength="60" placeholder="e.g. Video Game Characters" />
+          <button id="btn-tapple-add-cat" class="btn btn-primary btn-sm" style="flex-shrink:0;">+ Add</button>
+        </div>
+        <div class="custom-list" id="tapple-custom-list"></div>
+      </div>
+
+      <div class="btn-row">
+        <button id="btn-tapple-reset-scores" class="btn btn-danger btn-sm">Reset Scores</button>
+        <button class="btn btn-primary btn-sm" data-close-modal="modal-tapple-settings">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= CONNECTIONS SETTINGS MODAL ================= -->
+  <div id="modal-conn-settings" class="modal-backdrop">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2>Connections Settings</h2>
+        <button class="icon-btn" data-close-modal="modal-conn-settings" aria-label="Close">&times;</button>
+      </div>
+
+      <div class="setting-row">
+        <div class="setting-label">
+          <strong>Scoring Mode</strong>
+          <span>Single team score or separate per player</span>
+        </div>
+        <div class="segmented" id="conn-score-mode-seg">
+          <button data-val="shared" class="active">Single Score</button>
+          <button data-val="separate">Separate</button>
+        </div>
+      </div>
+
+      <div id="conn-coop-length-row" class="setting-row">
+        <div class="setting-label">
+          <strong>Shared Game Length</strong>
+          <span>Official Co-op: 7 cards (+1 bonus card on bullseye)</span>
+        </div>
+        <div class="segmented" id="conn-coop-len-seg">
+          <button data-val="7" class="active">7 Cards</button>
+          <button data-val="0">Endless</button>
+        </div>
+      </div>
+
+      <!-- Custom Spectrums -->
+      <div style="display:flex; flex-direction:column; gap:8px; padding-top:6px;">
+        <div class="section-title" style="margin:0;">Add Custom Spectrum</div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <input id="conn-custom-left" class="input" type="text" maxlength="36" placeholder="Left side (e.g. Weak)" />
+          <input id="conn-custom-right" class="input" type="text" maxlength="36" placeholder="Right side (e.g. Strong)" />
+        </div>
+        <button id="btn-conn-add-spec" class="btn btn-blue btn-sm">+ Add Custom Spectrum</button>
+        <div class="custom-list" id="conn-custom-list"></div>
+      </div>
+
+      <div class="btn-row">
+        <button id="btn-conn-reset" class="btn btn-danger btn-sm">Reset Match</button>
+        <button class="btn btn-blue btn-sm" data-close-modal="modal-conn-settings">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= RULES MODAL ================= -->
+  <div id="modal-rules" class="modal-backdrop">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 id="rules-modal-title">How to Play</h2>
+        <button class="icon-btn" data-close-modal="modal-rules" aria-label="Close">&times;</button>
+      </div>
+      <div id="rules-modal-body" style="font-size:0.9rem; line-height:1.55; color:var(--ink-soft);"></div>
+      <button class="btn btn-secondary btn-block" data-close-modal="modal-rules">Got it</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+  (() => {
+    'use strict';
+
+    /* =========================================================================
+       1. CONFIGURATION & GAME REGISTRY (Add new board games here!)
+       ========================================================================= */
+    const GAMES = [
+      {
+        id: 'tapple',
+        title: 'Tapple',
+        subtitle: 'Call an item in the category and lock its letter before time runs out.',
+        tag: 'Word Race',
+        cardClass: 'tapple-card',
+        art: `
+          <div class="mini-tiles" aria-hidden="true">
+            <span class="mini-tile">T</span>
+            <span class="mini-tile pressed">A</span>
+            <span class="mini-tile">P</span>
+          </div>
+        `,
+        playable: true
+      },
+      {
+        id: 'connections',
+        title: 'Connections',
+        subtitle: 'Place the dial along a two-sided spectrum to hit the hidden target.',
+        tag: 'Spectrum Dial',
+        cardClass: 'connections-card',
+        art: `
+          <svg width="116" height="62" viewBox="0 0 116 62" aria-hidden="true">
+            <path d="M 10 56 A 48 48 0 0 1 106 56 Z" fill="#f7f1e3" stroke="#1d1a16" stroke-width="2.5"/>
+            <path d="M 58 56 L 78 13 A 48 48 0 0 1 94 25 Z" fill="#e6a732"/>
+            <path d="M 58 56 L 68 9 A 48 48 0 0 1 78 13 Z" fill="#de683e"/>
+            <path d="M 58 56 L 60 8 A 48 48 0 0 1 68 9 Z" fill="#277e8c"/>
+            <line x1="58" y1="56" x2="72" y2="14" stroke="#c9382b" stroke-width="3.5" stroke-linecap="round"/>
+            <circle cx="58" cy="56" r="7" fill="#c9382b" stroke="#1d1a16" stroke-width="2"/>
+            <line x1="6" y1="56" x2="110" y2="56" stroke="#1d1a16" stroke-width="3" stroke-linecap="round"/>
+          </svg>
+        `,
+        playable: true
+      },
+      // Open slots for future board games
+      { id: 'slot-3', slot: '03', title: 'Empty Slot', subtitle: 'Add your next game here', playable: false },
+      { id: 'slot-4', slot: '04', title: 'Empty Slot', subtitle: 'Add your next game here', playable: false },
+      { id: 'slot-5', slot: '05', title: 'Empty Slot', subtitle: 'Add your next game here', playable: false },
+      { id: 'slot-6', slot: '06', title: 'Empty Slot', subtitle: 'Add your next game here', playable: false }
+    ];
+
+    const PLAYER_COLORS = [
+      '#277e8c', '#d4472f', '#e6a732', '#2e7d5b', '#7c4d8a',
+      '#c85a7c', '#3c63a8', '#b86b2a', '#4f7a65', '#6b5b95'
+    ];
+
+    const TAPPLE_CLASSIC_LETTERS = 'ABCDEFGHIJKLMNOPRSTW'.split(''); // 20 official letters (no Q, U, V, X, Y, Z)
+    const TAPPLE_FULL_LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+
+    const BUILTIN_CATEGORIES = [
+      'Fruits & Vegetables', 'Animals at the Zoo', 'Pizza Toppings', 'Countries of the World',
+      'Things in a Kitchen', 'Movies', 'TV Shows', 'Superheroes & Villains',
+      'Sports', 'Musical Instruments', 'Things That Are Cold', 'Things That Are Round',
+      'Ice Cream Flavors', 'Breakfast Foods', 'Fast Food Chains', 'Car Brands',
+      'Video Games', 'Board Games', 'School Subjects', 'Jobs & Professions',
+      'Things You Take to the Beach', 'Things in a Backpack', 'Clothing Items', 'Body Parts',
+      'Famous Singers / Bands', 'Cartoon Characters', 'Book Titles', 'Desserts',
+      'Things With Wheels', 'Things That Fly', 'Hobbies', 'Colors',
+      'Snacks', 'Drinks', 'Capital Cities', 'Ocean Creatures',
+      'Insects & Bugs', 'Types of Candy', 'Dog Breeds', 'Things You Plug In',
+      'Things Found in a Bathroom', 'Holiday Traditions', 'Tools', 'Furniture',
+      'Disney Characters', 'Things That Make Noise', 'Bad Habits', 'Excuses for Being Late',
+      'Things at a Carnival', 'Things in Space', 'Types of Weather', 'Things Made of Metal',
+      'Things Made of Wood', 'Items at a Grocery Store', 'Things You Can Throw', 'Famous Athletes',
+      'Apps on Your Phone', 'Languages', 'Things That Are Sticky', 'Things That Are Red',
+      'Things That Are Green', 'Camping Gear', 'Mythical Creatures', 'Historical Figures',
+      'Spices & Seasonings', 'Types of Shoes', 'Office Supplies', 'Things at a Hospital',
+      'Party Themes', 'Things You Do in the Morning', 'Things You Fear', 'World Landmarks'
+    ];
+
+    const BUILTIN_SPECTRUMS = [
+      ['Person you could beat up', 'Person who would beat you up'],
+      ['Hot', 'Cold'],
+      ['Normal', 'Weird'],
+      ['Underrated', 'Overrated'],
+      ['Useless superpower', 'Useful superpower'],
+      ['Bad movie', 'Good movie'],
+      ['Cheap', 'Expensive'],
+      ['Quiet', 'Loud'],
+      ['Harmless', 'Dangerous'],
+      ['Boring', 'Exciting'],
+      ['Trashy', 'Classy'],
+      ['Soft', 'Hard'],
+      ['Unpopular', 'Popular'],
+      ['Villain', 'Hero'],
+      ['Worst day of the year', 'Best day of the year'],
+      ['Bad habit', 'Good habit'],
+      ['Easy to do', 'Hard to do'],
+      ['Forgivable', 'Unforgivable'],
+      ['Bad pizza topping', 'Good pizza topping'],
+      ['Temporary', 'Permanent'],
+      ['Looks like a person', 'Does not look like a person'],
+      ['Smells bad', 'Smells good'],
+      ['Tastes bad', 'Tastes good'],
+      ['Terrible gift', 'Amazing gift'],
+      ['Uncool', 'Cool'],
+      ['Weak', 'Strong'],
+      ['Slow', 'Fast'],
+      ['Dry', 'Wet'],
+      ['Small animal', 'Huge animal'],
+      ['Sad song', 'Happy song'],
+      ['Terrible superpower', 'God-tier superpower'],
+      ['Worst chore', 'Best chore'],
+      ['Low calorie', 'High calorie'],
+      ['Guilty pleasure', 'Openly love'],
+      ['Old fashioned', 'Futuristic'],
+      ['Cringe', 'Iconic'],
+      ['Messy food', 'Clean food'],
+      ['Bad first date', 'Great first date'],
+      ['Unbelievable', 'Believable'],
+      ['Needs to be cooked', 'Eat raw'],
+      ['Scary', 'Cute'],
+      ['Terrible pet', 'Best pet'],
+      ['Underpaid job', 'Overpaid job'],
+      ['Forgettable', 'Unforgettable'],
+      ['Dark', 'Light'],
+      ['Fragile', 'Durable'],
+      ['Rare', 'Common'],
+      ['Worst place to sleep', 'Best place to sleep'],
+      ['Bad advice', 'Good advice'],
+      ['Requires luck', 'Requires skill'],
+      ['Better hot', 'Better cold'],
+      ['Movie for kids', 'Movie for adults'],
+      ['Fake', 'Real'],
+      ['Disgusting', 'Delicious'],
+      ['Annoying sound', 'Satisfying sound'],
+      ['Strict', 'Chill'],
+      ['Bad actor', 'Great actor'],
+      ['Worthless', 'Priceless'],
+      ['Unhealthy', 'Healthy'],
+      ['Awkward', 'Smooth']
+    ];
+
+    const COOP_RATINGS = [
+      { max: 3, title: "Are you sure it's plugged in?" },
+      { max: 6, title: "Try turning it off and back on again." },
+      { max: 9, title: "Blow into the bottom of the device." },
+      { max: 12, title: "Not bad! Not great, but not bad." },
+      { max: 15, title: "So close!" },
+      { max: 18, title: "You won!" },
+      { max: 21, title: "You're on the same… wavelength." },
+      { max: 24, title: "Galaxy brain!" },
+      { max: 999, title: "INSANE! Pure telepathy!" }
+    ];
+
+    /* =========================================================================
+       2. SOUND ENGINE (100% Offline Web Audio API + Haptics)
+       ========================================================================= */
+    const Sound = {
+      enabled: true,
+      ctx: null,
+      ensure() {
+        if (!this.enabled) return null;
+        if (!this.ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) this.ctx = new AC();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+        return this.ctx;
+      },
+      tone(freq, dur = 0.08, type = 'sine', vol = 0.14) {
+        const ctx = this.ensure();
+        if (!ctx) return;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, ctx.currentTime);
+        gain.gain.setValueAtTime(vol, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + dur);
+      },
+      tap() { this.tone(540, 0.06, 'triangle', 0.16); vibrate(12); },
+      tick(urgent) { this.tone(urgent ? 880 : 620, 0.04, 'sine', urgent ? 0.14 : 0.06); },
+      buzz() {
+        this.tone(150, 0.55, 'sawtooth', 0.22);
+        setTimeout(() => this.tone(115, 0.45, 'sawtooth', 0.2), 120);
+        vibrate([80, 40, 120]);
+      },
+      win() {
+        [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => this.tone(f, 0.18, 'triangle', 0.16), i * 90));
+        vibrate([30, 30, 60]);
+      },
+      reveal(pts) {
+        if (pts >= 4) this.win();
+        else if (pts >= 2) { this.tone(523, 0.12, 'triangle', 0.15); setTimeout(() => this.tone(659, 0.18, 'triangle', 0.15), 100); }
+        else this.tone(220, 0.25, 'sawtooth', 0.12);
+      }
+    };
+
+    function vibrate(pattern) {
+      if (navigator.vibrate) {
+        try { navigator.vibrate(pattern); } catch (_) {}
+      }
+    }
+
+    /* =========================================================================
+       3. STORAGE HELPERS
+       ========================================================================= */
+    function loadJSON(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (_) { return fallback; }
+    }
+    function saveJSON(key, val) {
+      try { localStorage.setItem(key, JSON.stringify(val)); } catch (_) {}
+    }
+
+    /* =========================================================================
+       4. GLOBAL APP STATE
+       ========================================================================= */
+    const state = {
+      view: 'hub', // 'hub' | 'tapple' | 'connections'
+      players: loadJSON('ta_players', [
+        { id: 'p1', name: 'Player 1', color: PLAYER_COLORS[0] },
+        { id: 'p2', name: 'Player 2', color: PLAYER_COLORS[1] }
+      ]),
+      customCategories: loadJSON('ta_custom_cats', []),
+      customSpectrums: loadJSON('ta_custom_specs', []),
+
+      // Network state
+      net: {
+        mode: 'offline', // 'offline' | 'host' | 'guest'
+        roomCode: '',
+        myPeerId: '',
+        myPlayerId: '',
+        peer: null,
+        conns: {}, // host: peerId -> DataConnection; guest: { host: DataConnection }
+        peerLoaded: false
+      },
+
+      // Game 1: Tapple state
+      tapple: {
+        settings: loadJSON('ta_tapple_settings_v2', {
+          timerMode: 'fixed', // 'fixed' | 'random'
+          fixedSec: 10,
+          randMin: 5,
+          randMax: 15,
+          hideRandomTimer: true,
+          wheelSize: 26, // 26 | 20
+          winTarget: 3,
+          deck: 'both' // 'both' | 'custom'
+        }),
+        round: 1,
+        category: '',
+        categorySource: 'CATEGORY',
+        usedLetters: [],
+        lastUsedLetter: null,
+        activePlayerIds: [],
+        eliminatedIds: [],
+        turnIndex: 0,
+        scores: {}, // playerId -> points
+        running: false,
+        paused: false,
+        overtimeLevel: 1, // 1 = normal (1 letter/turn), 2 = overtime (2 letters/turn), etc.
+        lettersThisTurn: 0,
+        turnDurationMs: 10000,
+        remainingMs: 10000,
+        turnDeadline: 0, // epoch ms when running
+        roundWinnerId: null,
+        gameWinnerId: null
+      },
+
+      // Game 2: Connections (Wavelength) state
+      conn: {
+        initialized: false,
+        settings: loadJSON('ta_conn_settings', {
+          scoreMode: 'shared', // 'shared' | 'separate'
+          coopLength: 7 // 7 | 0 (endless)
+        }),
+        round: 1,
+        cardsRemaining: 7,
+        sharedScore: 0,
+        scores: {}, // playerId -> points
+        psychicIndex: 0,
+        spectrum: null,
+        targetAngle: 90, // randomized 4..176 on init and every round
+        phase: 'setup', // 'setup' | 'peek' | 'clue' | 'guess' | 'reveal' | 'gameover'
+        clue: '',
+        dialAngle: 90,
+        // For separate scores mode: each non-psychic player locks a guess
+        guesserQueue: [], // playerIds still to guess
+        currentGuesserId: null,
+        guesses: {}, // playerId -> angle
+        lastRoundResults: null // { pointsAwarded, details, bonusCard }
+      }
+    };
+
+    /* =========================================================================
+       5. PEERJS ONLINE MULTIPLAYER ENGINE (Zero-backend WebRTC for GitHub Pages)
+       ========================================================================= */
+    const ROOM_PREFIX = 'tabletop-arcade-v1-';
+
+    function loadPeerJS() {
+      return new Promise((resolve, reject) => {
+        if (window.Peer) { state.net.peerLoaded = true; return resolve(); }
+        if (!navigator.onLine) return reject(new Error('No internet connection'));
+        const script = document.createElement('script');
+        script.src = 'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js';
+        script.async = true;
+        script.onload = () => { state.net.peerLoaded = true; resolve(); };
+        script.onerror = () => reject(new Error('Could not load online multiplayer library'));
+        document.head.appendChild(script);
+      });
+    }
+
+    function generateRoomCode() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let code = '';
+      for (let i = 0; i < 4; i++) code += chars[Math.floor(Math.random() * chars.length)];
+      return code;
+    }
+
+    function isHostOrOffline() {
+      return state.net.mode !== 'guest';
+    }
+
+    function sendToHost(msg) {
+      const conn = state.net.conns.host;
+      if (conn && conn.open) conn.send(msg);
+    }
+
+    function broadcastState() {
+      if (state.net.mode !== 'host') return;
+      const peers = Object.values(state.net.conns);
+      if (!peers.length) return;
+
+      const psychicId = state.players[state.conn.psychicIndex % Math.max(1, state.players.length)]?.id;
+
+      peers.forEach(conn => {
+        if (!conn.open) return;
+        const guestPlayerId = conn._playerId;
+        const canSeeTarget = (state.conn.phase === 'reveal' || state.conn.phase === 'gameover') ||
+          (guestPlayerId && guestPlayerId === psychicId && (state.conn.phase === 'peek' || state.conn.phase === 'clue'));
+
+        const sanitizedConn = {
+          ...state.conn,
+          targetAngle: canSeeTarget ? state.conn.targetAngle : null
+        };
+
+        conn.send({
+          type: 'STATE_SYNC',
+          payload: {
+            view: state.view,
+            players: state.players,
+            tapple: state.tapple,
+            conn: sanitizedConn
+          }
+        });
+      });
+    }
+
+    async function hostOnlineRoom() {
+      const myName = ($('online-my-name').value.trim() || 'Host').slice(0, 16);
+      saveJSON('ta_my_name', myName);
+      showToast('Starting online room...');
+
+      try {
+        await loadPeerJS();
+      } catch (err) {
+        showToast('Offline! Pass & Play is ready.');
+        updateNetUI();
+        return;
+      }
+
+      leaveOnlineRoom(true);
+      const code = generateRoomCode();
+      const peer = new Peer(ROOM_PREFIX + code, { debug: 0 });
+
+      peer.on('open', (id) => {
+        state.net.mode = 'host';
+        state.net.roomCode = code;
+        state.net.myPeerId = id;
+        state.net.myPlayerId = 'host';
+        state.net.peer = peer;
+        state.players = [{ id: 'host', name: myName, color: PLAYER_COLORS[0] }];
+        resetGameScoresForNewRoster();
+        updateNetUI();
+        renderAll();
+        showToast(`Room ${code} created!`);
+      });
+
+      peer.on('connection', (conn) => {
+        conn.on('data', (msg) => handleHostReceivedData(conn, msg));
+        conn.on('close', () => {
+          delete state.net.conns[conn.peer];
+          if (conn._playerId) {
+            state.players = state.players.filter(p => p.id !== conn._playerId);
+            renderAll();
+            broadcastState();
+            showToast(`${conn._playerName || 'A player'} left`);
+          }
+        });
+      });
+
+      peer.on('error', (err) => {
+        showToast('Online error: ' + (err.type || 'connection failed'));
+        leaveOnlineRoom(true);
+      });
+    }
+
+    async function joinOnlineRoom(codeInput) {
+      const code = (codeInput || $('join-room-code').value).trim().toUpperCase();
+      if (code.length < 3) return showToast('Enter a valid room code');
+      const myName = ($('online-my-name').value.trim() || 'Player').slice(0, 16);
+      saveJSON('ta_my_name', myName);
+      showToast(`Joining room ${code}...`);
+
+      try {
+        await loadPeerJS();
+      } catch (err) {
+        showToast('No internet — use Offline Pass & Play!');
+        return;
+      }
+
+      leaveOnlineRoom(true);
+      const peer = new Peer(undefined, { debug: 0 });
+
+      peer.on('open', (id) => {
+        const conn = peer.connect(ROOM_PREFIX + code, { reliable: true });
+        state.net.peer = peer;
+        state.net.myPeerId = id;
+
+        conn.on('open', () => {
+          state.net.mode = 'guest';
+          state.net.roomCode = code;
+          state.net.myPlayerId = id;
+          state.net.conns = { host: conn };
+          conn.send({ type: 'JOIN', name: myName, playerId: id });
+          updateNetUI();
+          showToast(`Joined room ${code}!`);
+        });
+
+        conn.on('data', (msg) => {
+          if (msg.type === 'STATE_SYNC') {
+            applySyncedState(msg.payload);
+          } else if (msg.type === 'SFX') {
+            if (msg.sfx === 'tap') Sound.tap();
+            else if (msg.sfx === 'buzz') Sound.buzz();
+            else if (msg.sfx === 'win') Sound.win();
+            else if (msg.sfx === 'reveal') Sound.reveal(msg.pts || 0);
+          } else if (msg.type === 'TOAST') {
+            showToast(msg.text);
+          }
+        });
+
+        conn.on('close', () => {
+          showToast('Host disconnected — switched to Offline');
+          leaveOnlineRoom(false);
+        });
+      });
+
+      peer.on('error', () => {
+        showToast('Room not found or offline');
+        leaveOnlineRoom(true);
+      });
+    }
+
+    function leaveOnlineRoom(silent) {
+      if (state.net.peer) {
+        try { state.net.peer.destroy(); } catch (_) {}
+      }
+      state.net.mode = 'offline';
+      state.net.roomCode = '';
+      state.net.peer = null;
+      state.net.conns = {};
+      state.net.myPlayerId = '';
+      state.players = loadJSON('ta_players', [
+        { id: 'p1', name: 'Player 1', color: PLAYER_COLORS[0] },
+        { id: 'p2', name: 'Player 2', color: PLAYER_COLORS[1] }
+      ]);
+      updateNetUI();
+      renderAll();
+      if (!silent) showToast('Switched to Offline Pass & Play');
+    }
+
+    function broadcastSfx(sfx, extra = {}) {
+      if (state.net.mode !== 'host') return;
+      Object.values(state.net.conns).forEach(c => {
+        if (c.open) c.send({ type: 'SFX', sfx, ...extra });
+      });
+    }
+
+    function handleHostReceivedData(conn, msg) {
+      if (msg.type === 'JOIN') {
+        const pid = msg.playerId || conn.peer;
+        conn._playerId = pid;
+        conn._playerName = msg.name || 'Player';
+        state.net.conns[conn.peer] = conn;
+        if (!state.players.some(p => p.id === pid)) {
+          state.players.push({
+            id: pid,
+            name: conn._playerName.slice(0, 16),
+            color: PLAYER_COLORS[state.players.length % PLAYER_COLORS.length]
+          });
+        }
+        showToast(`${conn._playerName} joined!`);
+        renderAll();
+        broadcastState();
+      } else if (msg.type === 'ACTION') {
+        handleRemoteAction(conn._playerId, msg.action, msg.data);
+      }
+    }
+
+    function handleRemoteAction(playerId, action, data) {
+      // Tapple actions
+      if (action === 'TAPPLE_LETTER') {
+        const currentPid = state.tapple.activePlayerIds[state.tapple.turnIndex];
+        if (currentPid === playerId) tapplePressLetter(data.letter);
+      }
+      // Connections actions
+      else if (action === 'CONN_PEEK') {
+        const psychicId = state.players[state.conn.psychicIndex % state.players.length]?.id;
+        if (psychicId === playerId && state.conn.phase === 'setup') {
+          state.conn.phase = 'peek';
+          renderConnections();
+          broadcastState();
+        }
+      } else if (action === 'CONN_SUBMIT_CLUE') {
+        const psychicId = state.players[state.conn.psychicIndex % state.players.length]?.id;
+        if (psychicId === playerId) connSubmitClue(data.clue);
+      } else if (action === 'CONN_DIAL_MOVE') {
+        if (canPlayerMoveDial(playerId)) {
+          state.conn.dialAngle = clamp(data.angle, 0, 180);
+          renderConnectionsDial();
+          broadcastState();
+        }
+      } else if (action === 'CONN_LOCK_GUESS') {
+        if (canPlayerMoveDial(playerId)) {
+          connLockGuess(data.angle);
+        }
+      }
+    }
+
+    function applySyncedState(payload) {
+      state.players = payload.players || state.players;
+      state.tapple = payload.tapple || state.tapple;
+      state.conn = payload.conn || state.conn;
+      if (payload.view && payload.view !== state.view) {
+        switchView(payload.view, true);
+      }
+      renderAll();
+    }
+
+    /* =========================================================================
+       6. DOM HELPERS & NAVIGATION
+       ========================================================================= */
+    const $ = (id) => document.getElementById(id);
+    const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
+
+    let toastTimer = null;
+    function showToast(text) {
+      const el = $('toast');
+      el.textContent = text;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+    }
+
+    function openModal(id) { $(id).classList.add('open'); }
+    function closeModal(id) { $(id).classList.remove('open'); }
+
+    function switchView(viewName, fromSync = false) {
+      state.view = viewName;
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      $('view-' + viewName).classList.add('active');
+      $('btn-home').classList.toggle('hidden', viewName === 'hub');
+
+      const titles = { hub: 'Boardgame Shelf', tapple: 'Tapple', connections: 'Connections' };
+      $('topbar-title').textContent = titles[viewName] || 'Boardgame Shelf';
+
+      if (viewName !== 'tapple' && state.tapple.running) {
+        stopTappleTimerLoop();
+      }
+      if (viewName === 'tapple') {
+        ensureTappleInitialized();
+        renderTapple();
+      } else if (viewName === 'connections') {
+        ensureConnectionsInitialized();
+        renderConnections();
+      } else {
+        renderHub();
+      }
+
+      if (!fromSync && state.net.mode === 'host') broadcastState();
+    }
+
+    function updateNetUI() {
+      const dot = $('net-dot');
+      const label = $('net-label');
+      const online = navigator.onLine;
+
+      dot.className = 'status-dot ' + (state.net.mode !== 'offline' ? 'room' : (online ? 'online' : 'offline'));
+      if (state.net.mode === 'host') {
+        label.textContent = `Host: ${state.net.roomCode}`;
+      } else if (state.net.mode === 'guest') {
+        label.textContent = `Room: ${state.net.roomCode}`;
+      } else {
+        label.textContent = online ? 'Online / Pass' : 'Offline';
+      }
+
+      // Modal states
+      const inRoom = state.net.mode !== 'offline';
+      $('online-lobby-forms').classList.toggle('hidden', inRoom);
+      $('online-room-active').classList.toggle('hidden', !inRoom);
+      $('local-player-add').classList.toggle('hidden', inRoom);
+      $('roster-hint').textContent = inRoom ? `Room ${state.net.roomCode}` : 'Same device';
+
+      if (inRoom) {
+        $('active-room-code').textContent = state.net.roomCode;
+        $('online-banner-title').textContent = state.net.mode === 'host'
+          ? `Hosting Room ${state.net.roomCode}`
+          : `Connected to Room ${state.net.roomCode}`;
+        $('online-banner-desc').textContent = state.net.mode === 'host'
+          ? 'Share the code or invite link so friends can join on their phones.'
+          : 'You are synced with the host. Wait for the host to launch a game!';
+      } else {
+        $('online-banner-title').textContent = online ? 'Offline Pass & Play (Online Ready)' : 'Offline Mode Active';
+        $('online-banner-desc').textContent = online
+          ? 'Play together on one phone, or Host/Join an online room below.'
+          : 'No internet detected. Pass & Play works 100% offline on this device!';
+      }
+
+      $('hub-mode-pill').textContent = inRoom
+        ? `Room ${state.net.roomCode}`
+        : (online ? 'Pass & Play' : 'Offline');
+    }
+
+    function renderHub() {
+      $('hub-players-pill').textContent = `${state.players.length} Player${state.players.length === 1 ? '' : 's'}`;
+
+      const chipsHtml = state.players.map((p, idx) => `
+        <span class="player-chip">
+          <span class="player-dot" style="background:${p.color}"></span>
+          <span>${escapeHTML(p.name)}</span>
+          ${state.net.mode === 'offline' && state.players.length > 1
+            ? `<button class="chip-remove" data-remove-player="${idx}" aria-label="Remove">×</button>`
+            : ''}
+        </span>
+      `).join('');
+      $('hub-player-chips').innerHTML = chipsHtml;
+      $('online-room-players').innerHTML = chipsHtml;
+
+      // Render Game Slots
+      $('games-grid').innerHTML = GAMES.map(g => {
+        if (g.playable) {
+          const disabledAttr = state.net.mode === 'guest' ? 'style="opacity:0.75;"' : '';
+          return `
+            <button class="game-slot playable ${g.cardClass}" data-open-game="${g.id}" ${disabledAttr}>
+              <div class="game-art">${g.art}</div>
+              <div class="game-body">
+                <h3>${g.title}</h3>
+                <p>${g.subtitle}</p>
+                <span class="game-tag">${g.tag}</span>
+              </div>
+            </button>
+          `;
+        }
+        return `
+          <div class="game-slot empty-slot">
+            <span class="slot-num">Slot ${g.slot}</span>
+            <h3 style="font-size:0.95rem; color:var(--ink-soft);">${g.title}</h3>
+            <p>${g.subtitle}</p>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function escapeHTML(str) {
+      return String(str).replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    function resetGameScoresForNewRoster() {
+      state.tapple.scores = {};
+      state.conn.scores = {};
+      state.players.forEach(p => {
+        state.tapple.scores[p.id] = 0;
+        state.conn.scores[p.id] = 0;
+      });
+    }
+
+    /* =========================================================================
+       7. GAME 1: TAPPLE (THE LETTER CATEGORY GAME)
+       ========================================================================= */
+    let tappleRaf = null;
+    let lastTickSecond = -1;
+
+    function getTappleLetters() {
+      return state.tapple.settings.wheelSize === 26 ? TAPPLE_FULL_LETTERS : TAPPLE_CLASSIC_LETTERS;
+    }
+
+    function getTappleDeck() {
+      const s = state.tapple.settings;
+      if (s.deck === 'custom' && state.customCategories.length > 0) {
+        return state.customCategories.map(c => ({ text: c, src: 'CUSTOM CATEGORY' }));
+      }
+      const list = BUILTIN_CATEGORIES.map(c => ({ text: c, src: 'CATEGORY' }));
+      state.customCategories.forEach(c => list.push({ text: c, src: 'CUSTOM CATEGORY' }));
+      return list;
+    }
+
+    function drawTappleCategory() {
+      const deck = getTappleDeck();
+      const pick = deck[Math.floor(Math.random() * deck.length)];
+      state.tapple.category = pick.text;
+      state.tapple.categorySource = pick.src;
+    }
+
+    function computeTurnDurationMs() {
+      const s = state.tapple.settings;
+      if (s.timerMode === 'random') {
+        const min = Math.max(3, Number(s.randMin) || 5);
+        const max = Math.max(min + 1, Number(s.randMax) || 15);
+        return Math.round((min + Math.random() * (max - min)) * 1000);
+      }
+      return Math.max(4, Number(s.fixedSec) || 10) * 1000;
+    }
+
+    function ensureTappleInitialized() {
+      state.players.forEach(p => {
+        if (state.tapple.scores[p.id] == null) state.tapple.scores[p.id] = 0;
+      });
+      if (!state.tapple.category) drawTappleCategory();
+      if (!state.tapple.activePlayerIds.length && !state.tapple.running) {
+        state.tapple.activePlayerIds = state.players.map(p => p.id);
+      }
+    }
+
+    function startTappleRound() {
+      if (!isHostOrOffline()) return;
+      const t = state.tapple;
+      if (t.gameWinnerId) {
+        resetGameScoresForNewRoster();
+        t.round = 1;
+        t.gameWinnerId = null;
+      } else if (t.roundWinnerId) {
+        t.round++;
+        t.roundWinnerId = null;
+        drawTappleCategory();
+      }
+      if (!t.category) drawTappleCategory();
+
+      t.usedLetters = [];
+      t.lastUsedLetter = null;
+      t.eliminatedIds = [];
+      t.activePlayerIds = state.players.map(p => p.id);
+      t.turnIndex = (t.round - 1) % Math.max(1, t.activePlayerIds.length);
+      t.overtimeLevel = 1;
+      t.lettersThisTurn = 0;
+      t.paused = false;
+      t.running = true;
+
+      resetTappleTurnTimer();
+      Sound.tap();
+      renderTapple();
+      broadcastState();
+      startTappleTimerLoop();
+    }
+
+    function resetTappleTurnTimer() {
+      const t = state.tapple;
+      t.turnDurationMs = computeTurnDurationMs();
+      t.remainingMs = t.turnDurationMs;
+      t.turnDeadline = Date.now() + t.turnDurationMs;
+      lastTickSecond = Math.ceil(t.remainingMs / 1000);
+    }
+
+    function startTappleTimerLoop() {
+      stopTappleTimerLoop();
+      const tick = () => {
+        const t = state.tapple;
+        if (!t.running || t.paused) return;
+
+        const left = Math.max(0, t.turnDeadline - Date.now());
+        t.remainingMs = left;
+        updateTappleTimerUI();
+
+        const sec = Math.ceil(left / 1000);
+        const hideMystery = t.settings.timerMode === 'random' && t.settings.hideRandomTimer;
+        if (sec !== lastTickSecond && sec > 0) {
+          lastTickSecond = sec;
+          if (!hideMystery && sec <= 3) Sound.tick(true);
+          else if (hideMystery) Sound.tick(false);
+        }
+
+        if (left <= 0) {
+          if (isHostOrOffline()) {
+            tappleEliminateCurrentPlayer('Time ran out!');
+          }
+          return;
+        }
+        tappleRaf = requestAnimationFrame(tick);
+      };
+      tappleRaf = requestAnimationFrame(tick);
+    }
+
+    function stopTappleTimerLoop() {
+      if (tappleRaf) cancelAnimationFrame(tappleRaf);
+      tappleRaf = null;
+    }
+
+    function tapplePressLetter(letter) {
+      const t = state.tapple;
+      if (!t.running || t.paused) return;
+      if (t.usedLetters.includes(letter)) return;
+
+      if (state.net.mode === 'guest') {
+        sendToHost({ type: 'ACTION', action: 'TAPPLE_LETTER', data: { letter } });
+        return;
+      }
+
+      t.usedLetters.push(letter);
+      t.lastUsedLetter = letter;
+      t.lettersThisTurn++;
+      Sound.tap();
+      broadcastSfx('tap');
+
+      const allLetters = getTappleLetters();
+      // Check Overtime (all letters used!)
+      if (t.usedLetters.length >= allLetters.length) {
+        t.overtimeLevel++;
+        t.usedLetters = [];
+        t.lettersThisTurn = 0;
+        drawTappleCategory();
+        showToast(`OVERTIME! Name ${t.overtimeLevel} items per turn.`);
+        t.turnIndex = (t.turnIndex + 1) % t.activePlayerIds.length;
+        resetTappleTurnTimer();
+      } else if (t.lettersThisTurn >= t.overtimeLevel) {
+        // Turn complete -> pass to next player
+        t.lettersThisTurn = 0;
+        t.turnIndex = (t.turnIndex + 1) % t.activePlayerIds.length;
+        resetTappleTurnTimer();
+      }
+
+      renderTapple();
+      broadcastState();
+      startTappleTimerLoop();
+    }
+
+    function tappleEliminateCurrentPlayer(reason) {
+      const t = state.tapple;
+      if (!t.running) return;
+      stopTappleTimerLoop();
+      Sound.buzz();
+      broadcastSfx('buzz');
+
+      const outId = t.activePlayerIds[t.turnIndex];
+      const outPlayer = state.players.find(p => p.id === outId);
+
+      // Solo practice mode
+      if (state.players.length === 1) {
+        t.running = false;
+        showToast(`Time's up! You got ${t.usedLetters.length} letters!`);
+        renderTapple();
+        broadcastState();
+        return;
+      }
+
+      t.eliminatedIds.push(outId);
+      t.activePlayerIds = t.activePlayerIds.filter(id => id !== outId);
+      t.lettersThisTurn = 0;
+
+      if (t.activePlayerIds.length === 1) {
+        // Round winner!
+        const winnerId = t.activePlayerIds[0];
+        const winner = state.players.find(p => p.id === winnerId);
+        t.running = false;
+        t.roundWinnerId = winnerId;
+        t.scores[winnerId] = (t.scores[winnerId] || 0) + 1;
+
+        if (t.scores[winnerId] >= Number(t.settings.winTarget)) {
+          t.gameWinnerId = winnerId;
+          Sound.win();
+          broadcastSfx('win');
+          showToast(`${winner?.name || 'Player'} wins the game!`);
+        } else {
+          Sound.win();
+          broadcastSfx('win');
+          showToast(`${winner?.name || 'Player'} wins Round ${t.round} (+1 pt)`);
+        }
+      } else {
+        // Continue round with remaining players
+        t.turnIndex = t.turnIndex % t.activePlayerIds.length;
+        t.paused = true; // Brief pause so players see who's out before resuming
+        t.remainingMs = computeTurnDurationMs();
+        t.turnDurationMs = t.remainingMs;
+        showToast(`${outPlayer?.name || 'Player'} is out (${reason})`);
+      }
+
+      renderTapple();
+      broadcastState();
+    }
+
+    function tappleUndoLastLetter() {
+      const t = state.tapple;
+      if (!isHostOrOffline() || !t.usedLetters.length) return;
+      const popped = t.usedLetters.pop();
+      t.lastUsedLetter = null;
+      if (t.lettersThisTurn > 0) {
+        t.lettersThisTurn--;
+      } else {
+        t.turnIndex = (t.turnIndex - 1 + t.activePlayerIds.length) % t.activePlayerIds.length;
+      }
+      resetTappleTurnTimer();
+      showToast(`Undid letter "${popped}"`);
+      renderTapple();
+      broadcastState();
+      if (t.running && !t.paused) startTappleTimerLoop();
+    }
+
+    function updateTappleTimerUI() {
+      const t = state.tapple;
+      const bar = $('tapple-timer-bar');
+      const num = $('tapple-timer-num');
+      const hideMystery = t.running && t.settings.timerMode === 'random' && t.settings.hideRandomTimer;
+
+      if (hideMystery) {
+        bar.style.width = '100%';
+        bar.className = 'timer-bar-fill mystery';
+        num.textContent = '???';
+        num.className = 'timer-num';
+      } else {
+        const pct = t.turnDurationMs > 0 ? clamp((t.remainingMs / t.turnDurationMs) * 100, 0, 100) : 0;
+        const urgent = t.running && t.remainingMs <= 3000;
+        bar.style.width = pct + '%';
+        bar.className = 'timer-bar-fill' + (urgent ? ' urgent' : '');
+        num.textContent = (t.remainingMs / 1000).toFixed(1);
+        num.className = 'timer-num' + (urgent ? ' urgent' : '');
+      }
+    }
+
+    function renderTapple() {
+      const t = state.tapple;
+      const letters = getTappleLetters();
+      const currentPid = t.activePlayerIds[t.turnIndex];
+      const currentPlayer = state.players.find(p => p.id === currentPid);
+
+      $('tapple-round-pill').textContent = `Round ${t.round}`;
+      $('tapple-overtime-badge').classList.toggle('hidden', t.overtimeLevel <= 1);
+      $('tapple-overtime-badge').textContent = `OVERTIME ×${t.overtimeLevel}`;
+
+      $('tapple-category-source').textContent = t.categorySource;
+      $('tapple-category-text').textContent = t.category || 'Tap Start Round';
+
+      // Scoreboard & player states
+      $('tapple-players').innerHTML = state.players.map(p => {
+        const isTurn = t.running && p.id === currentPid;
+        const isOut = t.eliminatedIds.includes(p.id);
+        return `
+          <span class="player-chip ${isTurn ? 'active-turn' : ''} ${isOut ? 'eliminated' : ''}">
+            <span class="player-dot" style="background:${p.color}"></span>
+            <span>${escapeHTML(p.name)}</span>
+            <span class="player-score-badge">${t.scores[p.id] || 0}</span>
+          </span>
+        `;
+      }).join('');
+
+      // Turn label
+      if (t.gameWinnerId) {
+        const w = state.players.find(p => p.id === t.gameWinnerId);
+        $('tapple-turn-label').textContent = `${w?.name || 'Winner'} won the game!`;
+      } else if (t.roundWinnerId) {
+        const w = state.players.find(p => p.id === t.roundWinnerId);
+        $('tapple-turn-label').textContent = `${w?.name || 'Winner'} won Round ${t.round}`;
+      } else if (t.running && t.paused) {
+        $('tapple-turn-label').textContent = `Paused — Next: ${currentPlayer?.name || ''}`;
+      } else if (t.running) {
+        const isMyTurn = state.net.mode === 'offline' || currentPid === state.net.myPlayerId;
+        const needed = t.overtimeLevel > 1 ? ` (${t.lettersThisTurn}/${t.overtimeLevel})` : '';
+        $('tapple-turn-label').textContent = isMyTurn
+          ? `${currentPlayer?.name || 'Your'}'s Turn${needed}`
+          : `Waiting for ${currentPlayer?.name || 'player'}...${needed}`;
+      } else {
+        $('tapple-turn-label').textContent = 'Ready to start';
+      }
+
+      $('tapple-letters-left').textContent = `${letters.length - t.usedLetters.length} letters left`;
+      updateTappleTimerUI();
+
+      // Letter Grid
+      const grid = $('tapple-letter-grid');
+      grid.className = 'letter-grid' + (letters.length === 26 ? ' full-26' : '');
+      const canTap = t.running && !t.paused && (
+        state.net.mode === 'offline' ||
+        currentPid === state.net.myPlayerId ||
+        state.net.mode === 'host'
+      );
+
+      grid.innerHTML = letters.map(ch => {
+        const used = t.usedLetters.includes(ch);
+        const justUsed = ch === t.lastUsedLetter;
+        return `
+          <button class="letter-key ${used ? 'used' : ''} ${justUsed ? 'just-used' : ''}"
+            data-letter="${ch}" ${used || !canTap ? 'disabled' : ''}>${ch}</button>
+        `;
+      }).join('');
+
+      // Controls visibility (host or offline only)
+      const isControlOwner = isHostOrOffline();
+      $('btn-tapple-reroll').classList.toggle('hidden', !isControlOwner || t.running);
+      $('btn-tapple-start').classList.toggle('hidden', !isControlOwner || (t.running && !t.paused));
+      $('btn-tapple-pause').classList.toggle('hidden', !isControlOwner || !t.running || t.paused);
+      $('btn-tapple-undo').classList.toggle('hidden', !isControlOwner || !t.running || !t.usedLetters.length);
+      $('btn-tapple-challenge').classList.toggle('hidden', !isControlOwner || !t.running);
+
+      if (t.gameWinnerId) $('btn-tapple-start').textContent = 'New Game';
+      else if (t.roundWinnerId) $('btn-tapple-start').textContent = 'Next Round';
+      else if (t.running && t.paused) $('btn-tapple-start').textContent = 'Resume Turn';
+      else $('btn-tapple-start').textContent = 'Start Round';
+
+      if (t.running && !t.paused && !tappleRaf) startTappleTimerLoop();
+    }
+
+    function renderTappleCustomList() {
+      const list = $('tapple-custom-list');
+      if (!state.customCategories.length) {
+        list.innerHTML = '<div class="muted" style="padding:6px 0;">No custom categories yet. Add one above!</div>';
+        return;
+      }
+      list.innerHTML = state.customCategories.map((c, i) => `
+        <div class="custom-item">
+          <span>${escapeHTML(c)}</span>
+          <button class="chip-remove" data-del-cat="${i}">×</button>
+        </div>
+      `).join('');
+    }
+
+    /* =========================================================================
+       8. GAME 2: CONNECTIONS (WAVELENGTH DIAL GAME)
+       ========================================================================= */
+    const DIAL_CX = 200, DIAL_CY = 195, DIAL_R = 165;
+
+    function getAllSpectrums() {
+      return [...state.customSpectrums, ...BUILTIN_SPECTRUMS];
+    }
+
+    function randomFloat() {
+      if (window.crypto && window.crypto.getRandomValues) {
+        const buf = new Uint32Array(1);
+        window.crypto.getRandomValues(buf);
+        return buf[0] / 4294967296;
+      }
+      return Math.random();
+    }
+
+    function randomTargetAngle() {
+      // Full 180° arc (4° to 176°) so the 4-pt center can land anywhere, including extreme left/right
+      return Math.round((4 + randomFloat() * 172) * 2) / 2;
+    }
+
+    function ensureConnectionsInitialized() {
+      state.players.forEach(p => {
+        if (state.conn.scores[p.id] == null) state.conn.scores[p.id] = 0;
+      });
+      if (!state.conn.initialized && isHostOrOffline()) {
+        state.conn.initialized = true;
+        startConnectionsRound(false);
+      } else if (!state.conn.spectrum) {
+        drawNewSpectrum();
+      }
+    }
+
+    function drawNewSpectrum() {
+      const all = getAllSpectrums();
+      let pick = all[Math.floor(randomFloat() * all.length)];
+      if (all.length > 1 && state.conn.spectrum && pick[0] === state.conn.spectrum[0]) {
+        pick = all[Math.floor(randomFloat() * all.length)];
+      }
+      state.conn.spectrum = pick;
+    }
+
+    function startConnectionsRound(advancePsychic = false) {
+      if (!isHostOrOffline()) return;
+      const c = state.conn;
+      c.initialized = true;
+      if (advancePsychic) {
+        c.round++;
+        c.psychicIndex = (c.psychicIndex + 1) % Math.max(1, state.players.length);
+      }
+      drawNewSpectrum();
+      c.targetAngle = randomTargetAngle();
+      c.phase = 'setup';
+      c.clue = '';
+      c.dialAngle = 90;
+      c.guesses = {};
+      c.lastRoundResults = null;
+
+      const psychicId = state.players[c.psychicIndex % Math.max(1, state.players.length)]?.id;
+      c.guesserQueue = state.players.filter(p => p.id !== psychicId).map(p => p.id);
+      c.currentGuesserId = c.guesserQueue[0] || null;
+
+      renderConnections();
+      broadcastState();
+    }
+
+    function resetConnectionsMatch() {
+      const c = state.conn;
+      c.round = 1;
+      c.sharedScore = 0;
+      c.cardsRemaining = c.settings.coopLength || 7;
+      c.psychicIndex = 0;
+      state.players.forEach(p => c.scores[p.id] = 0);
+      startConnectionsRound(false);
+    }
+
+    function scoreForAngle(guessAngle, targetAngle) {
+      const diff = Math.abs(guessAngle - targetAngle);
+      // Center 4-pt bullseye = 1/30 of 180° = 6° wide (±3°)
+      // Flanking 3-pt zones = 6° each (±3° to ±9°)
+      // Flanking 2-pt zones = 6° each (±9° to ±15°)
+      if (diff <= 3) return 4;
+      if (diff <= 9) return 3;
+      if (diff <= 15) return 2;
+      return 0;
+    }
+
+    function canPlayerMoveDial(playerId) {
+      const c = state.conn;
+      if (c.phase !== 'guess') return false;
+      if (state.net.mode === 'offline') return true;
+      const psychicId = state.players[c.psychicIndex % state.players.length]?.id;
+      if (c.settings.scoreMode === 'separate') {
+        return playerId === c.currentGuesserId;
+      }
+      // Shared mode: any non-psychic player (or host if solo testing)
+      return playerId !== psychicId || state.players.length === 1;
+    }
+
+    function connSubmitClue(clueText) {
+      const c = state.conn;
+      if (state.net.mode === 'guest') {
+        sendToHost({ type: 'ACTION', action: 'CONN_SUBMIT_CLUE', data: { clue: clueText } });
+        return;
+      }
+      c.clue = (clueText || '').trim();
+      c.phase = 'guess';
+      c.dialAngle = 90;
+      Sound.tap();
+      renderConnections();
+      broadcastState();
+    }
+
+    function connLockGuess(angleOverride) {
+      const c = state.conn;
+      const angle = angleOverride != null ? angleOverride : c.dialAngle;
+
+      if (state.net.mode === 'guest') {
+        sendToHost({ type: 'ACTION', action: 'CONN_LOCK_GUESS', data: { angle } });
+        return;
+      }
+
+      Sound.tap();
+
+      if (c.settings.scoreMode === 'separate' && c.guesserQueue.length > 0) {
+        const gid = c.currentGuesserId;
+        c.guesses[gid] = angle;
+        const idx = c.guesserQueue.indexOf(gid);
+        if (idx >= 0 && idx < c.guesserQueue.length - 1) {
+          // Move to next guesser!
+          c.currentGuesserId = c.guesserQueue[idx + 1];
+          c.dialAngle = 90;
+          renderConnections();
+          broadcastState();
+          return;
+        }
+      } else {
+        c.guesses['team'] = angle;
+      }
+
+      // All guesses locked -> REVEAL!
+      revealConnectionsRound();
+    }
+
+    function revealConnectionsRound() {
+      const c = state.conn;
+      c.phase = 'reveal';
+      const details = [];
+      let bestPts = 0;
+      let bonusCard = false;
+
+      if (c.settings.scoreMode === 'shared') {
+        const pts = scoreForAngle(c.dialAngle, c.targetAngle);
+        bestPts = pts;
+        c.sharedScore += pts;
+        details.push({ name: 'Team', pts, angle: c.dialAngle, color: '#ef4444' });
+
+        if (c.settings.coopLength > 0) {
+          c.cardsRemaining--;
+          if (pts === 4) {
+            c.cardsRemaining++;
+            bonusCard = true;
+          }
+        }
+      } else {
+        const psychicId = state.players[c.psychicIndex % state.players.length]?.id;
+        const psychic = state.players.find(p => p.id === psychicId);
+        let goodGuesses = 0;
+
+        c.guesserQueue.forEach(gid => {
+          const p = state.players.find(x => x.id === gid);
+          const ang = c.guesses[gid] ?? 90;
+          const pts = scoreForAngle(ang, c.targetAngle);
+          if (pts > bestPts) bestPts = pts;
+          if (pts >= 3) goodGuesses++;
+          c.scores[gid] = (c.scores[gid] || 0) + pts;
+          details.push({ name: p?.name || 'Player', pts, angle: ang, color: p?.color || '#ef4444' });
+        });
+
+        // In 3+ players separate mode, Psychic gets +1 per player scoring 3+ (max +3) to reward great clues
+        if (state.players.length >= 3 && psychic && goodGuesses > 0) {
+          const psychBonus = Math.min(3, goodGuesses);
+          c.scores[psychicId] = (c.scores[psychicId] || 0) + psychBonus;
+          details.push({ name: `${psychic.name} (Psychic bonus)`, pts: psychBonus, color: psychic.color, isBonus: true });
+        }
+      }
+
+      c.lastRoundResults = { bestPts, details, bonusCard };
+      Sound.reveal(bestPts);
+      broadcastSfx('reveal', { pts: bestPts });
+
+      renderConnections();
+      broadcastState();
+    }
+
+    // SVG Geometry for Semicircle Wedges
+    function polarToXY(angleDeg, radius) {
+      const rad = Math.PI - (angleDeg * Math.PI / 180);
+      return {
+        x: DIAL_CX + radius * Math.cos(rad),
+        y: DIAL_CY - radius * Math.sin(rad)
+      };
+    }
+
+    function describeWedge(startDeg, endDeg, radius) {
+      const s = clamp(startDeg, 0, 180);
+      const e = clamp(endDeg, 0, 180);
+      if (e <= s) return '';
+      const p1 = polarToXY(s, radius);
+      const p2 = polarToXY(e, radius);
+      const largeArc = (e - s) > 180 ? 1 : 0;
+      return `M ${DIAL_CX} ${DIAL_CY} L ${p1.x.toFixed(2)} ${p1.y.toFixed(2)} A ${radius} ${radius} 0 ${largeArc} 1 ${p2.x.toFixed(2)} ${p2.y.toFixed(2)} Z`;
+    }
+
+    function renderConnectionsDial() {
+      const c = state.conn;
+      const t = c.targetAngle;
+
+      // Shutter open or closed?
+      const psychicId = state.players[c.psychicIndex % Math.max(1, state.players.length)]?.id;
+      const isPsychicOnline = state.net.mode !== 'offline' && state.net.myPlayerId === psychicId;
+      const shutterOpen =
+        c.phase === 'reveal' ||
+        c.phase === 'gameover' ||
+        (c.phase === 'peek' && (state.net.mode === 'offline' || isPsychicOnline)) ||
+        (c.phase === 'clue' && isPsychicOnline);
+
+      // Only draw target wedges when shutter is open so the Host can play fairly as a Guesser
+      if (t != null && shutterOpen) {
+        $('wedge-2-left').setAttribute('d', describeWedge(t - 15, t - 9, DIAL_R));
+        $('wedge-3-left').setAttribute('d', describeWedge(t - 9, t - 3, DIAL_R));
+        $('wedge-4-center').setAttribute('d', describeWedge(t - 3, t + 3, DIAL_R));
+        $('wedge-3-right').setAttribute('d', describeWedge(t + 3, t + 9, DIAL_R));
+        $('wedge-2-right').setAttribute('d', describeWedge(t + 9, t + 15, DIAL_R));
+
+        const labels = [
+          { deg: t - 12, txt: '2' },
+          { deg: t - 6, txt: '3' },
+          { deg: t, txt: '4' },
+          { deg: t + 6, txt: '3' },
+          { deg: t + 12, txt: '2' }
+        ];
+        $('wedge-labels').innerHTML = labels
+          .filter(l => l.deg >= 2 && l.deg <= 178)
+          .map(l => {
+            const pt = polarToXY(l.deg, DIAL_R - 22);
+            return `<text x="${pt.x.toFixed(1)}" y="${pt.y.toFixed(1)}">${l.txt}</text>`;
+          }).join('');
+      } else {
+        ['wedge-2-left', 'wedge-3-left', 'wedge-4-center', 'wedge-3-right', 'wedge-2-right'].forEach(id => {
+          $(id).setAttribute('d', '');
+        });
+        $('wedge-labels').innerHTML = '';
+      }
+
+      const shutter = $('dial-shutter-group');
+      shutter.style.transform = shutterOpen ? 'rotate(-180deg)' : 'rotate(0deg)';
+      shutter.style.opacity = shutterOpen ? '0' : '1';
+
+      // Active needle position
+      const showMainNeedle = c.phase === 'guess' || (c.phase === 'reveal' && c.settings.scoreMode === 'shared');
+      const needleGroup = $('dial-needle-group');
+      needleGroup.style.display = showMainNeedle ? '' : 'none';
+
+      if (showMainNeedle) {
+        const tip = polarToXY(c.dialAngle, DIAL_R - 4);
+        const knob = polarToXY(c.dialAngle, DIAL_R - 14);
+        $('dial-needle-line').setAttribute('x2', tip.x.toFixed(1));
+        $('dial-needle-line').setAttribute('y2', tip.y.toFixed(1));
+        $('dial-needle-knob').setAttribute('cx', knob.x.toFixed(1));
+        $('dial-needle-knob').setAttribute('cy', knob.y.toFixed(1));
+      }
+
+      // Multiple player needles on Separate Scores reveal
+      const othersGroup = $('dial-other-needles');
+      if (c.phase === 'reveal' && c.settings.scoreMode === 'separate') {
+        othersGroup.innerHTML = c.guesserQueue.map(gid => {
+          const p = state.players.find(x => x.id === gid);
+          const ang = c.guesses[gid] ?? 90;
+          const tip = polarToXY(ang, DIAL_R - 6);
+          const badge = polarToXY(ang, DIAL_R - 20);
+          const col = p?.color || '#ef4444';
+          const init = (p?.name || '?').slice(0, 2).toUpperCase();
+          return `
+            <line x1="${DIAL_CX}" y1="${DIAL_CY}" x2="${tip.x.toFixed(1)}" y2="${tip.y.toFixed(1)}" stroke="${col}" stroke-width="5" stroke-linecap="round" />
+            <circle cx="${badge.x.toFixed(1)}" cy="${badge.y.toFixed(1)}" r="12" fill="${col}" stroke="#0f172a" stroke-width="2" />
+            <text x="${badge.x.toFixed(1)}" y="${badge.y.toFixed(1)}" text-anchor="middle" dominant-baseline="central" font-size="9" font-weight="900" fill="#0f172a">${escapeHTML(init)}</text>
+          `;
+        }).join('');
+      } else {
+        othersGroup.innerHTML = '';
+      }
+    }
+
+    function initDialTicks() {
+      const ticks = [];
+      for (let a = 0; a <= 180; a += 10) {
+        const p1 = polarToXY(a, DIAL_R);
+        const p2 = polarToXY(a, DIAL_R - (a % 30 === 0 ? 12 : 6));
+        ticks.push(`<line x1="${p1.x.toFixed(1)}" y1="${p1.y.toFixed(1)}" x2="${p2.x.toFixed(1)}" y2="${p2.y.toFixed(1)}" />`);
+      }
+      $('dial-ticks').innerHTML = ticks.join('');
+    }
+
+    // Touch & Mouse Dragging for the Semicircle Dial
+    function initDialPointerEvents() {
+      const svg = $('dial-svg');
+      let dragging = false;
+      let lastBroadcast = 0;
+
+      function updateAngleFromEvent(e) {
+        const rect = svg.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        const svgX = ((clientX - rect.left) / rect.width) * 400;
+        const svgY = ((clientY - rect.top) / rect.height) * 225;
+        const dx = svgX - DIAL_CX;
+        const dy = DIAL_CY - svgY;
+        let angle;
+        if (dy < -12) {
+          angle = dx < 0 ? 0 : 180;
+        } else {
+          const rad = Math.atan2(Math.max(0, dy), dx);
+          angle = clamp(180 - (rad * 180 / Math.PI), 0, 180);
+        }
+        state.conn.dialAngle = Math.round(angle * 2) / 2;
+        renderConnectionsDial();
+
+        const now = Date.now();
+        if (now - lastBroadcast > 60) {
+          lastBroadcast = now;
+          if (state.net.mode === 'host') broadcastState();
+          else if (state.net.mode === 'guest') {
+            sendToHost({ type: 'ACTION', action: 'CONN_DIAL_MOVE', data: { angle: state.conn.dialAngle } });
+          }
+        }
+      }
+
+      const startDrag = (e) => {
+        const myId = state.net.mode === 'offline' ? 'local' : state.net.myPlayerId;
+        if (!canPlayerMoveDial(myId)) return;
+        dragging = true;
+        updateAngleFromEvent(e);
+      };
+
+      const moveDrag = (e) => {
+        if (!dragging) return;
+        e.preventDefault();
+        updateAngleFromEvent(e);
+      };
+
+      const endDrag = () => {
+        if (!dragging) return;
+        dragging = false;
+        if (state.net.mode === 'host') broadcastState();
+        else if (state.net.mode === 'guest') {
+          sendToHost({ type: 'ACTION', action: 'CONN_DIAL_MOVE', data: { angle: state.conn.dialAngle } });
+        }
+      };
+
+      svg.addEventListener('pointerdown', (e) => {
+        svg.setPointerCapture(e.pointerId);
+        startDrag(e);
+      });
+      svg.addEventListener('pointermove', moveDrag);
+      svg.addEventListener('pointerup', endDrag);
+      svg.addEventListener('pointercancel', endDrag);
+    }
+
+    function renderConnections() {
+      const c = state.conn;
+      const psychic = state.players[c.psychicIndex % Math.max(1, state.players.length)] || { id: 'p1', name: 'Player 1', color: '#38bdf8' };
+      const isShared = c.settings.scoreMode === 'shared';
+
+      $('conn-round-pill').textContent = `Round ${c.round}`;
+      $('conn-mode-badge').textContent = isShared ? 'Single Score' : 'Separate Scores';
+      $('conn-left-label').textContent = c.spectrum[0];
+      $('conn-right-label').textContent = c.spectrum[1];
+
+      // Scoreboard
+      $('conn-shared-score-wrap').classList.toggle('hidden', !isShared);
+      $('conn-separate-score-wrap').classList.toggle('hidden', isShared);
+
+      if (isShared) {
+        $('conn-shared-score').textContent = `${c.sharedScore} pts`;
+        $('conn-coop-cards-left').textContent = c.settings.coopLength > 0
+          ? `${c.cardsRemaining} card${c.cardsRemaining === 1 ? '' : 's'} left`
+          : 'Endless Co-op';
+        $('conn-psychic-label').textContent = `Psychic: ${psychic.name}`;
+      } else {
+        $('conn-players-chips').innerHTML = state.players.map(p => `
+          <span class="player-chip ${p.id === psychic.id ? 'active-turn' : ''}">
+            <span class="player-dot" style="background:${p.color}"></span>
+            <span>${escapeHTML(p.name)}${p.id === psychic.id ? ' (Psychic)' : ''}</span>
+            <span class="player-score-badge">${c.scores[p.id] || 0}</span>
+          </span>
+        `).join('');
+      }
+
+      // Clue banner
+      const showClue = c.clue && (c.phase === 'guess' || c.phase === 'reveal');
+      $('conn-clue-display').classList.toggle('hidden', !showClue);
+      if (showClue) {
+        $('conn-clue-by').textContent = `${psychic.name}'s Clue`;
+        $('conn-clue-text').textContent = `"${c.clue}"`;
+      }
+
+      renderConnectionsDial();
+
+      // Phase Action Panel
+      const panel = $('conn-action-panel');
+      const isOffline = state.net.mode === 'offline';
+      const isMePsychic = isOffline || state.net.myPlayerId === psychic.id;
+
+      if (c.phase === 'setup') {
+        if (isOffline) {
+          panel.innerHTML = `
+            <div class="privacy-box">
+              <strong style="font-size:1.02rem;">Pass phone to ${escapeHTML(psychic.name)}</strong>
+              <span class="muted">Keep the screen hidden from other players before peeking.</span>
+              <div class="btn-row" style="width:100%;">
+                <button class="btn btn-secondary btn-sm" id="btn-conn-reroll">Shuffle Card</button>
+                <button class="btn btn-blue" id="btn-conn-peek">Peek at Target</button>
+              </div>
+            </div>
+          `;
+        } else if (isMePsychic) {
+          panel.innerHTML = `
+            <div class="privacy-box">
+              <strong style="font-size:1.02rem;">You are the Psychic</strong>
+              <span class="muted">Reveal the hidden target on your screen only.</span>
+              <div class="btn-row" style="width:100%;">
+                ${isHostOrOffline() ? '<button class="btn btn-secondary btn-sm" id="btn-conn-reroll">Shuffle Card</button>' : ''}
+                <button class="btn btn-blue" id="btn-conn-peek">Reveal My Target</button>
+              </div>
+            </div>
+          `;
+        } else {
+          panel.innerHTML = `
+            <div style="text-align:center; padding:8px;">
+              <strong>${escapeHTML(psychic.name)} is the Psychic</strong>
+              <p class="muted" style="margin:6px 0 0;">Waiting for them to inspect the target and give a clue...</p>
+            </div>
+          `;
+        }
+      } else if (c.phase === 'peek' || c.phase === 'clue') {
+        if (isMePsychic) {
+          panel.innerHTML = `
+            <div>
+              <strong>Give a clue for the 4-point center</strong>
+              <p class="muted" style="margin:4px 0 10px;">Think of something that sits right on the teal <strong>4</strong> wedge, then close the shutter.</p>
+              <input id="conn-clue-input" class="input" type="text" maxlength="60" placeholder="Optional: type clue (or say it aloud)" value="${escapeHTML(c.clue)}" />
+            </div>
+            <button class="btn btn-primary btn-block" id="btn-conn-hide-clue">Close Shutter &amp; Pass to Guessers</button>
+          `;
+        } else {
+          panel.innerHTML = `
+            <div style="text-align:center; padding:8px;">
+              <strong>${escapeHTML(psychic.name)} is thinking of a clue...</strong>
+              <p class="muted" style="margin:6px 0 0;">The target is hidden on your screen.</p>
+            </div>
+          `;
+        }
+      } else if (c.phase === 'guess') {
+        const currentGuesser = state.players.find(p => p.id === c.currentGuesserId);
+        const canDrag = canPlayerMoveDial(isOffline ? 'local' : state.net.myPlayerId);
+
+        if (isShared) {
+          panel.innerHTML = `
+            <div style="text-align:center;">
+              <strong>Drag the red pointer to match the clue</strong>
+              <p class="muted" style="margin:4px 0 0;">Discuss where ${escapeHTML(psychic.name)}'s clue lands on the spectrum.</p>
+            </div>
+            ${canDrag
+              ? `<button class="btn btn-success btn-block" id="btn-conn-lock">Lock Guess &amp; Reveal</button>`
+              : `<div class="muted" style="text-align:center;">Waiting for guessers to lock in the dial...</div>`}
+          `;
+        } else {
+          const guesserName = currentGuesser?.name || 'Guesser';
+          const remaining = c.guesserQueue.length - c.guesserQueue.indexOf(c.currentGuesserId) - 1;
+          panel.innerHTML = `
+            <div style="text-align:center;">
+              <strong>${escapeHTML(guesserName)}'s Turn to Guess</strong>
+              <p class="muted" style="margin:4px 0 0;">Drag the red pointer, then lock it in. ${remaining > 0 ? `(${remaining} more player${remaining === 1 ? '' : 's'} after)` : '(Last guesser)'}</p>
+            </div>
+            ${canDrag
+              ? `<button class="btn btn-success btn-block" id="btn-conn-lock">Lock ${escapeHTML(guesserName)}'s Guess</button>`
+              : `<div class="muted" style="text-align:center;">Waiting for ${escapeHTML(guesserName)} to lock their guess...</div>`}
+          `;
+        }
+      } else if (c.phase === 'reveal') {
+        const res = c.lastRoundResults || { bestPts: 0, details: [], bonusCard: false };
+        const coopDone = isShared && c.settings.coopLength > 0 && c.cardsRemaining <= 0;
+        const rating = COOP_RATINGS.find(r => c.sharedScore <= r.max)?.title || '';
+
+        const rowsHtml = res.details.map(d => `
+          <div style="display:flex; justify-content:space-between; align-items:center; padding:6px 0; border-bottom:1.5px solid var(--line);">
+            <span style="display:flex; align-items:center; gap:8px;">
+              <span class="player-dot" style="background:${d.color}"></span>
+              <strong>${escapeHTML(d.name)}</strong>
+            </span>
+            <span style="font-weight:900; color:${d.pts >= 4 ? 'var(--teal-mid)' : (d.pts >= 2 ? 'var(--sage)' : 'var(--ink-faint)')};">+${d.pts} pts</span>
+          </div>
+        `).join('');
+
+        panel.innerHTML = `
+          <div class="score-banner">
+            <div style="font-size:1.18rem; font-weight:900;">
+              ${res.bestPts === 4 ? 'Bullseye — +4 Points' : (res.bestPts > 0 ? `On Target — +${res.bestPts} Points` : 'Missed Target (0 pts)')}
+            </div>
+            ${res.bonusCard ? '<div style="color:var(--teal); font-weight:800; font-size:0.86rem; margin-top:4px;">Bullseye Bonus: +1 extra card added to deck</div>' : ''}
+            ${coopDone ? `<div style="margin-top:8px; padding-top:8px; border-top:1.5px solid var(--line);"><strong>Final Team Score: ${c.sharedScore}</strong><br><span class="muted">"${rating}"</span></div>` : ''}
+          </div>
+          <div>${rowsHtml}</div>
+          ${isHostOrOffline() ? `
+            <button class="btn btn-blue btn-block" id="btn-conn-next">
+              ${coopDone ? 'Play New Co-op Game' : 'Next Round (Rotate Psychic)'}
+            </button>
+          ` : '<div class="muted" style="text-align:center;">Waiting for host to start next round...</div>'}
+        `;
+      }
+
+      // Attach dynamic action listeners
+      const rerollBtn = $('btn-conn-reroll');
+      if (rerollBtn) rerollBtn.onclick = () => {
+        drawNewSpectrum();
+        state.conn.targetAngle = randomTargetAngle();
+        Sound.tap();
+        renderConnections();
+        broadcastState();
+      };
+
+      const peekBtn = $('btn-conn-peek');
+      if (peekBtn) peekBtn.onclick = () => {
+        if (state.net.mode === 'offline' || state.net.mode === 'host') {
+          state.conn.phase = 'peek';
+          Sound.tap();
+          renderConnections();
+          broadcastState();
+        } else {
+          sendToHost({ type: 'ACTION', action: 'CONN_PEEK', data: {} });
+          Sound.tap();
+        }
+      };
+
+      const hideBtn = $('btn-conn-hide-clue');
+      if (hideBtn) hideBtn.onclick = () => {
+        const clueVal = $('conn-clue-input')?.value || '';
+        connSubmitClue(clueVal);
+      };
+
+      const lockBtn = $('btn-conn-lock');
+      if (lockBtn) lockBtn.onclick = () => connLockGuess();
+
+      const nextBtn = $('btn-conn-next');
+      if (nextBtn) nextBtn.onclick = () => {
+        const coopDone = isShared && c.settings.coopLength > 0 && c.cardsRemaining <= 0;
+        if (coopDone) resetConnectionsMatch();
+        else startConnectionsRound(true);
+      };
+    }
+
+    function renderConnCustomList() {
+      const list = $('conn-custom-list');
+      if (!state.customSpectrums.length) {
+        list.innerHTML = '<div class="muted" style="padding:6px 0;">No custom spectrums yet. Add one above!</div>';
+        return;
+      }
+      list.innerHTML = state.customSpectrums.map((pair, i) => `
+        <div class="custom-item">
+          <span><strong>${escapeHTML(pair[0])}</strong> ↔ <strong>${escapeHTML(pair[1])}</strong></span>
+          <button class="chip-remove" data-del-spec="${i}">×</button>
+        </div>
+      `).join('');
+    }
+
+    /* =========================================================================
+       9. RENDER ALL & EVENT WIRING
+       ========================================================================= */
+    function renderAll() {
+      updateNetUI();
+      renderHub();
+      if (state.view === 'tapple') renderTapple();
+      if (state.view === 'connections') renderConnections();
+    }
+
+    function syncSettingsUI() {
+      // Tapple settings
+      const ts = state.tapple.settings;
+      document.querySelectorAll('#tapple-timer-mode-seg button').forEach(b =>
+        b.classList.toggle('active', b.dataset.val === ts.timerMode)
+      );
+      $('tapple-fixed-time-row').classList.toggle('hidden', ts.timerMode !== 'fixed');
+      $('tapple-random-time-row').classList.toggle('hidden', ts.timerMode !== 'random');
+      $('tapple-hide-timer-row').classList.toggle('hidden', ts.timerMode !== 'random');
+      $('tapple-fixed-sec').value = ts.fixedSec;
+      $('tapple-fixed-sec-val').textContent = ts.fixedSec + 's';
+      $('tapple-rand-min').value = ts.randMin;
+      $('tapple-rand-max').value = ts.randMax;
+      $('tapple-hide-timer').checked = !!ts.hideRandomTimer;
+      document.querySelectorAll('#tapple-wheel-seg button').forEach(b =>
+        b.classList.toggle('active', Number(b.dataset.val) === Number(ts.wheelSize))
+      );
+      $('tapple-win-target').value = String(ts.winTarget);
+      document.querySelectorAll('#tapple-deck-seg button').forEach(b =>
+        b.classList.toggle('active', b.dataset.val === ts.deck)
+      );
+      renderTappleCustomList();
+
+      // Connections settings
+      const cs = state.conn.settings;
+      document.querySelectorAll('#conn-score-mode-seg button').forEach(b =>
+        b.classList.toggle('active', b.dataset.val === cs.scoreMode)
+      );
+      $('conn-coop-length-row').classList.toggle('hidden', cs.scoreMode !== 'shared');
+      document.querySelectorAll('#conn-coop-len-seg button').forEach(b =>
+        b.classList.toggle('active', Number(b.dataset.val) === Number(cs.coopLength))
+      );
+      renderConnCustomList();
+    }
+
+    function bindEvents() {
+      // Topbar
+      $('btn-home').onclick = () => {
+        if (state.net.mode === 'guest') return showToast('Host controls which game is active');
+        switchView('hub');
+      };
+
+      function applyTheme(theme) {
+        const isDark = theme === 'dark';
+        document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+        saveJSON('ta_theme', isDark ? 'dark' : 'light');
+        const meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', isDark ? '#191715' : '#f3ede2');
+        $('btn-theme').innerHTML = isDark
+          ? '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>'
+          : '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+      }
+
+      const savedTheme = loadJSON('ta_theme', null) ||
+        (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      applyTheme(savedTheme);
+
+      $('btn-theme').onclick = () => {
+        const cur = document.documentElement.getAttribute('data-theme');
+        applyTheme(cur === 'dark' ? 'light' : 'dark');
+        Sound.tap();
+      };
+
+      $('btn-sound').onclick = () => {
+        Sound.enabled = !Sound.enabled;
+        $('btn-sound').innerHTML = Sound.enabled
+          ? '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>'
+          : '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>';
+        if (Sound.enabled) Sound.tap();
+      };
+
+      $('btn-online').onclick = () => {
+        $('online-my-name').value = loadJSON('ta_my_name', '');
+        updateNetUI();
+        openModal('modal-online');
+      };
+
+      // Close modals
+      document.querySelectorAll('[data-close-modal]').forEach(btn => {
+        btn.onclick = () => closeModal(btn.dataset.closeModal);
+      });
+      document.querySelectorAll('.modal-backdrop').forEach(bg => {
+        bg.onclick = (e) => { if (e.target === bg) bg.classList.remove('open'); };
+      });
+
+      // Online modal buttons
+      $('btn-host-room').onclick = hostOnlineRoom;
+      $('btn-join-room').onclick = () => joinOnlineRoom();
+      $('btn-leave-room').onclick = () => leaveOnlineRoom(false);
+      $('btn-copy-link').onclick = () => {
+        const url = new URL(window.location.href);
+        url.searchParams.set('room', state.net.roomCode);
+        navigator.clipboard?.writeText(url.toString())
+          .then(() => showToast('Invite link copied!'))
+          .catch(() => showToast('Room code: ' + state.net.roomCode));
+      };
+
+      // Local player management
+      const addLocalPlayer = () => {
+        const input = $('new-player-input');
+        const name = input.value.trim().slice(0, 16);
+        if (!name) return;
+        if (state.players.length >= 10) return showToast('Max 10 players');
+        state.players.push({
+          id: 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 4),
+          name,
+          color: PLAYER_COLORS[state.players.length % PLAYER_COLORS.length]
+        });
+        saveJSON('ta_players', state.players);
+        input.value = '';
+        Sound.tap();
+        renderHub();
+      };
+      $('btn-add-player').onclick = addLocalPlayer;
+      $('new-player-input').addEventListener('keydown', (e) => { if (e.key === 'Enter') addLocalPlayer(); });
+
+      $('hub-player-chips').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-remove-player]');
+        if (!btn) return;
+        const idx = Number(btn.dataset.removePlayer);
+        state.players.splice(idx, 1);
+        saveJSON('ta_players', state.players);
+        renderHub();
+      });
+
+      // Hub Game Slot Clicks
+      $('games-grid').addEventListener('click', (e) => {
+        const card = e.target.closest('[data-open-game]');
+        if (!card) return;
+        if (state.net.mode === 'guest') return showToast('Waiting for host to pick a game');
+        Sound.tap();
+        switchView(card.dataset.openGame);
+      });
+
+      // ================= TAPPLE EVENTS =================
+      $('tapple-letter-grid').addEventListener('click', (e) => {
+        const key = e.target.closest('[data-letter]');
+        if (!key || key.disabled) return;
+        tapplePressLetter(key.dataset.letter);
+      });
+
+      $('btn-tapple-start').onclick = () => {
+        const t = state.tapple;
+        if (t.running && t.paused) {
+          t.paused = false;
+          t.turnDeadline = Date.now() + t.remainingMs;
+          Sound.tap();
+          renderTapple();
+          broadcastState();
+          startTappleTimerLoop();
+        } else {
+          startTappleRound();
+        }
+      };
+
+      $('btn-tapple-pause').onclick = () => {
+        const t = state.tapple;
+        if (!t.running || t.paused) return;
+        t.paused = true;
+        t.remainingMs = Math.max(0, t.turnDeadline - Date.now());
+        stopTappleTimerLoop();
+        renderTapple();
+        broadcastState();
+      };
+
+      $('btn-tapple-undo').onclick = tappleUndoLastLetter;
+      $('btn-tapple-challenge').onclick = () => tappleEliminateCurrentPlayer('Challenged / Out');
+      $('btn-tapple-reroll').onclick = () => {
+        drawTappleCategory();
+        Sound.tap();
+        renderTapple();
+        broadcastState();
+      };
+
+      $('btn-tapple-settings').onclick = () => {
+        syncSettingsUI();
+        openModal('modal-tapple-settings');
+      };
+
+      $('btn-tapple-rules').onclick = () => {
+        $('rules-modal-title').textContent = 'How to Play Tapple';
+        $('rules-modal-body').innerHTML = `
+          <p><strong>Goal:</strong> Be the last player standing in a round to win the Category Point! First player to reach the target points (default <strong>3</strong>) wins the game.</p>
+          <p><strong>On Your Turn:</strong> Say an item that fits the category, then tap its <strong>starting letter</strong> before the timer buzzes! That letter locks out and cannot be used again this round.</p>
+          <p><strong>Elimination:</strong> If the timer runs out—or the group challenges an invalid answer—you're out for the round.</p>
+          <p><strong>Overtime Rule:</strong> If players use <em>every</em> letter on the wheel, letters reset and survivors must name <strong>2 items per turn</strong> (then 3, etc.)!</p>
+        `;
+        openModal('modal-rules');
+      };
+
+      // Tapple settings controls
+      $('tapple-timer-mode-seg').addEventListener('click', (e) => {
+        const b = e.target.closest('button[data-val]');
+        if (!b) return;
+        state.tapple.settings.timerMode = b.dataset.val;
+        saveJSON('ta_tapple_settings_v2', state.tapple.settings);
+        syncSettingsUI();
+      });
+
+      $('tapple-fixed-sec').oninput = (e) => {
+        state.tapple.settings.fixedSec = Number(e.target.value);
+        $('tapple-fixed-sec-val').textContent = e.target.value + 's';
+        saveJSON('ta_tapple_settings_v2', state.tapple.settings);
+      };
+      $('tapple-rand-min').onchange = (e) => {
+        state.tapple.settings.randMin = clamp(Number(e.target.value) || 5, 3, 25);
+        saveJSON('ta_tapple_settings_v2', state.tapple.settings);
+      };
+      $('tapple-rand-max').onchange = (e) => {
+        state.tapple.settings.randMax = clamp(Number(e.target.value) || 15, state.tapple.settings.randMin + 1, 45);
+        saveJSON('ta_tapple_settings_v2', state.tapple.settings);
+      };
+      $('tapple-hide-timer').onchange = (e) => {
+        state.tapple.settings.hideRandomTimer = e.target.checked;
+        saveJSON('ta_tapple_settings_v2', state.tapple.settings);
+      };
+
+      $('tapple-wheel-seg').addEventListener('click', (e) => {
+        const b = e.target.closest('button[data-val]');
+        if (!b) return;
+        state.tapple.settings.wheelSize = Number(b.dataset.val);
+        saveJSON('ta_tapple_settings_v2', state.tapple.settings);
+        syncSettingsUI();
+        renderTapple();
+      });
+
+      $('tapple-win-target').onchange = (e) => {
+        state.tapple.settings.winTarget = Number(e.target.value);
+        saveJSON('ta_tapple_settings_v2', state.tapple.settings);
+      };
+
+      $('tapple-deck-seg').addEventListener('click', (e) => {
+        const b = e.target.closest('button[data-val]');
+        if (!b) return;
+        state.tapple.settings.deck = b.dataset.val;
+        saveJSON('ta_tapple_settings_v2', state.tapple.settings);
+        syncSettingsUI();
+      });
+
+      $('btn-tapple-add-cat').onclick = () => {
+        const inp = $('tapple-custom-input');
+        const val = inp.value.trim();
+        if (!val) return;
+        state.customCategories.unshift(val);
+        saveJSON('ta_custom_cats', state.customCategories);
+        inp.value = '';
+        renderTappleCustomList();
+        showToast('Custom category added!');
+      };
+
+      $('tapple-custom-list').addEventListener('click', (e) => {
+        const b = e.target.closest('[data-del-cat]');
+        if (!b) return;
+        state.customCategories.splice(Number(b.dataset.delCat), 1);
+        saveJSON('ta_custom_cats', state.customCategories);
+        renderTappleCustomList();
+      });
+
+      $('btn-tapple-reset-scores').onclick = () => {
+        resetGameScoresForNewRoster();
+        state.tapple.round = 1;
+        state.tapple.running = false;
+        state.tapple.roundWinnerId = null;
+        state.tapple.gameWinnerId = null;
+        stopTappleTimerLoop();
+        renderTapple();
+        broadcastState();
+        closeModal('modal-tapple-settings');
+        showToast('Tapple scores reset');
+      };
+
+      // ================= CONNECTIONS EVENTS =================
+      $('btn-conn-settings').onclick = () => {
+        syncSettingsUI();
+        openModal('modal-conn-settings');
+      };
+
+      $('btn-conn-rules').onclick = () => {
+        $('rules-modal-title').textContent = 'How to Play Connections';
+        $('rules-modal-body').innerHTML = `
+          <p><strong>Setup:</strong> A random opposite spectrum appears on the 180° dial (e.g. <em>Hot ↔ Cold</em>), and a hidden target zone is placed randomly along the arc.</p>
+          <p><strong>The Psychic:</strong> One player secretly peeks at the target, hides it again, and gives a single clue matching where the <strong>4-point center</strong> sits on the spectrum.</p>
+          <p><strong>Scoring Zones:</strong> The center bullseye (1/30 of the dial) is worth <strong>4 points</strong>. Flanking zones decrease by 1 point outward: <strong>3 pts</strong>, then <strong>2 pts</strong>. Outside the colored wedges is <strong>0 points</strong>.</p>
+          <p><strong>Modes:</strong> Toggle between <strong>Single Score</strong> (co-op team score with 7-card challenge + bonus card on bullseyes!) or <strong>Separate Scores</strong> (every guesser places their own dial!).</p>
+        `;
+        openModal('modal-rules');
+      };
+
+      $('conn-score-mode-seg').addEventListener('click', (e) => {
+        const b = e.target.closest('button[data-val]');
+        if (!b) return;
+        state.conn.settings.scoreMode = b.dataset.val;
+        saveJSON('ta_conn_settings', state.conn.settings);
+        syncSettingsUI();
+        resetConnectionsMatch();
+      });
+
+      $('conn-coop-len-seg').addEventListener('click', (e) => {
+        const b = e.target.closest('button[data-val]');
+        if (!b) return;
+        state.conn.settings.coopLength = Number(b.dataset.val);
+        saveJSON('ta_conn_settings', state.conn.settings);
+        syncSettingsUI();
+        resetConnectionsMatch();
+      });
+
+      $('btn-conn-add-spec').onclick = () => {
+        const l = $('conn-custom-left').value.trim();
+        const r = $('conn-custom-right').value.trim();
+        if (!l || !r) return showToast('Enter both left and right sides');
+        state.customSpectrums.unshift([l, r]);
+        saveJSON('ta_custom_specs', state.customSpectrums);
+        $('conn-custom-left').value = '';
+        $('conn-custom-right').value = '';
+        renderConnCustomList();
+        showToast('Custom spectrum added!');
+      };
+
+      $('conn-custom-list').addEventListener('click', (e) => {
+        const b = e.target.closest('[data-del-spec]');
+        if (!b) return;
+        state.customSpectrums.splice(Number(b.dataset.delSpec), 1);
+        saveJSON('ta_custom_specs', state.customSpectrums);
+        renderConnCustomList();
+      });
+
+      $('btn-conn-reset').onclick = () => {
+        resetConnectionsMatch();
+        closeModal('modal-conn-settings');
+        showToast('Connections match reset');
+      };
+
+      // Online/offline browser listeners
+      window.addEventListener('online', updateNetUI);
+      window.addEventListener('offline', updateNetUI);
+    }
+
+    /* =========================================================================
+       10. BOOTSTRAP & SERVICE WORKER REGISTRATION
+       ========================================================================= */
+    function init() {
+      initDialTicks();
+      initDialPointerEvents();
+      bindEvents();
+      resetGameScoresForNewRoster();
+      renderAll();
+
+      // Auto-open join modal if ?room=XXXX is in URL
+      const params = new URLSearchParams(window.location.search);
+      const roomParam = params.get('room');
+      if (roomParam) {
+        $('join-room-code').value = roomParam.toUpperCase();
+        $('online-my-name').value = loadJSON('ta_my_name', '');
+        openModal('modal-online');
+      }
+
+      // Register offline Service Worker when hosted on HTTPS / GitHub Pages
+      if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      }
+    }
+
+    init();
+  })();
+  </script>
+</body>
+</html>
