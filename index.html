@@ -2373,12 +2373,20 @@
           secretIndex: (state.cham.phase === 'reveal' || !isGuestCham) ? state.cham.secretIndex : null
         };
 
+        const liveTappleRemaining = (state.tapple.running && !state.tapple.paused)
+          ? Math.max(0, state.tapple.turnDeadline - Date.now())
+          : state.tapple.remainingMs;
+        const syncedTapple = {
+          ...state.tapple,
+          remainingMs: liveTappleRemaining
+        };
+
         conn.send({
           type: 'STATE_SYNC',
           payload: {
             view: state.view,
             players: state.players,
-            tapple: state.tapple,
+            tapple: syncedTapple,
             conn: sanitizedConn,
             hues: sanitizedHues,
             cham: sanitizedCham,
@@ -2642,7 +2650,15 @@
 
     function applySyncedState(payload) {
       state.players = payload.players || state.players;
-      state.tapple = payload.tapple || state.tapple;
+      if (payload.tapple) {
+        state.tapple = { ...payload.tapple };
+        if (state.tapple.running && !state.tapple.paused) {
+          // Anchor deadline to THIS device's clock so clock skew between devices never breaks the countdown
+          state.tapple.turnDeadline = Date.now() + Math.max(0, Number(state.tapple.remainingMs) || 0);
+        } else {
+          stopTappleTimerLoop();
+        }
+      }
       state.conn = payload.conn || state.conn;
       if (payload.hues) {
         const keepSel = state.hues.selectedCell;
@@ -3099,7 +3115,10 @@
       stopTappleTimerLoop();
       const tick = () => {
         const t = state.tapple;
-        if (!t.running || t.paused) return;
+        if (!t.running || t.paused) {
+          tappleRaf = null;
+          return;
+        }
 
         const left = Math.max(0, t.turnDeadline - Date.now());
         t.remainingMs = left;
@@ -3114,6 +3133,7 @@
         }
 
         if (left <= 0) {
+          tappleRaf = null;
           if (isHostOrOffline()) {
             tappleEliminateCurrentPlayer('Time ran out!');
           }
