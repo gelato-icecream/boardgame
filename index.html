@@ -1353,6 +1353,117 @@
       background: var(--red);
     }
 
+    /* ================= FIVE-CARD STUD STYLES ================= */
+    .stud-card .game-art {
+      background: #2b213a;
+    }
+    .stud-pot-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #1c4c3a;
+      color: #fffdf8;
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 14px;
+      box-shadow: var(--shadow-sm);
+    }
+    .stud-table {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .stud-seat {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 9px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      box-shadow: var(--shadow-sm);
+    }
+    .stud-seat.active-seat {
+      background: var(--active-turn-bg);
+      border-color: var(--ink);
+    }
+    .stud-seat.folded-seat {
+      opacity: 0.48;
+      border-style: dashed;
+    }
+    .stud-seat-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.84rem;
+      font-weight: 800;
+    }
+    .stud-cards-row {
+      display: flex;
+      gap: 5px;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+    }
+    .stud-mini-card {
+      width: 44px;
+      height: 60px;
+      border-radius: 7px;
+      background: #fffdf8;
+      border: 2px solid #1d1a16;
+      box-shadow: 0 2px 0 #1d1a16;
+      color: #1d1a16;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+    .stud-mini-card.red-suit { color: #c9382b; }
+    .stud-mini-card.card-back {
+      background: repeating-linear-gradient(
+        45deg,
+        #163a47,
+        #163a47 5px,
+        #1f4e5f 5px,
+        #1f4e5f 10px
+      );
+      color: #f3ede2;
+      font-size: 0.72rem;
+      letter-spacing: 0.05em;
+    }
+    .stud-mini-card .card-rank { font-size: 0.96rem; }
+    .stud-mini-card .card-suit { font-size: 1.05rem; margin-top: 2px; }
+    .stud-flip-wrap {
+      width: 44px;
+      height: 60px;
+      perspective: 360px;
+      flex-shrink: 0;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .stud-flip-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-style: preserve-3d;
+    }
+    .stud-flip-wrap.flipped .stud-flip-inner {
+      transform: rotateY(180deg);
+    }
+    .stud-flip-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    .stud-flip-front {
+      transform: rotateY(180deg);
+    }
+
     .muted { color: var(--ink-soft); font-size: 0.84rem; }
     .hidden { display: none !important; }
   </style>
@@ -1702,6 +1813,38 @@
 
       <!-- Active Hand / Privacy Curtain / Round Over Panel -->
       <div id="big2-hand-panel" class="card" style="display:flex; flex-direction:column; gap:10px;"></div>
+    </main>
+
+    <!-- ================= GAME 6: FIVE-CARD STUD VIEW ================= -->
+    <main id="view-stud" class="view">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+        <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap;">
+          <span class="pill" id="stud-round-pill">Hand 1</span>
+          <span class="pill" id="stud-street-pill">2nd Street</span>
+        </div>
+        <div style="display:flex; gap:6px;">
+          <button id="btn-stud-rules" class="icon-btn">Rules</button>
+          <button id="btn-stud-settings" class="icon-btn">Settings</button>
+        </div>
+      </div>
+
+      <!-- Pot & Current Bet Bar -->
+      <div class="stud-pot-bar">
+        <div>
+          <div style="font-size:0.66rem; text-transform:uppercase; letter-spacing:0.1em; opacity:0.8; font-weight:800;">Pot</div>
+          <div id="stud-pot-val" style="font-size:1.35rem; font-weight:900; font-variant-numeric:tabular-nums;">$0</div>
+        </div>
+        <div style="text-align:right;">
+          <div id="stud-bet-info" style="font-size:0.78rem; font-weight:800; opacity:0.9;">Small Bet: $4</div>
+          <div id="stud-to-call" style="font-size:0.82rem; font-weight:900; color:var(--mustard);">Current Bet: $2</div>
+        </div>
+      </div>
+
+      <!-- Players Table (1 face-down + up to 4 face-up cards each) -->
+      <div id="stud-table" class="stud-table"></div>
+
+      <!-- Betting / Hold-to-Peek / Showdown Panel -->
+      <div id="stud-action-panel" class="card" style="display:flex; flex-direction:column; gap:10px;"></div>
     </main>
   </div>
 
@@ -2079,6 +2222,62 @@
     </div>
   </div>
 
+  <!-- ================= FIVE-CARD STUD SETTINGS MODAL ================= -->
+  <div id="modal-stud-settings" class="modal-backdrop">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2>Five-Card Stud Settings</h2>
+        <button class="icon-btn" data-close-modal="modal-stud-settings" aria-label="Close">&times;</button>
+      </div>
+      <div class="setting-row">
+        <div class="setting-label">
+          <strong>Ante ($)</strong>
+          <span>Forced bet posted by everyone before deal</span>
+        </div>
+        <input id="stud-ante-input" class="input" type="number" min="0" max="100" step="1" value="1" style="width:80px; min-height:36px; padding:6px 8px; text-align:center;" />
+      </div>
+      <div class="setting-row">
+        <div class="setting-label">
+          <strong>Bring-In ($)</strong>
+          <span>Lowest door card starts 2nd Street with this bet</span>
+        </div>
+        <input id="stud-bringin-input" class="input" type="number" min="1" max="200" step="1" value="2" style="width:80px; min-height:36px; padding:6px 8px; text-align:center;" />
+      </div>
+      <div class="setting-row">
+        <div class="setting-label">
+          <strong>Small / Big Bet ($)</strong>
+          <span>2nd–3rd Street bet / 4th–5th Street bet</span>
+        </div>
+        <div style="display:flex; align-items:center; gap:6px;">
+          <input id="stud-small-input" class="input" type="number" min="1" max="500" step="1" value="4" style="width:64px; min-height:36px; padding:6px 6px; text-align:center;" />
+          <span>/</span>
+          <input id="stud-big-input" class="input" type="number" min="2" max="1000" step="1" value="8" style="width:64px; min-height:36px; padding:6px 6px; text-align:center;" />
+        </div>
+      </div>
+      <div class="setting-row">
+        <div class="setting-label">
+          <strong>5th Street (River) Rule</strong>
+          <span>Standard (face-up) or Down River (choose 1 of 2 hidden cards to flip)</span>
+        </div>
+        <div class="segmented" id="stud-river-seg">
+          <button data-val="standard" class="active">Standard</button>
+          <button data-val="down">Down River</button>
+        </div>
+      </div>
+      <div class="setting-row">
+        <div class="setting-label">
+          <strong>Starting Money ($)</strong>
+          <span>Applied when resetting bankrolls</span>
+        </div>
+        <input id="stud-start-money" class="input" type="number" min="10" max="10000" step="10" value="100" style="width:84px; min-height:36px; padding:6px 8px; text-align:center;" />
+      </div>
+      <div class="btn-row">
+        <button id="btn-stud-reset" class="btn btn-danger btn-sm">Reset Money &amp; Deal</button>
+        <button class="btn btn-blue btn-sm" data-close-modal="modal-stud-settings">Done</button>
+      </div>
+    </div>
+  </div>
+
   <div id="toast" class="toast"></div>
 
   <script>
@@ -2196,8 +2395,30 @@
         `,
         playable: true
       },
-      // Open slot for future board game
-      { id: 'slot-6', slot: '06', title: 'Empty Slot', subtitle: 'Add your next game here', playable: false }
+      {
+        id: 'stud',
+        title: 'Five-Card Stud',
+        subtitle: '1 card down, 4 cards up. Read opponents and bet across 4 poker streets.',
+        tag: '2–8 Players • Poker',
+        cardClass: 'stud-card',
+        art: `
+          <svg width="114" height="58" viewBox="0 0 114 58" aria-hidden="true">
+            <rect x="12" y="8" width="28" height="42" rx="4" fill="#1f4e5f" stroke="#1d1a16" stroke-width="2"/>
+            <line x1="17" y1="14" x2="35" y2="44" stroke="#f3ede2" stroke-width="1.5" opacity="0.45"/>
+            <line x1="35" y1="14" x2="17" y2="44" stroke="#f3ede2" stroke-width="1.5" opacity="0.45"/>
+            <rect x="44" y="6" width="28" height="44" rx="4" fill="#fffdf8" stroke="#1d1a16" stroke-width="2"/>
+            <text x="58" y="24" text-anchor="middle" font-size="13" font-weight="900" fill="#1d1a16">A</text>
+            <text x="58" y="40" text-anchor="middle" font-size="14" fill="#1d1a16">♠</text>
+            <rect x="75" y="10" width="28" height="42" rx="4" fill="#fffdf8" stroke="#1d1a16" stroke-width="2"/>
+            <text x="89" y="27" text-anchor="middle" font-size="13" font-weight="900" fill="#c9382b">K</text>
+            <text x="89" y="42" text-anchor="middle" font-size="14" fill="#c9382b">♥</text>
+          </svg>
+        `,
+        playable: true
+      },
+      // Open slots for future board games
+      { id: 'slot-7', slot: '07', title: 'Empty Slot', subtitle: 'Add your next game here', playable: false },
+      { id: 'slot-8', slot: '08', title: 'Empty Slot', subtitle: 'Add your next game here', playable: false }
     ];
 
     const PLAYER_COLORS = [
@@ -2618,6 +2839,30 @@
         sortBy: 'rank', // 'rank' | 'suit'
         offlineHandVisible: false,
         lastResults: null
+      },
+
+      // Game 6: Five-Card Stud state
+      stud: {
+        initialized: false,
+        settings: loadJSON('ta_stud_settings', { ante: 1, bringIn: 2, smallBet: 4, bigBet: 8, startMoney: 100, downRiver: false }),
+        handNum: 1,
+        money: {}, // playerId -> dollars
+        seatIds: [], // 2..8 seated players
+        deck: [], // remaining shuffled cards (host only, never sent to guests)
+        hands: {}, // playerId -> array of cards (index 0 = hole card, 1..4 = face-up)
+        foldedIds: [],
+        street: 2, // 2, 3, 4, 5
+        pot: 0,
+        currentBet: 0,
+        streetBets: {}, // playerId -> bet posted on current street
+        actedIds: [], // players who acted since last raise on current street
+        raisesThisStreet: 0,
+        turnIndex: 0,
+        phase: 'betting', // 'betting' | 'choose_flip' | 'showdown'
+        pendingFlipIds: [], // players choosing which hidden card to flip in Down River
+        offlineFlipPeeking: false,
+        lastActionText: '',
+        lastResults: null
       }
     };
 
@@ -2702,6 +2947,25 @@
                 : {})
         };
 
+        // Five-Card Stud: send all face-up cards (1..4), hide other players' hole card(s) until showdown
+        const sanitizedStudHands = {};
+        const studShowAll = state.stud.phase === 'showdown' && (state.stud.lastResults?.wasShowdown);
+        const pendingFlips = state.stud.pendingFlipIds || [];
+        Object.entries(state.stud.hands || {}).forEach(([pid, cards]) => {
+          if (!Array.isArray(cards)) return;
+          if (studShowAll || pid === guestPlayerId) {
+            sanitizedStudHands[pid] = [...cards];
+          } else {
+            const hideRiverToo = state.stud.phase === 'choose_flip' && pendingFlips.includes(pid);
+            sanitizedStudHands[pid] = cards.map((c, idx) => (idx === 0 || (hideRiverToo && idx === 4) ? null : c));
+          }
+        });
+        const sanitizedStud = {
+          ...state.stud,
+          deck: [], // never send remaining deck to guests
+          hands: sanitizedStudHands
+        };
+
         const liveTappleRemaining = (state.tapple.running && !state.tapple.paused)
           ? Math.max(0, state.tapple.turnDeadline - Date.now())
           : state.tapple.remainingMs;
@@ -2720,6 +2984,7 @@
             hues: sanitizedHues,
             cham: sanitizedCham,
             big2: sanitizedBig2,
+            stud: sanitizedStud,
             chat: state.chat
           }
         });
@@ -2986,6 +3251,16 @@
           big2PassTurn(playerId);
         }
       }
+      // Five-Card Stud actions
+      else if (action === 'STUD_ACT') {
+        if (state.stud.phase === 'betting' && state.stud.seatIds[state.stud.turnIndex] === playerId) {
+          studPlayerAction(playerId, data.act);
+        }
+      } else if (action === 'STUD_CHOOSE_FLIP') {
+        if (state.stud.phase === 'choose_flip' && state.stud.pendingFlipIds.includes(playerId)) {
+          studChooseFlipCard(playerId, data.flipIndex);
+        }
+      }
     }
 
     function applySyncedState(payload) {
@@ -3012,6 +3287,7 @@
         );
         state.big2 = { ...payload.big2, sortBy: keepSort, selectedCards: keepSel };
       }
+      if (payload.stud) state.stud = payload.stud;
       if (Array.isArray(payload.chat)) {
         state.chat = payload.chat;
         renderChat();
@@ -3148,7 +3424,8 @@
         connections: 'Connections',
         hues: 'Hues & Cues',
         chameleon: 'The Chameleon',
-        big2: 'Big 2'
+        big2: 'Big 2',
+        stud: 'Five-Card Stud'
       };
       $('topbar-title').textContent = titles[viewName] || 'Boardgame Shelf';
 
@@ -3170,6 +3447,9 @@
       } else if (viewName === 'big2') {
         ensureBig2Initialized();
         renderBig2();
+      } else if (viewName === 'stud') {
+        ensureStudInitialized();
+        renderStud();
       } else {
         renderHub();
       }
@@ -3369,13 +3649,16 @@
       state.hues.scores = {};
       state.cham.scores = {};
       state.big2.money = {};
+      state.stud.money = {};
       const startCash = Number(state.big2.settings.startMoney) || 100;
+      const studCash = Number(state.stud.settings.startMoney) || 100;
       state.players.forEach(p => {
         state.tapple.scores[p.id] = 0;
         state.conn.scores[p.id] = 0;
         state.hues.scores[p.id] = 0;
         state.cham.scores[p.id] = 0;
         state.big2.money[p.id] = startCash;
+        state.stud.money[p.id] = studCash;
       });
     }
 
@@ -5849,6 +6132,655 @@
     }
 
     /* =========================================================================
+       8E. GAME 6: FIVE-CARD STUD
+       ========================================================================= */
+    const STUD_RANKS = ['2','3','4','5','6','7','8','9','10','J','Q','K','A'];
+    const STUD_SUITS = ['♣','♦','♥','♠']; // 0=♣ < 1=♦ < 2=♥ < 3=♠ (standard Stud bring-in order)
+
+    function studRank(c) { return Math.floor(c / 4); }
+    function studSuit(c) { return c % 4; }
+    function studIsRed(c) { const s = studSuit(c); return s === 1 || s === 2; }
+    function studLabel(c) { return STUD_RANKS[studRank(c)] + STUD_SUITS[studSuit(c)]; }
+
+    function studCompareScore(a, b) {
+      for (let i = 0; i < Math.max(a.length, b.length); i++) {
+        const va = a[i] ?? -1, vb = b[i] ?? -1;
+        if (va !== vb) return va - vb;
+      }
+      return 0;
+    }
+
+    // Evaluates any 1..5 card visible or showdown poker hand
+    function evaluateStudHand(cards) {
+      const valid = (cards || []).filter(c => c != null);
+      if (!valid.length) return { score: [-1], name: '' };
+      const ranks = valid.map(studRank).sort((a, b) => b - a);
+      const suits = valid.map(studSuit);
+
+      const freq = {};
+      ranks.forEach(r => { freq[r] = (freq[r] || 0) + 1; });
+      const groups = Object.entries(freq)
+        .map(([r, cnt]) => ({ r: Number(r), cnt }))
+        .sort((a, b) => b.cnt - a.cnt || b.r - a.r);
+
+      const is5 = valid.length === 5;
+      const isFlush = is5 && suits.every(s => s === suits[0]);
+      let isStraight = false;
+      let straightHigh = -1;
+      if (is5 && groups.length === 5) {
+        if (ranks[0] - ranks[4] === 4) {
+          isStraight = true;
+          straightHigh = ranks[0];
+        } else if (ranks.join(',') === '12,3,2,1,0') {
+          // A-2-3-4-5 wheel straight
+          isStraight = true;
+          straightHigh = 3; // 5-high
+        }
+      }
+
+      if (isStraight && isFlush) {
+        return {
+          score: [8, straightHigh],
+          name: straightHigh === 12 ? 'Royal Flush' : `Straight Flush (${STUD_RANKS[straightHigh]}-high)`
+        };
+      }
+      if (groups[0].cnt === 4) {
+        return { score: [7, groups[0].r, groups[1]?.r ?? -1], name: `Four of a Kind (${STUD_RANKS[groups[0].r]}s)` };
+      }
+      if (groups[0].cnt === 3 && groups[1]?.cnt === 2) {
+        return { score: [6, groups[0].r, groups[1].r], name: `Full House (${STUD_RANKS[groups[0].r]}s full)` };
+      }
+      if (isFlush) {
+        return { score: [5, ...ranks], name: `Flush (${STUD_RANKS[ranks[0]]}-high)` };
+      }
+      if (isStraight) {
+        return { score: [4, straightHigh], name: `Straight (${STUD_RANKS[straightHigh]}-high)` };
+      }
+      if (groups[0].cnt === 3) {
+        const kickers = groups.slice(1).map(g => g.r);
+        return { score: [3, groups[0].r, ...kickers], name: `Three of a Kind (${STUD_RANKS[groups[0].r]}s)` };
+      }
+      if (groups[0].cnt === 2 && groups[1]?.cnt === 2) {
+        return {
+          score: [2, groups[0].r, groups[1].r, groups[2]?.r ?? -1],
+          name: `Two Pair (${STUD_RANKS[groups[0].r]}s & ${STUD_RANKS[groups[1].r]}s)`
+        };
+      }
+      if (groups[0].cnt === 2) {
+        const kickers = groups.slice(1).map(g => g.r);
+        return { score: [1, groups[0].r, ...kickers], name: `Pair of ${STUD_RANKS[groups[0].r]}s` };
+      }
+      return { score: [0, ...ranks], name: `High Card ${STUD_RANKS[ranks[0]]}` };
+    }
+
+    function studSecureDeck() {
+      const deck = [];
+      for (let i = 0; i < 52; i++) deck.push(i);
+      const randInt = (max) => {
+        if (window.crypto && window.crypto.getRandomValues) {
+          const lim = Math.floor(0x100000000 / max) * max;
+          const buf = new Uint32Array(1);
+          let r;
+          do { window.crypto.getRandomValues(buf); r = buf[0]; } while (r >= lim);
+          return r % max;
+        }
+        return Math.floor(Math.random() * max);
+      };
+      for (let p = 0; p < 3; p++) {
+        for (let i = deck.length - 1; i > 0; i--) {
+          const j = randInt(i + 1);
+          [deck[i], deck[j]] = [deck[j], deck[i]];
+        }
+      }
+      return deck;
+    }
+
+    function studPostChips(pid, amount) {
+      const s = state.stud;
+      const amt = Math.max(0, Math.round(amount * 100) / 100);
+      s.money[pid] = Math.round(((s.money[pid] ?? 0) - amt) * 100) / 100;
+      s.pot = Math.round((s.pot + amt) * 100) / 100;
+      s.streetBets[pid] = Math.round(((s.streetBets[pid] ?? 0) + amt) * 100) / 100;
+    }
+
+    function ensureStudInitialized() {
+      const startCash = Number(state.stud.settings.startMoney) || 100;
+      state.players.forEach(p => {
+        if (state.stud.money[p.id] == null) state.stud.money[p.id] = startCash;
+      });
+      if (!state.stud.initialized && isHostOrOffline()) {
+        state.stud.initialized = true;
+        startStudHand(false);
+      }
+    }
+
+    function startStudHand(incrementHand = false) {
+      if (!isHostOrOffline()) return;
+      const s = state.stud;
+      s.initialized = true;
+      if (incrementHand) s.handNum++;
+
+      const startCash = Number(s.settings.startMoney) || 100;
+      state.players.forEach(p => {
+        if (s.money[p.id] == null) s.money[p.id] = startCash;
+      });
+
+      s.seatIds = state.players.slice(0, 8).map(p => p.id);
+      s.deck = studSecureDeck();
+      s.hands = {};
+      s.foldedIds = [];
+      s.street = 2;
+      s.pot = 0;
+      s.currentBet = 0;
+      s.streetBets = {};
+      s.actedIds = [];
+      s.raisesThisStreet = 0;
+      s.phase = 'betting';
+      s.pendingFlipIds = [];
+      s.offlineFlipPeeking = false;
+      s.lastResults = null;
+
+      if (s.seatIds.length < 2) {
+        renderStud();
+        broadcastState();
+        return;
+      }
+
+      // Collect Antes & deal 1 face-down + 1 face-up
+      const ante = Math.max(0, Number(s.settings.ante) || 0);
+      s.seatIds.forEach(pid => {
+        s.streetBets[pid] = 0;
+        if (ante > 0) {
+          s.money[pid] = Math.round(((s.money[pid] ?? 0) - ante) * 100) / 100;
+          s.pot = Math.round((s.pot + ante) * 100) / 100;
+        }
+        s.hands[pid] = [s.deck.pop(), s.deck.pop()];
+      });
+
+      // Find lowest door card (cards[1]) for Bring-In
+      let lowVal = 999;
+      let bringInIdx = 0;
+      s.seatIds.forEach((pid, idx) => {
+        const door = s.hands[pid][1];
+        if (door < lowVal) {
+          lowVal = door;
+          bringInIdx = idx;
+        }
+      });
+
+      const bringInPid = s.seatIds[bringInIdx];
+      const bringInAmt = Math.max(1, Number(s.settings.bringIn) || 2);
+      studPostChips(bringInPid, bringInAmt);
+      s.currentBet = bringInAmt;
+      s.actedIds = [bringInPid]; // bring-in player already posted; can still raise if action returns
+      const bp = state.players.find(p => p.id === bringInPid);
+      s.lastActionText = `${bp?.name || 'Player'} posted ${formatMoney(bringInAmt)} bring-in (${studLabel(s.hands[bringInPid][1])})`;
+      s.turnIndex = (bringInIdx + 1) % s.seatIds.length;
+
+      renderStud();
+      broadcastState();
+    }
+
+    function resetStudMatch() {
+      const startCash = Number(state.stud.settings.startMoney) || 100;
+      state.stud.handNum = 1;
+      state.stud.money = {};
+      state.players.forEach(p => { state.stud.money[p.id] = startCash; });
+      startStudHand(false);
+    }
+
+    function studActiveSeatIds() {
+      return state.stud.seatIds.filter(pid => !state.stud.foldedIds.includes(pid));
+    }
+
+    function studStreetBetSize() {
+      const s = state.stud;
+      return s.street <= 3
+        ? Math.max(1, Number(s.settings.smallBet) || 4)
+        : Math.max(2, Number(s.settings.bigBet) || 8);
+    }
+
+    function studFindNextTurn(fromIdx) {
+      const s = state.stud;
+      const n = s.seatIds.length;
+      for (let step = 1; step <= n; step++) {
+        const idx = (fromIdx + step) % n;
+        const pid = s.seatIds[idx];
+        if (!s.foldedIds.includes(pid)) return idx;
+      }
+      return fromIdx;
+    }
+
+    function studBettingRoundComplete() {
+      const s = state.stud;
+      const active = studActiveSeatIds();
+      if (active.length <= 1) return true;
+      return active.every(pid =>
+        s.actedIds.includes(pid) && (s.streetBets[pid] || 0) >= s.currentBet
+      );
+    }
+
+    function studPlayerAction(playerId, act) {
+      const s = state.stud;
+      if (s.phase !== 'betting') return;
+      if (state.net.mode === 'guest') {
+        sendToHost({ type: 'ACTION', action: 'STUD_ACT', data: { act } });
+        return;
+      }
+
+      const p = state.players.find(x => x.id === playerId);
+      const pName = p?.name || 'Player';
+      const myBet = s.streetBets[playerId] || 0;
+      const toCall = Math.max(0, s.currentBet - myBet);
+      const betUnit = studStreetBetSize();
+
+      if (act === 'fold') {
+        s.foldedIds.push(playerId);
+        s.lastActionText = `${pName} folded`;
+      } else if (act === 'check') {
+        if (toCall > 0) return showToast('Cannot check — must call or fold');
+        if (!s.actedIds.includes(playerId)) s.actedIds.push(playerId);
+        s.lastActionText = `${pName} checked`;
+      } else if (act === 'call') {
+        if (toCall > 0) studPostChips(playerId, toCall);
+        if (!s.actedIds.includes(playerId)) s.actedIds.push(playerId);
+        s.lastActionText = toCall > 0 ? `${pName} called ${formatMoney(toCall)}` : `${pName} checked`;
+      } else if (act === 'bet_raise') {
+        const targetBet = s.currentBet === 0
+          ? betUnit
+          : (s.street === 2 && s.currentBet < betUnit ? betUnit : s.currentBet + betUnit);
+        const addAmt = Math.max(0, targetBet - myBet);
+        studPostChips(playerId, addAmt);
+        const wasZero = s.currentBet === 0;
+        s.currentBet = targetBet;
+        s.raisesThisStreet++;
+        s.actedIds = [playerId]; // everyone else must respond to the bet/raise
+        s.lastActionText = wasZero
+          ? `${pName} bet ${formatMoney(targetBet)}`
+          : `${pName} raised to ${formatMoney(targetBet)}`;
+      }
+
+      Sound.tap();
+      broadcastSfx('tap');
+
+      // Check if everyone else folded!
+      const remaining = studActiveSeatIds();
+      if (remaining.length === 1) {
+        studFinishHand(false);
+        return;
+      }
+
+      // Check if betting on this street is finished
+      if (studBettingRoundComplete()) {
+        if (s.street >= 5) {
+          studFinishHand(true);
+          return;
+        }
+        studAdvanceStreet();
+        return;
+      }
+
+      s.turnIndex = studFindNextTurn(s.turnIndex);
+      renderStud();
+      broadcastState();
+    }
+
+    function studStartStreetBetting() {
+      const s = state.stud;
+      const active = studActiveSeatIds();
+      let bestPid = active[0];
+      let bestEval = evaluateStudHand(s.hands[bestPid].slice(1));
+      for (let i = 1; i < active.length; i++) {
+        const pid = active[i];
+        const ev = evaluateStudHand(s.hands[pid].slice(1));
+        if (studCompareScore(ev.score, bestEval.score) > 0) {
+          bestEval = ev;
+          bestPid = pid;
+        }
+      }
+      s.phase = 'betting';
+      s.turnIndex = s.seatIds.indexOf(bestPid);
+      const bp = state.players.find(p => p.id === bestPid);
+      s.lastActionText = `Street ${s.street} — ${bp?.name || 'Player'} acts first (${bestEval.name})`;
+      renderStud();
+      broadcastState();
+    }
+
+    function studAdvanceStreet() {
+      const s = state.stud;
+      s.street++;
+      s.currentBet = 0;
+      s.actedIds = [];
+      s.raisesThisStreet = 0;
+      s.seatIds.forEach(pid => { s.streetBets[pid] = 0; });
+
+      // Deal 1 card to each active player
+      const active = studActiveSeatIds();
+      active.forEach(pid => {
+        if (s.deck.length) s.hands[pid].push(s.deck.pop());
+      });
+
+      // Down River variant: 5th card is dealt face-down; each player chooses 1 of their 2 hidden cards (0 or 4) to flip face-up!
+      if (s.street === 5 && s.settings.downRiver) {
+        s.phase = 'choose_flip';
+        s.pendingFlipIds = [...active];
+        s.offlineFlipPeeking = false;
+        s.lastActionText = 'Down River dealt — each player chooses 1 of 2 hidden cards to flip face-up!';
+        renderStud();
+        broadcastState();
+        return;
+      }
+
+      studStartStreetBetting();
+    }
+
+    function studChooseFlipCard(playerId, flipIndex) {
+      const s = state.stud;
+      if (s.phase !== 'choose_flip') return;
+      if (!s.pendingFlipIds.includes(playerId)) return;
+
+      if (state.net.mode === 'guest') {
+        sendToHost({ type: 'ACTION', action: 'STUD_CHOOSE_FLIP', data: { flipIndex } });
+        return;
+      }
+
+      const hand = s.hands[playerId];
+      // If player chose to flip their original hole card (index 0) face-up, swap index 0 and index 4
+      // so index 0 always stays the single hidden hole card and indices 1..4 are the 4 face-up cards!
+      if (flipIndex === 0 && hand && hand.length === 5) {
+        [hand[0], hand[4]] = [hand[4], hand[0]];
+      }
+
+      s.pendingFlipIds = s.pendingFlipIds.filter(id => id !== playerId);
+      s.offlineFlipPeeking = false;
+      Sound.tap();
+      broadcastSfx('tap');
+
+      if (s.pendingFlipIds.length === 0) {
+        studStartStreetBetting();
+      } else {
+        renderStud();
+        broadcastState();
+      }
+    }
+
+    function studFinishHand(wasShowdown) {
+      const s = state.stud;
+      s.phase = 'showdown';
+      const active = studActiveSeatIds();
+      let winners = [];
+      const evals = [];
+
+      if (!wasShowdown) {
+        winners = [active[0]];
+        const wp = state.players.find(p => p.id === active[0]);
+        evals.push({ pid: active[0], name: wp?.name || 'Winner', color: wp?.color || '#2e7d5b', handName: 'Won by fold', isWinner: true });
+      } else {
+        let bestScore = null;
+        active.forEach(pid => {
+          const p = state.players.find(x => x.id === pid);
+          const ev = evaluateStudHand(s.hands[pid]);
+          evals.push({ pid, name: p?.name || 'Player', color: p?.color || '#277e8c', handName: ev.name, score: ev.score, isWinner: false });
+          if (!bestScore || studCompareScore(ev.score, bestScore) > 0) {
+            bestScore = ev.score;
+            winners = [pid];
+          } else if (studCompareScore(ev.score, bestScore) === 0) {
+            winners.push(pid);
+          }
+        });
+        evals.forEach(e => { e.isWinner = winners.includes(e.pid); });
+        evals.sort((a, b) => studCompareScore(b.score, a.score));
+      }
+
+      const share = Math.round((s.pot / Math.max(1, winners.length)) * 100) / 100;
+      winners.forEach(pid => {
+        s.money[pid] = Math.round(((s.money[pid] ?? 0) + share) * 100) / 100;
+      });
+
+      const winNames = winners.map(pid => state.players.find(p => p.id === pid)?.name || 'Player').join(' & ');
+      s.lastResults = { wasShowdown, winNames, potWon: s.pot, share, evals };
+      Sound.win();
+      broadcastSfx('win');
+      renderStud();
+      broadcastState();
+    }
+
+    function renderStudMiniCard(card, hidden = false) {
+      if (hidden || card == null) {
+        return `<div class="stud-mini-card card-back">?</div>`;
+      }
+      const redCls = studIsRed(card) ? ' red-suit' : '';
+      return `<div class="stud-mini-card${redCls}"><span class="card-rank">${STUD_RANKS[studRank(card)]}</span><span class="card-suit">${STUD_SUITS[studSuit(card)]}</span></div>`;
+    }
+
+    function renderStudFlipHoleCard(card, pid) {
+      const redCls = studIsRed(card) ? ' red-suit' : '';
+      return `
+        <div class="stud-flip-wrap" data-stud-hole="${pid}" style="cursor:pointer;">
+          <div class="stud-flip-inner">
+            <div class="stud-flip-face">
+              <div class="stud-mini-card card-back">?</div>
+            </div>
+            <div class="stud-flip-face stud-flip-front">
+              <div class="stud-mini-card${redCls}" style="border-color:var(--mustard);">
+                <span class="card-rank">${STUD_RANKS[studRank(card)]}</span>
+                <span class="card-suit">${STUD_SUITS[studSuit(card)]}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderStud() {
+      const s = state.stud;
+      const isOffline = state.net.mode === 'offline';
+      const myId = isOffline ? null : state.net.myPlayerId;
+      const activePid = s.seatIds[s.turnIndex];
+      const activePlayer = state.players.find(p => p.id === activePid);
+      const betUnit = studStreetBetSize();
+      const peekTargetPid = isOffline ? activePid : myId;
+
+      $('stud-round-pill').textContent = `Hand ${s.handNum}`;
+      const streetNames = { 2: '2nd Street', 3: '3rd Street', 4: '4th Street', 5: '5th Street (River)' };
+      $('stud-street-pill').textContent = s.phase === 'showdown'
+        ? 'Showdown'
+        : (s.phase === 'choose_flip' ? 'Down River: Flip 1' : (streetNames[s.street] || ''));
+      $('stud-pot-val').textContent = formatMoney(s.pot);
+      $('stud-bet-info').textContent = `${s.street <= 3 ? 'Small' : 'Big'} Bet: ${formatMoney(betUnit)}`;
+      $('stud-to-call').textContent = s.currentBet > 0 ? `Current Bet: ${formatMoney(s.currentBet)}` : 'No bet yet';
+
+      // Render Seats
+      const showAllHoles = s.phase === 'showdown' && s.lastResults?.wasShowdown;
+      const pendingFlips = s.pendingFlipIds || [];
+      $('stud-table').innerHTML = s.seatIds.map(pid => {
+        const p = state.players.find(x => x.id === pid);
+        const folded = s.foldedIds.includes(pid);
+        const isTurn = (s.phase === 'betting' && pid === activePid) ||
+          (s.phase === 'choose_flip' && isOffline && pid === pendingFlips[0]);
+        const cash = s.money[pid] ?? 0;
+        const streetBet = s.streetBets[pid] || 0;
+        const cards = s.hands[pid] || [];
+        const isStillChoosingFlip = s.phase === 'choose_flip' && pendingFlips.includes(pid);
+        const visibleUp = cards.filter((c, idx) => idx > 0 && !(isStillChoosingFlip && idx === 4) && c != null);
+        const upLabel = visibleUp.length ? evaluateStudHand(visibleUp).name : '';
+        const isPeekableHole = s.phase === 'betting' && pid === peekTargetPid && cards[0] != null && !folded;
+
+        const cardsHtml = cards.map((c, idx) => {
+          if (idx === 0) {
+            if (showAllHoles) return renderStudMiniCard(c, false);
+            if (isPeekableHole) return renderStudFlipHoleCard(c, pid);
+            return renderStudMiniCard(c, true);
+          }
+          if (idx === 4 && isStillChoosingFlip) {
+            return renderStudMiniCard(c, true);
+          }
+          return renderStudMiniCard(c, false);
+        }).join('');
+
+        return `
+          <div class="stud-seat ${isTurn ? 'active-seat' : ''} ${folded ? 'folded-seat' : ''}" data-stud-seat="${pid}">
+            <div class="stud-seat-head">
+              <span style="display:flex; align-items:center; gap:6px;">
+                <span class="player-dot" style="background:${p?.color || '#277e8c'}"></span>
+                <span>${escapeHTML(p?.name || 'Player')}${folded ? ' (Folded)' : ''}</span>
+              </span>
+              <span style="display:flex; align-items:center; gap:6px;">
+                ${streetBet > 0 && s.phase === 'betting' ? `<span class="muted" style="font-size:0.72rem;">Bet ${formatMoney(streetBet)}</span>` : ''}
+                <span class="money-badge ${cash < 0 ? 'neg' : ''}">${formatMoney(cash)}</span>
+              </span>
+            </div>
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+              <div class="stud-cards-row">
+                ${cardsHtml}
+              </div>
+              ${isPeekableHole ? `<button class="btn btn-secondary btn-sm" id="btn-stud-hold-peek" style="flex-shrink:0; min-height:40px; padding:6px 11px; font-size:0.78rem; user-select:none; -webkit-user-select:none;">Hold Flip</button>` : ''}
+            </div>
+            ${!folded && upLabel && s.phase === 'betting' ? `<div class="muted" style="font-size:0.72rem;">Showing: ${escapeHTML(upLabel)}</div>` : ''}
+          </div>
+        `;
+      }).join('');
+
+      // Action Panel
+      const panel = $('stud-action-panel');
+      if (s.seatIds.length < 2) {
+        panel.innerHTML = `<div style="text-align:center; padding:8px;"><strong>Add at least 2 players on the Shelf to play Five-Card Stud!</strong></div>`;
+        return;
+      }
+
+      if (s.phase === 'showdown') {
+        const res = s.lastResults || { winNames: '', potWon: 0, evals: [] };
+        const rowsHtml = res.evals.map(e => `
+          <div style="display:flex; justify-content:space-between; align-items:center; padding:5px 0; border-bottom:1.5px solid var(--line);">
+            <span style="display:flex; align-items:center; gap:7px;">
+              <span class="player-dot" style="background:${e.color}"></span>
+              <strong>${escapeHTML(e.name)}${e.isWinner ? ' ★' : ''}</strong>
+            </span>
+            <span class="muted" style="font-weight:800; color:${e.isWinner ? 'var(--sage)' : 'var(--ink-soft)'};">${escapeHTML(e.handName)}</span>
+          </div>
+        `).join('');
+        panel.innerHTML = `
+          <div class="score-banner">
+            <strong style="font-size:1.1rem;">${escapeHTML(res.winNames)} won ${formatMoney(res.potWon)}!</strong>
+            <div class="muted" style="margin-top:3px;">${res.wasShowdown ? 'Best 5-card poker hand at Showdown' : 'All other players folded'}</div>
+          </div>
+          <div>${rowsHtml}</div>
+          ${isHostOrOffline() ? '<button class="btn btn-success btn-block" id="btn-stud-next">Deal Next Hand</button>' : '<div class="muted" style="text-align:center;">Waiting for host to deal next hand...</div>'}
+        `;
+        const nextBtn = $('btn-stud-next');
+        if (nextBtn) nextBtn.onclick = () => startStudHand(true);
+        return;
+      }
+
+      // Down River: Choose 1 of 2 hidden cards (index 0 or index 4) to flip face-up
+      if (s.phase === 'choose_flip') {
+        const chooserPid = isOffline ? pendingFlips[0] : (pendingFlips.includes(myId) ? myId : null);
+        const chooserPlayer = state.players.find(p => p.id === chooserPid);
+
+        if (!chooserPid) {
+          panel.innerHTML = `
+            <div style="text-align:center; padding:6px;">
+              <strong>Down River — Waiting for players to choose...</strong>
+              <div class="muted" style="margin-top:4px;">${pendingFlips.length} player${pendingFlips.length === 1 ? '' : 's'} still choosing which hidden card to flip face-up.</div>
+            </div>
+          `;
+          return;
+        }
+
+        const myHand = s.hands[chooserPid] || [];
+        const c0 = myHand[0];
+        const c4 = myHand[4];
+
+        if (isOffline && !s.offlineFlipPeeking) {
+          panel.innerHTML = `
+            <div class="privacy-box">
+              <strong>Pass phone to ${escapeHTML(chooserPlayer?.name || 'Player')}</strong>
+              <span class="muted">Down River: view your 2 hidden cards and choose 1 to flip face-up.</span>
+              <button class="btn btn-blue" id="btn-stud-flip-peek">Reveal My 2 Hidden Cards</button>
+            </div>
+          `;
+          $('btn-stud-flip-peek').onclick = () => {
+            s.offlineFlipPeeking = true;
+            Sound.tap();
+            renderStud();
+          };
+          return;
+        }
+
+        panel.innerHTML = `
+          <div style="text-align:center;">
+            <strong>${escapeHTML(chooserPlayer?.name || 'Your')}: Choose 1 Card to Flip Face-Up</strong>
+            <div class="muted" style="margin-top:3px;">The other card stays hidden until Showdown!</div>
+          </div>
+          <div style="display:flex; justify-content:center; gap:14px; padding:4px 0;">
+            <button class="btn btn-secondary" data-stud-flip-choice="0" style="flex-direction:column; padding:10px 14px; gap:6px;">
+              ${renderStudMiniCard(c0, false)}
+              <span style="font-size:0.78rem;">Flip ${studLabel(c0)}</span>
+            </button>
+            <button class="btn btn-secondary" data-stud-flip-choice="4" style="flex-direction:column; padding:10px 14px; gap:6px;">
+              ${renderStudMiniCard(c4, false)}
+              <span style="font-size:0.78rem;">Flip ${studLabel(c4)}</span>
+            </button>
+          </div>
+        `;
+        panel.querySelectorAll('[data-stud-flip-choice]').forEach(btn => {
+          btn.onclick = () => studChooseFlipCard(chooserPid, Number(btn.dataset.studFlipChoice));
+        });
+        return;
+      }
+
+      // Betting Phase
+      const isMyTurn = isOffline || myId === activePid;
+      const myBet = s.streetBets[activePid] || 0;
+      const toCall = Math.max(0, s.currentBet - myBet);
+      const canRaise = s.raisesThisStreet < 4;
+      const nextBetAmt = s.currentBet === 0
+        ? betUnit
+        : (s.street === 2 && s.currentBet < betUnit ? betUnit : s.currentBet + betUnit);
+      panel.innerHTML = `
+        <div style="text-align:center;">
+          <div class="muted" style="font-size:0.78rem; font-weight:700; margin-bottom:3px;">${escapeHTML(s.lastActionText || '')}</div>
+          <strong>${escapeHTML(activePlayer?.name || 'Player')}'s Turn</strong>
+        </div>
+        ${isMyTurn ? `
+          <div class="btn-row">
+            <button class="btn btn-danger btn-sm" id="btn-stud-fold">Fold</button>
+            <button class="btn btn-secondary btn-sm" id="btn-stud-call">${toCall > 0 ? `Call ${formatMoney(toCall)}` : 'Check'}</button>
+            ${canRaise ? `<button class="btn btn-primary btn-sm" id="btn-stud-raise">${s.currentBet === 0 ? `Bet ${formatMoney(nextBetAmt)}` : `Raise to ${formatMoney(nextBetAmt)}`}</button>` : ''}
+          </div>
+        ` : `<div class="muted" style="text-align:center;">Waiting for ${escapeHTML(activePlayer?.name || 'player')} to act...</div>`}
+      `;
+
+      const holeEl = peekTargetPid ? $('stud-table').querySelector(`[data-stud-hole="${peekTargetPid}"]`) : null;
+      const bindHoldFlip = (triggerEl) => {
+        if (!triggerEl || !holeEl) return;
+        const setFlipped = (show) => holeEl.classList.toggle('flipped', show);
+        triggerEl.addEventListener('pointerdown', (e) => {
+          e.preventDefault();
+          try { triggerEl.setPointerCapture(e.pointerId); } catch (_) {}
+          setFlipped(true);
+        });
+        const hideFlip = () => setFlipped(false);
+        triggerEl.addEventListener('pointerup', hideFlip);
+        triggerEl.addEventListener('pointercancel', hideFlip);
+        triggerEl.addEventListener('lostpointercapture', hideFlip);
+        triggerEl.addEventListener('contextmenu', (e) => e.preventDefault());
+      };
+
+      bindHoldFlip($('btn-stud-hold-peek'));
+      bindHoldFlip(holeEl);
+
+      const foldBtn = $('btn-stud-fold');
+      if (foldBtn) foldBtn.onclick = () => studPlayerAction(activePid, 'fold');
+
+      const callBtn = $('btn-stud-call');
+      if (callBtn) callBtn.onclick = () => studPlayerAction(activePid, toCall > 0 ? 'call' : 'check');
+
+      const raiseBtn = $('btn-stud-raise');
+      if (raiseBtn) raiseBtn.onclick = () => studPlayerAction(activePid, 'bet_raise');
+    }
+
+    /* =========================================================================
        9. RENDER ALL & EVENT WIRING
        ========================================================================= */
     function renderAll() {
@@ -5859,6 +6791,7 @@
       if (state.view === 'hues') renderHues();
       if (state.view === 'chameleon') renderChameleon();
       if (state.view === 'big2') renderBig2();
+      if (state.view === 'stud') renderStud();
     }
 
     function syncSettingsUI() {
@@ -5916,6 +6849,17 @@
       $('big2-3p-mode').value = b2s.threePlayerMode || 'leave_extra';
       document.querySelectorAll('#big2-stake-presets button').forEach(b =>
         b.classList.toggle('active', Number(b.dataset.stake) === Number(b2s.stakePerCard))
+      );
+
+      // Five-Card Stud settings
+      const ss = state.stud.settings;
+      $('stud-ante-input').value = ss.ante;
+      $('stud-bringin-input').value = ss.bringIn;
+      $('stud-small-input').value = ss.smallBet;
+      $('stud-big-input').value = ss.bigBet;
+      $('stud-start-money').value = ss.startMoney;
+      document.querySelectorAll('#stud-river-seg button').forEach(b =>
+        b.classList.toggle('active', b.dataset.val === (ss.downRiver ? 'down' : 'standard'))
       );
     }
 
@@ -6400,6 +7344,55 @@
         resetBig2Match();
         closeModal('modal-big2-settings');
         showToast('Big 2 bankrolls reset & dealt');
+      };
+
+      // ================= FIVE-CARD STUD EVENTS =================
+      $('btn-stud-settings').onclick = () => {
+        syncSettingsUI();
+        openModal('modal-stud-settings');
+      };
+
+      $('btn-stud-rules').onclick = () => {
+        $('rules-modal-title').textContent = 'How to Play Five-Card Stud';
+        $('rules-modal-body').innerHTML = `
+          <p><strong>Setup:</strong> Everyone posts the Ante, then receives <strong>1 card face-down</strong> (hole card) and <strong>1 card face-up</strong> (door card).</p>
+          <p><strong>2nd Street (Bring-In):</strong> The player with the <strong>lowest face-up card</strong> (ties: ♣ &lt; ♦ &lt; ♥ &lt; ♠) posts the Bring-In bet, and betting proceeds clockwise.</p>
+          <p><strong>3rd, 4th &amp; 5th Streets:</strong> Each remaining player receives another face-up card (up to 4 face-up + 1 hidden = 5 cards). On each street, the player showing the <strong>highest visible hand</strong> acts first.</p>
+          <p><strong>Showdown:</strong> After the final bet on 5th Street, all remaining players flip their hidden hole card. The best 5-card poker hand wins the pot!</p>
+        `;
+        openModal('modal-rules');
+      };
+
+      const saveStudSettings = () => {
+        const ss = state.stud.settings;
+        ss.ante = Math.max(0, Number($('stud-ante-input').value) || 0);
+        ss.bringIn = Math.max(1, Number($('stud-bringin-input').value) || 2);
+        ss.smallBet = Math.max(1, Number($('stud-small-input').value) || 4);
+        ss.bigBet = Math.max(ss.smallBet, Number($('stud-big-input').value) || 8);
+        ss.startMoney = Math.max(10, Number($('stud-start-money').value) || 100);
+        saveJSON('ta_stud_settings', ss);
+        renderStud();
+        broadcastState();
+      };
+      ['stud-ante-input', 'stud-bringin-input', 'stud-small-input', 'stud-big-input', 'stud-start-money'].forEach(id => {
+        $(id).onchange = saveStudSettings;
+      });
+
+      $('stud-river-seg').addEventListener('click', (e) => {
+        const b = e.target.closest('button[data-val]');
+        if (!b) return;
+        state.stud.settings.downRiver = b.dataset.val === 'down';
+        saveJSON('ta_stud_settings', state.stud.settings);
+        syncSettingsUI();
+        broadcastState();
+        showToast(state.stud.settings.downRiver ? 'Down River enabled (choose 1 of 2 to flip)' : 'Standard 5th Street (face-up)');
+      });
+
+      $('btn-stud-reset').onclick = () => {
+        saveStudSettings();
+        resetStudMatch();
+        closeModal('modal-stud-settings');
+        showToast('Five-Card Stud bankrolls reset & dealt');
       };
 
       // Online/offline browser listeners
