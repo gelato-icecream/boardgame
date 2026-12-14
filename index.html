@@ -612,9 +612,9 @@
       font-weight: 800;
       font-variant-numeric: tabular-nums;
     }
-    .chip-remove {
-      width: 20px;
-      height: 20px;
+    .chip-remove, .chip-edit {
+      width: 22px;
+      height: 22px;
       border-radius: 50%;
       display: grid;
       place-items: center;
@@ -622,7 +622,8 @@
       font-size: 0.95rem;
       font-weight: 800;
     }
-    .chip-remove:hover { background: #fde8e4; color: var(--red-dark); }
+    .chip-edit:hover { background: var(--paper-dark); color: var(--ink); }
+    .chip-remove:hover { background: var(--danger-bg); color: var(--danger-text); }
 
     /* ================= TAPPLE STYLES ================= */
     .category-banner {
@@ -986,6 +987,273 @@
       user-select: all;
     }
 
+    /* Room Chat */
+    .chat-btn-wrap {
+      position: relative;
+      display: inline-flex;
+    }
+    .chat-badge {
+      position: absolute;
+      top: -6px;
+      right: -6px;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: var(--red);
+      color: #fffdf8;
+      border: 1.5px solid var(--ink);
+      font-size: 0.68rem;
+      font-weight: 900;
+      display: grid;
+      place-items: center;
+      pointer-events: none;
+    }
+    .chat-messages {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      height: 46dvh;
+      min-height: 220px;
+      max-height: 380px;
+      overflow-y: auto;
+      padding: 10px;
+      border-radius: 12px;
+      background: var(--paper);
+      border: 2px solid var(--border);
+    }
+    .chat-msg {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      max-width: 86%;
+      align-self: flex-start;
+    }
+    .chat-msg.mine {
+      align-self: flex-end;
+      align-items: flex-end;
+    }
+    .chat-meta {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.7rem;
+      font-weight: 800;
+      color: var(--ink-soft);
+      padding: 0 4px;
+    }
+    .chat-bubble {
+      padding: 8px 11px;
+      border-radius: 12px;
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      font-size: 0.88rem;
+      line-height: 1.35;
+      word-break: break-word;
+    }
+    .chat-msg.mine .chat-bubble {
+      background: var(--teal);
+      color: #fffdf8;
+      border-color: var(--border);
+    }
+    .chat-system {
+      align-self: center;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--ink-faint);
+      text-align: center;
+      padding: 2px 8px;
+    }
+
+    /* ================= HUES & CUES STYLES ================= */
+    .hues-card .game-art {
+      background: #23201d;
+    }
+    .hues-board-wrap {
+      overflow-x: auto;
+      background: #1a1816;
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 8px;
+      box-shadow: var(--shadow);
+      -webkit-overflow-scrolling: touch;
+    }
+    .hues-grid {
+      display: grid;
+      gap: 2px;
+      position: relative;
+      margin: 0 auto;
+    }
+    .hues-cell {
+      aspect-ratio: 1 / 1;
+      min-width: 18px;
+      border-radius: 3px;
+      position: relative;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      border: 1px solid rgba(0, 0, 0, 0.14);
+      transition: transform 0.08s ease;
+      padding: 0;
+    }
+    .hues-cell.selected {
+      outline: 2.5px solid #fff;
+      box-shadow: 0 0 0 4px #1d1a16;
+      z-index: 6;
+      transform: scale(1.18);
+    }
+    .hues-cell.target-center {
+      outline: 3px solid #fff;
+      box-shadow: 0 0 0 5px #1d1a16;
+      z-index: 8;
+    }
+    .hues-cell.in-frame {
+      box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.92);
+      z-index: 5;
+    }
+    .hues-cell.adj-frame {
+      box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.45);
+    }
+    .hues-marker {
+      width: 78%;
+      height: 78%;
+      border-radius: 50%;
+      border: 1.5px solid #1d1a16;
+      display: grid;
+      place-items: center;
+      font-size: 0.55rem;
+      font-weight: 900;
+      color: #fff;
+      text-shadow: 0 1px 1px rgba(0, 0, 0, 0.7);
+      pointer-events: none;
+    }
+    .hues-choices {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      width: 100%;
+    }
+    .hues-choice-btn {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 2px solid var(--border);
+      background: var(--card);
+      box-shadow: var(--shadow-sm);
+      font-weight: 800;
+      font-size: 0.86rem;
+    }
+    .hues-choice-btn.picked {
+      background: var(--active-turn-bg);
+      border-color: var(--ink);
+    }
+    .hues-swatch {
+      width: 30px;
+      height: 30px;
+      border-radius: 7px;
+      border: 2px solid #1d1a16;
+      flex-shrink: 0;
+    }
+
+    /* ================= THE CHAMELEON STYLES ================= */
+    .chameleon-card .game-art {
+      background: #2e7d5b;
+    }
+    .cham-topic-card {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .cham-topic-header {
+      background: var(--sage);
+      color: #fffdf8;
+      padding: 8px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid var(--border);
+    }
+    .cham-topic-header strong {
+      font-size: 0.96rem;
+      letter-spacing: 0.02em;
+    }
+    .cham-topic-header span {
+      font-size: 0.7rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      opacity: 0.88;
+    }
+    .cham-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+      padding: 10px;
+    }
+    .cham-word {
+      min-height: 46px;
+      padding: 6px 4px;
+      border-radius: 9px;
+      background: var(--paper);
+      border: 1.5px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-size: 0.78rem;
+      font-weight: 800;
+      line-height: 1.15;
+      color: var(--ink);
+      transition: transform 0.08s ease, background 0.12s ease;
+      word-break: break-word;
+    }
+    .cham-word small {
+      font-size: 0.6rem;
+      color: var(--ink-faint);
+      font-weight: 900;
+      margin-bottom: 2px;
+    }
+    .cham-word.secret-highlight {
+      background: #fdf0cc;
+      border: 2px solid var(--ink);
+      color: #1d1a16;
+      box-shadow: 0 2px 0 var(--shadow-col);
+    }
+    [data-theme="dark"] .cham-word.secret-highlight {
+      background: #473919;
+      color: #f3ede2;
+      border-color: var(--mustard);
+    }
+    .cham-word.clickable:active {
+      transform: scale(0.95);
+    }
+    .cham-word.picked-guess {
+      background: var(--red);
+      color: #fffdf8;
+      border-color: var(--ink);
+    }
+    .cham-word.picked-guess small { color: rgba(255, 253, 248, 0.8); }
+    .cham-role-banner {
+      padding: 11px 13px;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      text-align: center;
+      font-weight: 800;
+    }
+    .cham-role-banner.is-chameleon {
+      background: var(--danger-bg);
+      color: var(--danger-text);
+    }
+    .cham-role-banner.is-detective {
+      background: var(--score-bg);
+      color: var(--ink);
+    }
+
     .muted { color: var(--ink-soft); font-size: 0.84rem; }
     .hidden { display: none !important; }
   </style>
@@ -1007,6 +1275,12 @@
         </div>
       </div>
       <div class="topbar-actions">
+        <div id="chat-btn-wrap" class="chat-btn-wrap hidden">
+          <button id="btn-chat" class="icon-btn" title="Room chat" aria-label="Room chat">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          </button>
+          <span id="chat-unread-badge" class="chat-badge hidden">0</span>
+        </div>
         <button id="btn-theme" class="icon-btn" title="Toggle dark theme" aria-label="Toggle dark theme">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
         </button>
@@ -1229,6 +1503,79 @@
         <!-- Dynamically rendered per phase -->
       </div>
     </main>
+
+    <!-- ================= GAME 3: HUES & CUES VIEW ================= -->
+    <main id="view-hues" class="view">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+        <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap;">
+          <span class="pill" id="hues-round-pill">Round 1</span>
+          <span class="pill" id="hues-phase-pill">Clue 1</span>
+        </div>
+        <div style="display:flex; gap:6px;">
+          <button id="btn-hues-rules" class="icon-btn">Rules</button>
+          <button id="btn-hues-settings" class="icon-btn">Settings</button>
+        </div>
+      </div>
+
+      <!-- Scoreboard -->
+      <div class="card" style="padding:10px 12px;">
+        <div class="player-chips" id="hues-players"></div>
+      </div>
+
+      <!-- Active Clues Banner -->
+      <div id="hues-clues-banner" class="clue-display hidden">
+        <small id="hues-clue-giver-label">Cue Giver's Clues</small>
+        <strong id="hues-clues-text"></strong>
+      </div>
+
+      <!-- Color Spectrum Board -->
+      <div class="hues-board-wrap">
+        <div id="hues-grid" class="hues-grid"></div>
+      </div>
+
+      <!-- Action Panel -->
+      <div id="hues-action-panel" class="card" style="display:flex; flex-direction:column; gap:10px;"></div>
+    </main>
+
+    <!-- ================= GAME 4: THE CHAMELEON VIEW ================= -->
+    <main id="view-chameleon" class="view">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+        <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap;">
+          <span class="pill" id="cham-round-pill">Round 1</span>
+          <span class="pill" id="cham-phase-pill">Secret Roles</span>
+        </div>
+        <div style="display:flex; gap:6px;">
+          <button id="btn-cham-rules" class="icon-btn">Rules</button>
+          <button id="btn-cham-settings" class="icon-btn">Settings</button>
+        </div>
+      </div>
+
+      <!-- Scoreboard -->
+      <div class="card" style="padding:10px 12px;">
+        <div class="player-chips" id="cham-players"></div>
+      </div>
+
+      <!-- Online Private Role Banner (shown to each player on their own phone) -->
+      <div id="cham-online-role" class="cham-role-banner hidden"></div>
+
+      <!-- 4x4 Topic Card Grid -->
+      <div class="cham-topic-card">
+        <div class="cham-topic-header">
+          <strong id="cham-topic-title">Animals</strong>
+          <span>4×4 Topic Card</span>
+        </div>
+        <div id="cham-grid" class="cham-grid"></div>
+      </div>
+
+      <!-- Submitted Clues Log (visible to everyone) -->
+      <div id="cham-clues-card" class="card hidden" style="padding:10px 12px;">
+        <div class="section-title" style="margin-bottom:6px;">Clues Given</div>
+        <div id="cham-clues-list" class="player-chips"></div>
+      </div>
+
+      <!-- Action Panel -->
+      <div id="cham-action-panel" class="card" style="display:flex; flex-direction:column; gap:10px;"></div>
+    </main>
   </div>
 
   <!-- ================= ONLINE / OFFLINE MODAL ================= -->
@@ -1447,6 +1794,96 @@
     </div>
   </div>
 
+  <!-- ================= RENAME PLAYER MODAL ================= -->
+  <div id="modal-rename" class="modal-backdrop">
+    <div class="modal-sheet" style="max-width:380px;">
+      <div class="modal-header">
+        <h2>Rename Player</h2>
+        <button class="icon-btn" data-close-modal="modal-rename" aria-label="Close">&times;</button>
+      </div>
+      <input id="rename-player-input" class="input" type="text" maxlength="16" placeholder="Enter new name..." />
+      <div class="btn-row">
+        <button class="btn btn-secondary btn-sm" data-close-modal="modal-rename">Cancel</button>
+        <button id="btn-save-rename" class="btn btn-blue btn-sm">Save Name</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= ROOM CHAT MODAL ================= -->
+  <div id="modal-chat" class="modal-backdrop">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2>Room Chat</h2>
+        <button class="icon-btn" data-close-modal="modal-chat" aria-label="Close">&times;</button>
+      </div>
+      <div id="chat-messages" class="chat-messages"></div>
+      <div style="display:flex; gap:8px;">
+        <input id="chat-input" class="input" type="text" maxlength="200" placeholder="Type a message..." />
+        <button id="btn-chat-send" class="btn btn-blue btn-sm" style="flex-shrink:0;">Send</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= HUES & CUES SETTINGS MODAL ================= -->
+  <div id="modal-hues-settings" class="modal-backdrop">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2>Hues &amp; Cues Settings</h2>
+        <button class="icon-btn" data-close-modal="modal-hues-settings" aria-label="Close">&times;</button>
+      </div>
+      <div class="setting-row">
+        <div class="setting-label">
+          <strong>Color Grid Size</strong>
+          <span>Phone-friendly 15×10 (150 colors) or Official 30×16 (480 colors)</span>
+        </div>
+        <div class="segmented" id="hues-size-seg">
+          <button data-val="compact" class="active">15×10</button>
+          <button data-val="full">30×16</button>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button id="btn-hues-reset" class="btn btn-danger btn-sm">Reset Scores</button>
+        <button class="btn btn-blue btn-sm" data-close-modal="modal-hues-settings">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= CHAMELEON SETTINGS MODAL ================= -->
+  <div id="modal-cham-settings" class="modal-backdrop">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2>The Chameleon Settings</h2>
+        <button class="icon-btn" data-close-modal="modal-cham-settings" aria-label="Close">&times;</button>
+      </div>
+      <div class="setting-row">
+        <div class="setting-label">
+          <strong>Points to Win</strong>
+          <span>Official Chameleon: first to 5 points</span>
+        </div>
+        <select id="cham-win-target" class="input" style="width:96px; min-height:36px; padding:6px 10px;">
+          <option value="5" selected>5 pts</option>
+          <option value="8">8 pts</option>
+          <option value="10">10 pts</option>
+          <option value="99">Endless</option>
+        </select>
+      </div>
+      <div class="setting-row">
+        <div class="setting-label">
+          <strong>Offline Clue Mode</strong>
+          <span>Say clues aloud or take turns typing (Online always types)</span>
+        </div>
+        <div class="segmented" id="cham-clue-mode-seg">
+          <button data-val="aloud" class="active">Say Aloud</button>
+          <button data-val="type">Type Turns</button>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button id="btn-cham-reset" class="btn btn-danger btn-sm">Reset Match</button>
+        <button class="btn btn-success btn-sm" data-close-modal="modal-cham-settings">Done</button>
+      </div>
+    </div>
+  </div>
+
   <div id="toast" class="toast"></div>
 
   <script>
@@ -1491,9 +1928,58 @@
         `,
         playable: true
       },
+      {
+        id: 'hues',
+        title: 'Hues & Cues',
+        subtitle: 'Describe a secret color with 1-word and 2-word clues on a vibrant grid.',
+        tag: 'Color Grid',
+        cardClass: 'hues-card',
+        art: `
+          <svg width="112" height="54" viewBox="0 0 112 54" aria-hidden="true">
+            <rect x="4" y="5" width="16" height="14" rx="2" fill="#e05252"/>
+            <rect x="22" y="5" width="16" height="14" rx="2" fill="#e69138"/>
+            <rect x="40" y="5" width="16" height="14" rx="2" fill="#e6c84c"/>
+            <rect x="58" y="5" width="16" height="14" rx="2" fill="#5fb878"/>
+            <rect x="76" y="5" width="16" height="14" rx="2" fill="#4699c2"/>
+            <rect x="94" y="5" width="14" height="14" rx="2" fill="#8264b8"/>
+            <rect x="4" y="21" width="16" height="14" rx="2" fill="#c93b5b"/>
+            <rect x="22" y="21" width="16" height="14" rx="2" fill="#d9753b"/>
+            <rect x="40" y="21" width="16" height="14" rx="2" fill="#c4b543"/>
+            <rect x="58" y="21" width="16" height="14" rx="2" fill="#3a9470"/>
+            <rect x="76" y="21" width="16" height="14" rx="2" fill="#2f70a1"/>
+            <rect x="94" y="21" width="14" height="14" rx="2" fill="#6b4b9e"/>
+            <rect x="4" y="37" width="16" height="12" rx="2" fill="#8f2948"/>
+            <rect x="22" y="37" width="16" height="12" rx="2" fill="#9c4e29"/>
+            <rect x="40" y="37" width="16" height="12" rx="2" fill="#8a822d"/>
+            <rect x="58" y="37" width="16" height="12" rx="2" fill="#266b54"/>
+            <rect x="76" y="37" width="16" height="12" rx="2" fill="#214c78"/>
+            <rect x="94" y="37" width="14" height="12" rx="2" fill="#4d3478"/>
+            <rect x="56" y="19" width="38" height="32" rx="3" fill="none" stroke="#fffdf8" stroke-width="2.5"/>
+          </svg>
+        `,
+        playable: true
+      },
+      {
+        id: 'chameleon',
+        title: 'The Chameleon',
+        subtitle: 'One player does not know the secret word — blend in or catch the impostor.',
+        tag: 'Social Deduction',
+        cardClass: 'chameleon-card',
+        art: `
+          <svg width="108" height="54" viewBox="0 0 108 54" aria-hidden="true">
+            <rect x="10" y="5" width="88" height="44" rx="6" fill="#fffdf8" stroke="#1d1a16" stroke-width="2.5"/>
+            <line x1="32" y1="5" x2="32" y2="49" stroke="#1d1a16" stroke-width="1.5"/>
+            <line x1="54" y1="5" x2="54" y2="49" stroke="#1d1a16" stroke-width="1.5"/>
+            <line x1="76" y1="5" x2="76" y2="49" stroke="#1d1a16" stroke-width="1.5"/>
+            <line x1="10" y1="20" x2="98" y2="20" stroke="#1d1a16" stroke-width="1.5"/>
+            <line x1="10" y1="35" x2="98" y2="35" stroke="#1d1a16" stroke-width="1.5"/>
+            <rect x="55" y="21" width="20" height="13" fill="#e6a732"/>
+            <text x="65" y="30" text-anchor="middle" font-size="9" font-weight="900" fill="#1d1a16">?</text>
+          </svg>
+        `,
+        playable: true
+      },
       // Open slots for future board games
-      { id: 'slot-3', slot: '03', title: 'Empty Slot', subtitle: 'Add your next game here', playable: false },
-      { id: 'slot-4', slot: '04', title: 'Empty Slot', subtitle: 'Add your next game here', playable: false },
       { id: 'slot-5', slot: '05', title: 'Empty Slot', subtitle: 'Add your next game here', playable: false },
       { id: 'slot-6', slot: '06', title: 'Empty Slot', subtitle: 'Add your next game here', playable: false }
     ];
@@ -1602,6 +2088,29 @@
       { max: 999, title: "INSANE! Pure telepathy!" }
     ];
 
+    const CHAMELEON_TOPICS = [
+      { title: 'Animals', words: ['Lion','Penguin','Octopus','Giraffe','Kangaroo','Shark','Owl','Elephant','Cheetah','Dolphin','Frog','Wolf','Peacock','Sloth','Bat','Bear'] },
+      { title: 'Food', words: ['Pizza','Sushi','Tacos','Pasta','Burger','Ramen','Pancakes','Curry','Steak','Salad','Dumplings','Sandwich','Lasagna','Nachos','Soup','Waffles'] },
+      { title: 'Countries', words: ['Japan','Brazil','Egypt','Canada','Italy','Australia','India','France','Mexico','Norway','Greece','Thailand','Kenya','Spain','Iceland','Peru'] },
+      { title: 'Movies', words: ['Titanic','Inception','Frozen','Jaws','Avatar','Shrek','Batman','Gladiator','Matrix','Aladdin','Rocky','Jurassic Park','Toy Story','Star Wars','Up','Alien'] },
+      { title: 'Sports', words: ['Soccer','Tennis','Boxing','Golf','Surfing','Archery','Basketball','Skiing','Swimming','Baseball','Cycling','Volleyball','Fencing','Rugby','Bowling','Gymnastics'] },
+      { title: 'Jobs', words: ['Pilot','Chef','Doctor','Teacher','Astronaut','Firefighter','Detective','Architect','Lawyer','Magician','Farmer','Dentist','Plumber','Photographer','Judge','Surgeon'] },
+      { title: 'Fruits & Veg', words: ['Mango','Broccoli','Avocado','Strawberry','Onion','Pineapple','Carrot','Watermelon','Spinach','Banana','Garlic','Peach','Potato','Kiwi','Corn','Cherry'] },
+      { title: 'Superheroes', words: ['Spider-Man','Batman','Superman','Wonder Woman','Iron Man','Thor','Hulk','Flash','Deadpool','Wolverine','Aquaman','Black Panther','Ant-Man','Doctor Strange','Catwoman','Robin'] },
+      { title: 'Instruments', words: ['Piano','Guitar','Drums','Violin','Trumpet','Flute','Saxophone','Harp','Cello','Banjo','Accordion','Ukulele','Clarinet','Trombone','Bagpipes','Xylophone'] },
+      { title: 'Drinks', words: ['Coffee','Tea','Lemonade','Smoothie','Milkshake','Espresso','Hot Cocoa','Soda','Orange Juice','Matcha','Water','Cider','Boba','Latte','Ginger Ale','Iced Tea'] },
+      { title: 'Video Games', words: ['Minecraft','Tetris','Mario Kart','Fortnite','Zelda','Pokemon','Pac-Man','Roblox','Among Us','Chess','Overwatch','Skyrim','Sonic','Halo','Portal','Sims'] },
+      { title: 'School Subjects', words: ['Math','History','Biology','Art','Music','Chemistry','Physics','Geography','Drama','PE','Coding','Literature','French','Economics','Astronomy','Psychology'] },
+      { title: 'Landmarks', words: ['Eiffel Tower','Pyramids','Great Wall','Colosseum','Taj Mahal','Big Ben','Statue of Liberty','Machu Picchu','Stonehenge','Sydney Opera','Mount Fuji','Grand Canyon','Petra','Acropolis','Angkor Wat','Niagara Falls'] },
+      { title: 'Mythical Creatures', words: ['Dragon','Unicorn','Phoenix','Mermaid','Werewolf','Vampire','Kraken','Griffin','Centaur','Yeti','Goblin','Pegasus','Sphinx','Fairy','Minotaur','Hydra'] },
+      { title: 'Vehicles', words: ['Submarine','Helicopter','Skateboard','Train','Rocket','Bicycle','Sailboat','Motorcycle','Tank','Tractor','Jet Ski','Ambulance','Scooter','Hot Air Balloon','Canoe','Bus'] },
+      { title: 'Sweet Treats', words: ['Donut','Brownie','Cupcake','Ice Cream','Churro','Cheesecake','Macaron','Cookie','Tiramisu','Gelato','Fudge','Popsicle','Pie','Muffin','Croissant','Waffle Cone'] },
+      { title: 'Hobbies', words: ['Cooking','Painting','Fishing','Hiking','Knitting','Chess','Gardening','Origami','Photography','Skateboarding','Camping','Baking','Pottery','Birdwatching','Yoga','Woodworking'] },
+      { title: 'Ocean Life', words: ['Whale','Jellyfish','Seahorse','Crab','Starfish','Clownfish','Stingray','Lobster','Turtle','Squid','Walrus','Orca','Clam','Eel','Narwhal','Coral'] },
+      { title: 'Weather & Nature', words: ['Tornado','Rainbow','Volcano','Blizzard','Earthquake','Lightning','Waterfall','Glacier','Desert','Tsunami','Aurora','Fog','Hail','Canyon','Eclipse','Avalanche'] },
+      { title: 'Clothing', words: ['Hoodie','Sneakers','Tuxedo','Scarf','Jeans','Beanie','Boots','Jacket','Sunglasses','Gloves','Kimono','Cape','Apron','Sandals','Vest','Tie'] }
+    ];
+
     /* =========================================================================
        2. SOUND ENGINE (100% Offline Web Audio API + Haptics)
        ========================================================================= */
@@ -1679,6 +2188,8 @@
       ]),
       customCategories: loadJSON('ta_custom_cats', []),
       customSpectrums: loadJSON('ta_custom_specs', []),
+      chat: [], // { id, senderId, senderName, senderColor, text, ts, system }
+      unreadChat: 0,
 
       // Network state
       net: {
@@ -1745,6 +2256,51 @@
         currentGuesserId: null,
         guesses: {}, // playerId -> angle
         lastRoundResults: null // { pointsAwarded, details, bonusCard }
+      },
+
+      // Game 3: Hues & Cues state
+      hues: {
+        initialized: false,
+        settings: loadJSON('ta_hues_settings', { size: 'compact' }), // 'compact' (15x10) | 'full' (30x16)
+        round: 1,
+        cueGiverIndex: 0,
+        scores: {}, // playerId -> points
+        phase: 'setup', // 'setup' | 'pick' | 'guess1' | 'clue2' | 'guess2' | 'reveal'
+        cardChoices: [], // 4 { r, c } options
+        target: null, // { r, c }
+        clue1: '',
+        clue2: '',
+        guesserOrder: [], // playerIds
+        turnCursor: 0,
+        selectedCell: null, // local preview { r, c }
+        markers: [], // { playerId, r, c, roundNum }
+        lastResults: null
+      },
+
+      // Game 4: The Chameleon state
+      cham: {
+        initialized: false,
+        settings: loadJSON('ta_cham_settings', { winTarget: 5, offlineTypedClues: false }),
+        round: 1,
+        firstSpeakerIndex: 0,
+        scores: {}, // playerId -> points
+        topic: CHAMELEON_TOPICS[0],
+        secretIndex: 0, // 0..15
+        chameleonId: null,
+        phase: 'roles', // 'roles' | 'clues' | 'vote' | 'chameleon_guess' | 'reveal'
+        // Offline role-reveal pass-the-phone cursor
+        roleCursor: 0,
+        rolePeeking: false,
+        // Turn-based typed clues
+        clueOrder: [],
+        clueCursor: 0,
+        clueRoundNum: 1,
+        clues: [], // { playerId, name, color, word }
+        // Voting
+        votes: {}, // voterId -> accusedId (online)
+        accusedId: null,
+        chameleonGuessIndex: null,
+        lastResults: null
       }
     };
 
@@ -1788,6 +2344,7 @@
       if (!peers.length) return;
 
       const psychicId = state.players[state.conn.psychicIndex % Math.max(1, state.players.length)]?.id;
+      const cueGiverId = state.players[state.hues.cueGiverIndex % Math.max(1, state.players.length)]?.id;
 
       peers.forEach(conn => {
         if (!conn.open) return;
@@ -1800,13 +2357,32 @@
           targetAngle: canSeeTarget ? state.conn.targetAngle : null
         };
 
+        const canSeeHuesTarget = state.hues.phase === 'reveal' || (guestPlayerId && guestPlayerId === cueGiverId);
+        const sanitizedHues = {
+          ...state.hues,
+          selectedCell: null,
+          target: canSeeHuesTarget ? state.hues.target : null,
+          cardChoices: canSeeHuesTarget ? state.hues.cardChoices : []
+        };
+
+        const isGuestCham = guestPlayerId && guestPlayerId === state.cham.chameleonId;
+        const chamRevealed = state.cham.phase === 'reveal' || state.cham.phase === 'chameleon_guess';
+        const sanitizedCham = {
+          ...state.cham,
+          chameleonId: (chamRevealed || isGuestCham) ? state.cham.chameleonId : null,
+          secretIndex: (state.cham.phase === 'reveal' || !isGuestCham) ? state.cham.secretIndex : null
+        };
+
         conn.send({
           type: 'STATE_SYNC',
           payload: {
             view: state.view,
             players: state.players,
             tapple: state.tapple,
-            conn: sanitizedConn
+            conn: sanitizedConn,
+            hues: sanitizedHues,
+            cham: sanitizedCham,
+            chat: state.chat
           }
         });
       });
@@ -1836,6 +2412,9 @@
         state.net.myPlayerId = 'host';
         state.net.peer = peer;
         state.players = [{ id: 'host', name: myName, color: PLAYER_COLORS[0] }];
+        state.chat = [];
+        state.unreadChat = 0;
+        addSystemChat(`Room ${code} opened`);
         resetGameScoresForNewRoster();
         updateNetUI();
         renderAll();
@@ -1846,11 +2425,13 @@
         conn.on('data', (msg) => handleHostReceivedData(conn, msg));
         conn.on('close', () => {
           delete state.net.conns[conn.peer];
-          if (conn._playerId) {
-            state.players = state.players.filter(p => p.id !== conn._playerId);
+          if (conn._playerId && !conn._wasKicked) {
+            const leftName = state.players.find(p => p.id === conn._playerId)?.name || conn._playerName || 'A player';
+            removePlayerFromState(conn._playerId);
+            addSystemChat(`${leftName} left the room`);
             renderAll();
             broadcastState();
-            showToast(`${conn._playerName || 'A player'} left`);
+            showToast(`${leftName} left`);
           }
         });
       });
@@ -1893,6 +2474,8 @@
           showToast(`Joined room ${code}!`);
         });
 
+        let wasKicked = false;
+
         conn.on('data', (msg) => {
           if (msg.type === 'STATE_SYNC') {
             applySyncedState(msg.payload);
@@ -1903,10 +2486,17 @@
             else if (msg.sfx === 'reveal') Sound.reveal(msg.pts || 0);
           } else if (msg.type === 'TOAST') {
             showToast(msg.text);
+          } else if (msg.type === 'CHAT_MSG' && msg.msg) {
+            receiveChatMessage(msg.msg);
+          } else if (msg.type === 'KICKED') {
+            wasKicked = true;
+            leaveOnlineRoom(true);
+            showToast(msg.reason || 'You were kicked by the host');
           }
         });
 
         conn.on('close', () => {
+          if (wasKicked) return;
           showToast('Host disconnected — switched to Offline');
           leaveOnlineRoom(false);
         });
@@ -1927,6 +2517,9 @@
       state.net.peer = null;
       state.net.conns = {};
       state.net.myPlayerId = '';
+      state.chat = [];
+      state.unreadChat = 0;
+      closeModal('modal-chat');
       state.players = loadJSON('ta_players', [
         { id: 'p1', name: 'Player 1', color: PLAYER_COLORS[0] },
         { id: 'p2', name: 'Player 2', color: PLAYER_COLORS[1] }
@@ -1957,8 +2550,24 @@
           });
         }
         showToast(`${conn._playerName} joined!`);
+        addSystemChat(`${conn._playerName} joined the room`);
         renderAll();
         broadcastState();
+      } else if (msg.type === 'CHAT_SEND') {
+        const text = String(msg.text || '').trim().slice(0, 200);
+        if (!text) return;
+        const p = state.players.find(x => x.id === conn._playerId);
+        const chatMsg = {
+          id: 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
+          senderId: conn._playerId,
+          senderName: p?.name || conn._playerName || 'Player',
+          senderColor: p?.color || '#277e8c',
+          text,
+          ts: Date.now(),
+          system: false
+        };
+        receiveChatMessage(chatMsg);
+        broadcastChatMsg(chatMsg);
       } else if (msg.type === 'ACTION') {
         handleRemoteAction(conn._playerId, msg.action, msg.data);
       }
@@ -1992,16 +2601,158 @@
           connLockGuess(data.angle);
         }
       }
+      // Hues & Cues actions
+      else if (action === 'HUES_PEEK') {
+        const cgId = state.players[state.hues.cueGiverIndex % state.players.length]?.id;
+        if (cgId === playerId && state.hues.phase === 'setup') {
+          state.hues.phase = 'pick';
+          renderHues();
+          broadcastState();
+        }
+      } else if (action === 'HUES_PICK_CLUE1') {
+        const cgId = state.players[state.hues.cueGiverIndex % state.players.length]?.id;
+        if (cgId === playerId && state.hues.phase === 'pick') {
+          huesSubmitClue1(data.target, data.clue1);
+        }
+      } else if (action === 'HUES_PLACE_MARKER') {
+        if (huesIsPlayersTurn(playerId)) {
+          huesPlaceMarker(playerId, data.r, data.c);
+        }
+      } else if (action === 'HUES_CLUE2') {
+        const cgId = state.players[state.hues.cueGiverIndex % state.players.length]?.id;
+        if (cgId === playerId && state.hues.phase === 'clue2') {
+          huesSubmitClue2(data.clue2, data.skip);
+        }
+      }
+      // Chameleon actions
+      else if (action === 'CHAM_SUBMIT_CLUE') {
+        if (state.cham.phase === 'clues' && state.cham.clueOrder[state.cham.clueCursor] === playerId) {
+          chamSubmitClue(playerId, data.word);
+        }
+      } else if (action === 'CHAM_VOTE') {
+        if (state.cham.phase === 'vote') {
+          chamCastVote(playerId, data.accusedId);
+        }
+      } else if (action === 'CHAM_GUESS') {
+        if (state.cham.phase === 'chameleon_guess' && playerId === state.cham.chameleonId) {
+          chamSubmitFinalGuess(data.wordIndex);
+        }
+      }
     }
 
     function applySyncedState(payload) {
       state.players = payload.players || state.players;
       state.tapple = payload.tapple || state.tapple;
       state.conn = payload.conn || state.conn;
+      if (payload.hues) {
+        const keepSel = state.hues.selectedCell;
+        state.hues = { ...payload.hues, selectedCell: keepSel };
+      }
+      if (payload.cham) state.cham = payload.cham;
+      if (Array.isArray(payload.chat)) {
+        state.chat = payload.chat;
+        renderChat();
+      }
       if (payload.view && payload.view !== state.view) {
         switchView(payload.view, true);
       }
       renderAll();
+    }
+
+    /* =========================================================================
+       5B. ROOM CHAT ENGINE
+       ========================================================================= */
+    function broadcastChatMsg(chatMsg) {
+      if (state.net.mode !== 'host') return;
+      Object.values(state.net.conns).forEach(c => {
+        if (c.open) c.send({ type: 'CHAT_MSG', msg: chatMsg });
+      });
+    }
+
+    function addSystemChat(text) {
+      if (state.net.mode !== 'host') return;
+      const msg = {
+        id: 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
+        text,
+        ts: Date.now(),
+        system: true
+      };
+      state.chat.push(msg);
+      if (state.chat.length > 100) state.chat.shift();
+      renderChat();
+      broadcastChatMsg(msg);
+    }
+
+    function receiveChatMessage(msg) {
+      if (state.chat.some(m => m.id === msg.id)) return;
+      state.chat.push(msg);
+      if (state.chat.length > 100) state.chat.shift();
+
+      const chatOpen = $('modal-chat').classList.contains('open');
+      if (!chatOpen && !msg.system && msg.senderId !== state.net.myPlayerId) {
+        state.unreadChat++;
+        Sound.tone(660, 0.05, 'sine', 0.08);
+      }
+      updateChatBadge();
+      renderChat();
+    }
+
+    function sendChatMessage() {
+      if (state.net.mode === 'offline') return;
+      const inp = $('chat-input');
+      const text = inp.value.trim().slice(0, 200);
+      if (!text) return;
+      inp.value = '';
+
+      if (state.net.mode === 'guest') {
+        sendToHost({ type: 'CHAT_SEND', text });
+        return;
+      }
+
+      const me = state.players.find(p => p.id === 'host');
+      const chatMsg = {
+        id: 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
+        senderId: 'host',
+        senderName: me?.name || 'Host',
+        senderColor: me?.color || '#277e8c',
+        text,
+        ts: Date.now(),
+        system: false
+      };
+      receiveChatMessage(chatMsg);
+      broadcastChatMsg(chatMsg);
+    }
+
+    function updateChatBadge() {
+      const badge = $('chat-unread-badge');
+      badge.classList.toggle('hidden', state.unreadChat <= 0);
+      badge.textContent = state.unreadChat > 99 ? '99+' : String(state.unreadChat);
+    }
+
+    function renderChat() {
+      const list = $('chat-messages');
+      if (!state.chat.length) {
+        list.innerHTML = '<div class="chat-system">No messages yet. Say hi to the room!</div>';
+        return;
+      }
+      list.innerHTML = state.chat.map(m => {
+        if (m.system) {
+          return `<div class="chat-system">${escapeHTML(m.text)}</div>`;
+        }
+        const mine = m.senderId === state.net.myPlayerId;
+        const timeStr = new Date(m.ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        return `
+          <div class="chat-msg ${mine ? 'mine' : ''}">
+            <div class="chat-meta">
+              ${!mine ? `<span class="player-dot" style="width:7px; height:7px; background:${m.senderColor}"></span>` : ''}
+              <span>${escapeHTML(m.senderName)}</span>
+              <span style="opacity:0.65;">${timeStr}</span>
+            </div>
+            <div class="chat-bubble">${escapeHTML(m.text)}</div>
+          </div>
+        `;
+      }).join('');
+      list.scrollTop = list.scrollHeight;
     }
 
     /* =========================================================================
@@ -2028,7 +2779,13 @@
       $('view-' + viewName).classList.add('active');
       $('btn-home').classList.toggle('hidden', viewName === 'hub');
 
-      const titles = { hub: 'Boardgame Shelf', tapple: 'Tapple', connections: 'Connections' };
+      const titles = {
+        hub: 'Boardgame Shelf',
+        tapple: 'Tapple',
+        connections: 'Connections',
+        hues: 'Hues & Cues',
+        chameleon: 'The Chameleon'
+      };
       $('topbar-title').textContent = titles[viewName] || 'Boardgame Shelf';
 
       if (viewName !== 'tapple' && state.tapple.running) {
@@ -2040,6 +2797,12 @@
       } else if (viewName === 'connections') {
         ensureConnectionsInitialized();
         renderConnections();
+      } else if (viewName === 'hues') {
+        ensureHuesInitialized();
+        renderHues();
+      } else if (viewName === 'chameleon') {
+        ensureChamInitialized();
+        renderChameleon();
       } else {
         renderHub();
       }
@@ -2063,6 +2826,8 @@
 
       // Modal states
       const inRoom = state.net.mode !== 'offline';
+      $('chat-btn-wrap').classList.toggle('hidden', !inRoom);
+      updateChatBadge();
       $('online-lobby-forms').classList.toggle('hidden', inRoom);
       $('online-room-active').classList.toggle('hidden', !inRoom);
       $('local-player-add').classList.toggle('hidden', inRoom);
@@ -2088,18 +2853,115 @@
         : (online ? 'Pass & Play' : 'Offline');
     }
 
+    function removePlayerFromState(playerId) {
+      state.players = state.players.filter(p => p.id !== playerId);
+
+      // Clean up Tapple state
+      const t = state.tapple;
+      t.activePlayerIds = t.activePlayerIds.filter(id => id !== playerId);
+      t.eliminatedIds = t.eliminatedIds.filter(id => id !== playerId);
+      if (t.activePlayerIds.length > 0) {
+        t.turnIndex = t.turnIndex % t.activePlayerIds.length;
+      } else {
+        t.turnIndex = 0;
+        if (t.running) { t.running = false; stopTappleTimerLoop(); }
+      }
+
+      // Clean up Connections state
+      const c = state.conn;
+      c.guesserQueue = c.guesserQueue.filter(id => id !== playerId);
+      if (c.currentGuesserId === playerId) {
+        c.currentGuesserId = c.guesserQueue[0] || null;
+      }
+      if (state.players.length > 0) {
+        c.psychicIndex = c.psychicIndex % state.players.length;
+      } else {
+        c.psychicIndex = 0;
+      }
+    }
+
+    function kickPlayer(playerId) {
+      if (state.net.mode !== 'host' || playerId === 'host') return;
+      const target = state.players.find(p => p.id === playerId);
+      const targetName = target?.name || 'Player';
+
+      Object.values(state.net.conns).forEach(conn => {
+        if (conn._playerId === playerId) {
+          conn._wasKicked = true;
+          try {
+            if (conn.open) conn.send({ type: 'KICKED', reason: 'You were kicked from the room by the host.' });
+          } catch (_) {}
+          setTimeout(() => { try { conn.close(); } catch (_) {} }, 80);
+          delete state.net.conns[conn.peer];
+        }
+      });
+
+      removePlayerFromState(playerId);
+      addSystemChat(`${targetName} was kicked by the host`);
+      Sound.tap();
+      renderAll();
+      broadcastState();
+      showToast(`Kicked ${targetName}`);
+    }
+
+    let renameTargetId = null;
+    function openRenameModal(playerId) {
+      if (!isHostOrOffline()) return;
+      const p = state.players.find(x => x.id === playerId);
+      if (!p) return;
+      renameTargetId = playerId;
+      const inp = $('rename-player-input');
+      inp.value = p.name;
+      openModal('modal-rename');
+      setTimeout(() => { inp.focus(); inp.select(); }, 40);
+    }
+
+    function saveRenamePlayer() {
+      if (!renameTargetId || !isHostOrOffline()) return;
+      const newName = $('rename-player-input').value.trim().slice(0, 16);
+      if (!newName) return showToast('Name cannot be empty');
+      const p = state.players.find(x => x.id === renameTargetId);
+      if (!p) return closeModal('modal-rename');
+
+      const oldName = p.name;
+      p.name = newName;
+      if (state.net.mode === 'offline') {
+        saveJSON('ta_players', state.players);
+      } else if (state.net.mode === 'host') {
+        if (p.id === 'host') saveJSON('ta_my_name', newName);
+        Object.values(state.net.conns).forEach(conn => {
+          if (conn._playerId === p.id) conn._playerName = newName;
+        });
+      }
+
+      closeModal('modal-rename');
+      renameTargetId = null;
+      Sound.tap();
+      renderAll();
+      broadcastState();
+      if (oldName !== newName) showToast(`Renamed to ${newName}`);
+    }
+
     function renderHub() {
       $('hub-players-pill').textContent = `${state.players.length} Player${state.players.length === 1 ? '' : 's'}`;
 
-      const chipsHtml = state.players.map((p, idx) => `
-        <span class="player-chip">
-          <span class="player-dot" style="background:${p.color}"></span>
-          <span>${escapeHTML(p.name)}</span>
-          ${state.net.mode === 'offline' && state.players.length > 1
-            ? `<button class="chip-remove" data-remove-player="${idx}" aria-label="Remove">×</button>`
-            : ''}
-        </span>
-      `).join('');
+      const canManage = isHostOrOffline();
+      const pencilSvg = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>';
+
+      const chipsHtml = state.players.map((p, idx) => {
+        const showRename = canManage;
+        const showKick = state.net.mode === 'host' && p.id !== 'host';
+        const showRemove = state.net.mode === 'offline' && state.players.length > 1;
+        return `
+          <span class="player-chip">
+            <span class="player-dot" style="background:${p.color}"></span>
+            <span>${escapeHTML(p.name)}${state.net.mode !== 'offline' && p.id === 'host' ? ' (Host)' : ''}</span>
+            ${showRename ? `<button class="chip-edit" data-rename-player="${p.id}" title="Rename" aria-label="Rename ${escapeHTML(p.name)}">${pencilSvg}</button>` : ''}
+            ${showKick ? `<button class="chip-remove" data-kick-player="${p.id}" title="Kick" aria-label="Kick ${escapeHTML(p.name)}">×</button>` : ''}
+            ${showRemove ? `<button class="chip-remove" data-remove-player="${idx}" title="Remove" aria-label="Remove ${escapeHTML(p.name)}">×</button>` : ''}
+          </span>
+        `;
+      }).join('');
       $('hub-player-chips').innerHTML = chipsHtml;
       $('online-room-players').innerHTML = chipsHtml;
 
@@ -2137,9 +2999,13 @@
     function resetGameScoresForNewRoster() {
       state.tapple.scores = {};
       state.conn.scores = {};
+      state.hues.scores = {};
+      state.cham.scores = {};
       state.players.forEach(p => {
         state.tapple.scores[p.id] = 0;
         state.conn.scores[p.id] = 0;
+        state.hues.scores[p.id] = 0;
+        state.cham.scores[p.id] = 0;
       });
     }
 
@@ -3068,6 +3934,950 @@
     }
 
     /* =========================================================================
+       8B. GAME 3: HUES & CUES
+       ========================================================================= */
+    function huesDimensions() {
+      return state.hues.settings.size === 'full' ? { rows: 16, cols: 30 } : { rows: 10, cols: 15 };
+    }
+
+    function huesCoordLabel(r, c) {
+      return String.fromCharCode(65 + r) + (c + 1);
+    }
+
+    function huesColorAt(r, c, rows, cols) {
+      // Smooth full-spectrum board: Hue across columns, Lightness/Saturation across rows
+      const hue = Math.round((c / cols) * 352);
+      const t = rows > 1 ? r / (rows - 1) : 0.5;
+      const light = Math.round(84 - t * 62); // 84% (pastel top) down to 22% (deep rich bottom)
+      const sat = Math.round(78 - Math.abs(t - 0.5) * 26); // richest saturation in middle rows
+      return `hsl(${hue}, ${sat}%, ${light}%)`;
+    }
+
+    function ensureHuesInitialized() {
+      state.players.forEach(p => {
+        if (state.hues.scores[p.id] == null) state.hues.scores[p.id] = 0;
+      });
+      if (!state.hues.initialized && isHostOrOffline()) {
+        state.hues.initialized = true;
+        startHuesRound(false);
+      }
+    }
+
+    function startHuesRound(advanceCueGiver = false) {
+      if (!isHostOrOffline()) return;
+      const h = state.hues;
+      h.initialized = true;
+      if (advanceCueGiver) {
+        h.round++;
+        h.cueGiverIndex = (h.cueGiverIndex + 1) % Math.max(1, state.players.length);
+      }
+      const { rows, cols } = huesDimensions();
+      // Draw 4 distinct random color choices (like an official Hues & Cues card)
+      const choices = [];
+      while (choices.length < 4) {
+        const r = Math.floor(randomFloat() * rows);
+        const c = Math.floor(randomFloat() * cols);
+        if (!choices.some(x => x.r === r && x.c === c)) choices.push({ r, c });
+      }
+      h.cardChoices = choices;
+      h.target = choices[0];
+      h.phase = 'setup';
+      h.clue1 = '';
+      h.clue2 = '';
+      h.markers = [];
+      h.selectedCell = null;
+      h.lastResults = null;
+
+      const cgId = state.players[h.cueGiverIndex % Math.max(1, state.players.length)]?.id;
+      const n = state.players.length;
+      const order = [];
+      for (let i = 1; i < n; i++) {
+        order.push(state.players[(h.cueGiverIndex + i) % n].id);
+      }
+      h.guesserOrder = order.length ? order : (cgId ? [cgId] : []);
+      h.turnCursor = 0;
+
+      renderHues();
+      broadcastState();
+    }
+
+    function resetHuesMatch() {
+      state.hues.round = 1;
+      state.hues.cueGiverIndex = 0;
+      state.players.forEach(p => state.hues.scores[p.id] = 0);
+      startHuesRound(false);
+    }
+
+    function huesCurrentGuesserId() {
+      const h = state.hues;
+      if (h.phase === 'guess1') return h.guesserOrder[h.turnCursor] || null;
+      if (h.phase === 'guess2') {
+        const revIdx = h.guesserOrder.length - 1 - h.turnCursor;
+        return h.guesserOrder[revIdx] || null;
+      }
+      return null;
+    }
+
+    function huesIsPlayersTurn(playerId) {
+      const h = state.hues;
+      if (h.phase !== 'guess1' && h.phase !== 'guess2') return false;
+      if (state.net.mode === 'offline') return true;
+      return huesCurrentGuesserId() === playerId;
+    }
+
+    function huesSubmitClue1(targetObj, clue1Text) {
+      const h = state.hues;
+      if (state.net.mode === 'guest') {
+        sendToHost({ type: 'ACTION', action: 'HUES_PICK_CLUE1', data: { target: targetObj, clue1: clue1Text } });
+        return;
+      }
+      if (targetObj) h.target = targetObj;
+      h.clue1 = (clue1Text || '').trim();
+      h.phase = 'guess1';
+      h.turnCursor = 0;
+      h.selectedCell = null;
+      Sound.tap();
+      renderHues();
+      broadcastState();
+    }
+
+    function huesPlaceMarker(playerId, r, c) {
+      const h = state.hues;
+      if (h.markers.some(m => m.r === r && m.c === c)) {
+        return showToast('That square already has a marker!');
+      }
+      if (state.net.mode === 'guest') {
+        sendToHost({ type: 'ACTION', action: 'HUES_PLACE_MARKER', data: { r, c } });
+        h.selectedCell = null;
+        return;
+      }
+      const roundNum = h.phase === 'guess1' ? 1 : 2;
+      h.markers.push({ playerId, r, c, roundNum });
+      h.selectedCell = null;
+      Sound.tap();
+      broadcastSfx('tap');
+
+      h.turnCursor++;
+      if (h.turnCursor >= h.guesserOrder.length) {
+        if (h.phase === 'guess1') {
+          h.phase = 'clue2';
+          h.turnCursor = 0;
+        } else {
+          huesRevealAndScore();
+          return;
+        }
+      }
+      renderHues();
+      broadcastState();
+    }
+
+    function huesSubmitClue2(clue2Text, skip) {
+      const h = state.hues;
+      if (state.net.mode === 'guest') {
+        sendToHost({ type: 'ACTION', action: 'HUES_CLUE2', data: { clue2: clue2Text, skip } });
+        return;
+      }
+      if (skip) {
+        huesRevealAndScore();
+        return;
+      }
+      h.clue2 = (clue2Text || '').trim();
+      h.phase = 'guess2';
+      h.turnCursor = 0;
+      h.selectedCell = null;
+      Sound.tap();
+      renderHues();
+      broadcastState();
+    }
+
+    function huesRevealAndScore() {
+      const h = state.hues;
+      h.phase = 'reveal';
+      const t = h.target;
+      const cgId = state.players[h.cueGiverIndex % Math.max(1, state.players.length)]?.id;
+      const cg = state.players.find(p => p.id === cgId);
+      const earned = {};
+      let markersInsideFrame = 0;
+
+      h.markers.forEach(m => {
+        const dist = Math.max(Math.abs(m.r - t.r), Math.abs(m.c - t.c));
+        let pts = 0;
+        if (dist === 0) pts = 3;
+        else if (dist === 1) pts = 2;
+        else if (dist === 2) pts = 1;
+        if (dist <= 1) markersInsideFrame++;
+        earned[m.playerId] = (earned[m.playerId] || 0) + pts;
+      });
+
+      // Official Cue Giver scoring: 1 pt per marker inside 3x3 frame (2 pts in 3-player game), capped at 9
+      if (cgId && state.players.length > 1) {
+        const mult = state.players.length === 3 ? 2 : 1;
+        const cgPts = Math.min(9, markersInsideFrame * mult);
+        earned[cgId] = (earned[cgId] || 0) + cgPts;
+      }
+
+      const details = [];
+      state.players.forEach(p => {
+        const pts = earned[p.id] || 0;
+        h.scores[p.id] = (h.scores[p.id] || 0) + pts;
+        details.push({
+          name: p.id === cgId ? `${p.name} (Cue Giver)` : p.name,
+          color: p.color,
+          pts
+        });
+      });
+
+      h.lastResults = { targetLabel: huesCoordLabel(t.r, t.c), markersInsideFrame, details };
+      Sound.reveal(markersInsideFrame > 0 ? 4 : 0);
+      broadcastSfx('reveal', { pts: markersInsideFrame > 0 ? 4 : 0 });
+      renderHues();
+      broadcastState();
+    }
+
+    function renderHues() {
+      const h = state.hues;
+      const { rows, cols } = huesDimensions();
+      const cg = state.players[h.cueGiverIndex % Math.max(1, state.players.length)] || { id: 'p1', name: 'Player 1', color: '#277e8c' };
+      const isOffline = state.net.mode === 'offline';
+      const isMeCG = isOffline || state.net.myPlayerId === cg.id;
+      const activeGuesserId = huesCurrentGuesserId();
+      const activeGuesser = state.players.find(p => p.id === activeGuesserId);
+
+      $('hues-round-pill').textContent = `Round ${h.round}`;
+      const phaseLabels = { setup: 'Pick Color', pick: 'Clue 1', guess1: 'Guess 1', clue2: 'Clue 2', guess2: 'Guess 2', reveal: 'Scoring Frame' };
+      $('hues-phase-pill').textContent = phaseLabels[h.phase] || '';
+
+      $('hues-players').innerHTML = state.players.map(p => {
+        const isTurn = ((h.phase === 'guess1' || h.phase === 'guess2') && p.id === activeGuesserId) ||
+          ((h.phase === 'setup' || h.phase === 'pick' || h.phase === 'clue2') && p.id === cg.id);
+        return `
+          <span class="player-chip ${isTurn ? 'active-turn' : ''}">
+            <span class="player-dot" style="background:${p.color}"></span>
+            <span>${escapeHTML(p.name)}${p.id === cg.id ? ' (Cue)' : ''}</span>
+            <span class="player-score-badge">${h.scores[p.id] || 0}</span>
+          </span>
+        `;
+      }).join('');
+
+      // Clues Banner
+      const hasClues = (h.clue1 || h.clue2) && (h.phase === 'guess1' || h.phase === 'clue2' || h.phase === 'guess2' || h.phase === 'reveal');
+      $('hues-clues-banner').classList.toggle('hidden', !hasClues);
+      if (hasClues) {
+        $('hues-clue-giver-label').textContent = `${cg.name}'s Clues`;
+        const parts = [];
+        if (h.clue1) parts.push(`1: "${h.clue1}"`);
+        if (h.clue2) parts.push(`2: "${h.clue2}"`);
+        $('hues-clues-text').textContent = parts.join('   •   ');
+      }
+
+      // Render Color Grid
+      const grid = $('hues-grid');
+      grid.style.gridTemplateColumns = `repeat(${cols}, minmax(${cols === 30 ? '18px' : '0'}, 1fr))`;
+      const showFrame = h.phase === 'reveal' && h.target != null;
+      const showSecretTarget = (h.phase === 'pick' && isMeCG && h.target != null);
+
+      let html = '';
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const bg = huesColorAt(r, c, rows, cols);
+          const marker = h.markers.find(m => m.r === r && m.c === c);
+          const sel = h.selectedCell && h.selectedCell.r === r && h.selectedCell.c === c;
+          let cls = 'hues-cell';
+          if (sel) cls += ' selected';
+          if (showFrame) {
+            const d = Math.max(Math.abs(r - h.target.r), Math.abs(c - h.target.c));
+            if (d === 0) cls += ' target-center';
+            else if (d === 1) cls += ' in-frame';
+            else if (d === 2) cls += ' adj-frame';
+          } else if (showSecretTarget && r === h.target.r && c === h.target.c) {
+            cls += ' target-center';
+          }
+
+          let inner = '';
+          if (marker) {
+            const mp = state.players.find(p => p.id === marker.playerId);
+            const init = (mp?.name || '?').slice(0, 1).toUpperCase();
+            inner = `<span class="hues-marker" style="background:${mp?.color || '#1d1a16'}">${escapeHTML(init)}</span>`;
+          }
+          html += `<button class="${cls}" style="background:${bg}" data-hr="${r}" data-hc="${c}" aria-label="${huesCoordLabel(r, c)}">${inner}</button>`;
+        }
+      }
+      grid.innerHTML = html;
+
+      // Action Panel
+      const panel = $('hues-action-panel');
+      if (h.phase === 'setup') {
+        if (isOffline) {
+          panel.innerHTML = `
+            <div class="privacy-box">
+              <strong>Pass phone to ${escapeHTML(cg.name)} (Cue Giver)</strong>
+              <span class="muted">Keep the screen hidden while you pick 1 of 4 secret colors.</span>
+              <button class="btn btn-blue" id="btn-hues-peek">Reveal 4 Color Choices</button>
+            </div>
+          `;
+        } else if (isMeCG) {
+          panel.innerHTML = `
+            <div class="privacy-box">
+              <strong>You are the Cue Giver</strong>
+              <span class="muted">Tap below to privately view your 4 color choices.</span>
+              <button class="btn btn-blue" id="btn-hues-peek">Reveal My 4 Colors</button>
+            </div>
+          `;
+        } else {
+          panel.innerHTML = `<div style="text-align:center; padding:6px;"><strong>${escapeHTML(cg.name)} is picking a secret color...</strong></div>`;
+        }
+      } else if (h.phase === 'pick') {
+        if (isMeCG) {
+          const choicesHtml = h.cardChoices.map((ch, idx) => {
+            const picked = h.target && h.target.r === ch.r && h.target.c === ch.c;
+            return `
+              <button class="hues-choice-btn ${picked ? 'picked' : ''}" data-pick-hue="${idx}">
+                <span class="hues-swatch" style="background:${huesColorAt(ch.r, ch.c, rows, cols)}"></span>
+                <span>${huesCoordLabel(ch.r, ch.c)}</span>
+              </button>
+            `;
+          }).join('');
+          panel.innerHTML = `
+            <strong style="font-size:0.92rem;">1. Choose your secret target color:</strong>
+            <div class="hues-choices">${choicesHtml}</div>
+            <div>
+              <strong style="font-size:0.9rem;">2. Give a 1-word clue (no basic color names):</strong>
+              <input id="hues-clue1-input" class="input" style="margin-top:6px;" type="text" maxlength="28" placeholder="e.g. Avocado, Sunset, Denim..." value="${escapeHTML(h.clue1)}" />
+            </div>
+            <button class="btn btn-primary btn-block" id="btn-hues-submit-c1">Hide Color &amp; Start Guessing</button>
+          `;
+        } else {
+          panel.innerHTML = `<div style="text-align:center; padding:6px;"><strong>${escapeHTML(cg.name)} is writing Clue 1...</strong></div>`;
+        }
+      } else if (h.phase === 'guess1' || h.phase === 'guess2') {
+        const canPlace = huesIsPlayersTurn(isOffline ? 'local' : state.net.myPlayerId);
+        const sel = h.selectedCell;
+        const previewHtml = sel
+          ? `<div style="display:flex; align-items:center; justify-content:center; gap:10px; padding:6px 10px; border-radius:10px; background:var(--paper); border:1.5px solid var(--border);">
+               <span class="hues-swatch" style="background:${huesColorAt(sel.r, sel.c, rows, cols)}"></span>
+               <strong>Selected: ${huesCoordLabel(sel.r, sel.c)}</strong>
+             </div>`
+          : `<div class="muted" style="text-align:center;">Tap any open square on the color grid above</div>`;
+        const onlineCgPeekHtml = (!isOffline && isMeCG && h.target)
+          ? `<button class="btn btn-secondary btn-sm btn-block" id="btn-hues-hold-peek" style="user-select:none; -webkit-user-select:none;">Hold to Peek Secret Color</button>
+             <div id="hues-hold-preview" class="hidden" style="display:flex; align-items:center; justify-content:center; gap:10px; padding:7px 10px; border-radius:10px; background:var(--active-turn-bg); border:2px solid var(--border);">
+               <span class="hues-swatch" style="background:${huesColorAt(h.target.r, h.target.c, rows, cols)}"></span>
+               <strong>Secret Color: ${huesCoordLabel(h.target.r, h.target.c)}</strong>
+             </div>`
+          : '';
+        panel.innerHTML = `
+          <div style="text-align:center;">
+            <strong>${escapeHTML(activeGuesser?.name || 'Guesser')}'s Turn (${h.phase === 'guess1' ? 'Marker 1' : 'Marker 2 — Reverse Order'})</strong>
+          </div>
+          ${canPlace ? `${previewHtml}<button class="btn btn-success btn-block" id="btn-hues-place" ${sel ? '' : 'disabled'}>Place Marker</button>` : `<div class="muted" style="text-align:center;">Waiting for ${escapeHTML(activeGuesser?.name || 'player')} to place a marker...</div>`}
+          ${onlineCgPeekHtml}
+        `;
+      } else if (h.phase === 'clue2') {
+        if (isMeCG) {
+          panel.innerHTML = `
+            <div>
+              <strong>Give a 2-word clue (optional)</strong>
+              <p class="muted" style="margin:3px 0 8px;">Give up to 2 words to help narrow it down, or skip straight to scoring.</p>
+              <input id="hues-clue2-input" class="input" type="text" maxlength="40" placeholder="e.g. Ripe banana, Fresh mint..." />
+            </div>
+            ${h.target ? `
+              <button class="btn btn-secondary btn-sm btn-block" id="btn-hues-hold-peek" style="user-select:none; -webkit-user-select:none;">Hold to Peek Secret Color</button>
+              <div id="hues-hold-preview" class="hidden" style="display:flex; align-items:center; justify-content:center; gap:10px; padding:7px 10px; border-radius:10px; background:var(--active-turn-bg); border:2px solid var(--border);">
+                <span class="hues-swatch" style="background:${huesColorAt(h.target.r, h.target.c, rows, cols)}"></span>
+                <strong>Secret Color: ${huesCoordLabel(h.target.r, h.target.c)}</strong>
+              </div>
+            ` : ''}
+            <div class="btn-row">
+              <button class="btn btn-secondary btn-sm" id="btn-hues-skip-c2">Skip &amp; Reveal</button>
+              <button class="btn btn-primary btn-sm" id="btn-hues-submit-c2">Send 2-Word Clue</button>
+            </div>
+          `;
+        } else {
+          panel.innerHTML = `<div style="text-align:center; padding:6px;"><strong>Waiting for ${escapeHTML(cg.name)}'s 2-word clue...</strong></div>`;
+        }
+      } else if (h.phase === 'reveal') {
+        const res = h.lastResults || { targetLabel: '', markersInsideFrame: 0, details: [] };
+        const rowsHtml = res.details.map(d => `
+          <div style="display:flex; justify-content:space-between; align-items:center; padding:5px 0; border-bottom:1.5px solid var(--line);">
+            <span style="display:flex; align-items:center; gap:8px;">
+              <span class="player-dot" style="background:${d.color}"></span>
+              <strong>${escapeHTML(d.name)}</strong>
+            </span>
+            <span style="font-weight:900; color:${d.pts > 0 ? 'var(--sage)' : 'var(--ink-faint)'};">+${d.pts} pts</span>
+          </div>
+        `).join('');
+        panel.innerHTML = `
+          <div class="score-banner">
+            <div style="display:flex; align-items:center; justify-content:center; gap:10px;">
+              ${h.target ? `<span class="hues-swatch" style="background:${huesColorAt(h.target.r, h.target.c, rows, cols)}"></span>` : ''}
+              <div style="text-align:left;">
+                <strong>Target: ${res.targetLabel}</strong><br>
+                <span class="muted">${res.markersInsideFrame} marker${res.markersInsideFrame === 1 ? '' : 's'} inside the 3×3 frame</span>
+              </div>
+            </div>
+          </div>
+          <div>${rowsHtml}</div>
+          ${isHostOrOffline() ? '<button class="btn btn-blue btn-block" id="btn-hues-next">Next Round (Rotate Cue Giver)</button>' : '<div class="muted" style="text-align:center;">Waiting for host...</div>'}
+        `;
+      }
+
+      // Bind dynamic Hues buttons
+      const peekBtn = $('btn-hues-peek');
+      if (peekBtn) peekBtn.onclick = () => {
+        if (isHostOrOffline()) {
+          h.phase = 'pick';
+          Sound.tap();
+          renderHues();
+          broadcastState();
+        } else {
+          sendToHost({ type: 'ACTION', action: 'HUES_PEEK', data: {} });
+          Sound.tap();
+        }
+      };
+
+      panel.querySelectorAll('[data-pick-hue]').forEach(btn => {
+        btn.onclick = () => {
+          h.target = h.cardChoices[Number(btn.dataset.pickHue)];
+          Sound.tap();
+          renderHues();
+        };
+      });
+
+      const subC1 = $('btn-hues-submit-c1');
+      if (subC1) subC1.onclick = () => {
+        const val = $('hues-clue1-input')?.value || '';
+        huesSubmitClue1(h.target, val);
+      };
+
+      const placeBtn = $('btn-hues-place');
+      if (placeBtn) placeBtn.onclick = () => {
+        if (!h.selectedCell) return;
+        const pid = isOffline ? activeGuesserId : state.net.myPlayerId;
+        huesPlaceMarker(pid, h.selectedCell.r, h.selectedCell.c);
+      };
+
+      const skipC2 = $('btn-hues-skip-c2');
+      if (skipC2) skipC2.onclick = () => huesSubmitClue2('', true);
+
+      const subC2 = $('btn-hues-submit-c2');
+      if (subC2) subC2.onclick = () => huesSubmitClue2($('hues-clue2-input')?.value || '', false);
+
+      const nextHues = $('btn-hues-next');
+      if (nextHues) nextHues.onclick = () => startHuesRound(true);
+
+      const holdPeek = $('btn-hues-hold-peek');
+      if (holdPeek && h.target) {
+        const setPeek = (show) => {
+          const prev = $('hues-hold-preview');
+          if (prev) prev.classList.toggle('hidden', !show);
+          const cell = $('hues-grid').querySelector(`[data-hr="${h.target.r}"][data-hc="${h.target.c}"]`);
+          if (cell) cell.classList.toggle('target-center', show);
+        };
+        holdPeek.addEventListener('pointerdown', (e) => {
+          e.preventDefault();
+          try { holdPeek.setPointerCapture(e.pointerId); } catch (_) {}
+          setPeek(true);
+        });
+        const hidePeek = () => setPeek(false);
+        holdPeek.addEventListener('pointerup', hidePeek);
+        holdPeek.addEventListener('pointercancel', hidePeek);
+        holdPeek.addEventListener('lostpointercapture', hidePeek);
+        holdPeek.addEventListener('contextmenu', (e) => e.preventDefault());
+      }
+    }
+
+    /* =========================================================================
+       8C. GAME 4: THE CHAMELEON
+       ========================================================================= */
+    function chamCoordLabel(idx) {
+      const r = Math.floor(idx / 4);
+      const c = idx % 4;
+      return String.fromCharCode(65 + r) + (c + 1);
+    }
+
+    function ensureChamInitialized() {
+      state.players.forEach(p => {
+        if (state.cham.scores[p.id] == null) state.cham.scores[p.id] = 0;
+      });
+      if (!state.cham.initialized && isHostOrOffline()) {
+        state.cham.initialized = true;
+        startChamRound(false);
+      }
+    }
+
+    function startChamRound(advanceSpeaker = false) {
+      if (!isHostOrOffline()) return;
+      const ch = state.cham;
+      ch.initialized = true;
+      if (advanceSpeaker) {
+        ch.round++;
+        ch.firstSpeakerIndex = (ch.firstSpeakerIndex + 1) % Math.max(1, state.players.length);
+      }
+      // Pick random topic different from previous
+      let topic = CHAMELEON_TOPICS[Math.floor(randomFloat() * CHAMELEON_TOPICS.length)];
+      if (CHAMELEON_TOPICS.length > 1 && ch.topic && topic.title === ch.topic.title) {
+        topic = CHAMELEON_TOPICS[Math.floor(randomFloat() * CHAMELEON_TOPICS.length)];
+      }
+      ch.topic = topic;
+      ch.secretIndex = Math.floor(randomFloat() * 16);
+      const chamIdx = Math.floor(randomFloat() * Math.max(1, state.players.length));
+      ch.chameleonId = state.players[chamIdx]?.id || null;
+      ch.phase = state.net.mode === 'offline' ? 'roles' : 'clues';
+      ch.roleCursor = 0;
+      ch.rolePeeking = false;
+      const n = state.players.length;
+      ch.clueOrder = [];
+      for (let i = 0; i < n; i++) {
+        ch.clueOrder.push(state.players[(ch.firstSpeakerIndex + i) % n].id);
+      }
+      ch.clueCursor = 0;
+      ch.clueRoundNum = 1;
+      ch.clues = [];
+      ch.votes = {};
+      ch.accusedId = null;
+      ch.chameleonGuessIndex = null;
+      ch.lastResults = null;
+
+      renderChameleon();
+      broadcastState();
+    }
+
+    function chamSubmitClue(playerId, rawWord) {
+      const ch = state.cham;
+      const word = String(rawWord || '').trim().slice(0, 24);
+      if (!word) return showToast('Enter a 1-word clue');
+      if (/\s/.test(word)) return showToast('One word only (no spaces)');
+
+      if (state.net.mode === 'guest') {
+        sendToHost({ type: 'ACTION', action: 'CHAM_SUBMIT_CLUE', data: { word } });
+        return;
+      }
+
+      const p = state.players.find(x => x.id === playerId);
+      ch.clues.push({
+        playerId,
+        name: p?.name || 'Player',
+        color: p?.color || '#277e8c',
+        word
+      });
+      ch.clueCursor++;
+      Sound.tap();
+      broadcastSfx('tap');
+      renderChameleon();
+      broadcastState();
+    }
+
+    function resetChamMatch() {
+      state.cham.round = 1;
+      state.cham.firstSpeakerIndex = 0;
+      state.players.forEach(p => state.cham.scores[p.id] = 0);
+      startChamRound(false);
+    }
+
+    function chamCastVote(voterId, accusedId) {
+      const ch = state.cham;
+      if (state.net.mode === 'guest') {
+        sendToHost({ type: 'ACTION', action: 'CHAM_VOTE', data: { accusedId } });
+        return;
+      }
+      ch.votes[voterId] = accusedId;
+      Sound.tap();
+      if (Object.keys(ch.votes).length >= state.players.length) {
+        chamTallyVotes();
+      } else {
+        renderChameleon();
+        broadcastState();
+      }
+    }
+
+    function chamStartAnotherClueRound() {
+      const ch = state.cham;
+      ch.clueRoundNum = (ch.clueRoundNum || 1) + 1;
+      ch.clueCursor = 0;
+      ch.votes = {};
+      ch.phase = 'clues';
+      Sound.tap();
+      broadcastSfx('tap');
+      showToast(`Starting Clue Round ${ch.clueRoundNum}!`);
+      renderChameleon();
+      broadcastState();
+    }
+
+    function chamTallyVotes() {
+      const ch = state.cham;
+      const counts = {};
+      Object.values(ch.votes).forEach(aid => { counts[aid] = (counts[aid] || 0) + 1; });
+      let maxV = 0;
+      let leaders = [];
+      Object.entries(counts).forEach(([pid, cnt]) => {
+        if (cnt > maxV) { maxV = cnt; leaders = [pid]; }
+        else if (cnt === maxV) leaders.push(pid);
+      });
+      // Official tie-breaker: first speaker's vote breaks ties
+      const firstId = state.players[ch.firstSpeakerIndex % Math.max(1, state.players.length)]?.id;
+      let winner = leaders[0] || state.players[0]?.id;
+      if (leaders.length > 1 && firstId && ch.votes[firstId] && leaders.includes(ch.votes[firstId])) {
+        winner = ch.votes[firstId];
+      }
+      if (winner === '__ANOTHER_ROUND__') {
+        chamStartAnotherClueRound();
+        return;
+      }
+      chamResolveAccusation(winner);
+    }
+
+    function chamResolveAccusation(accusedId) {
+      const ch = state.cham;
+      ch.accusedId = accusedId;
+      if (accusedId === ch.chameleonId) {
+        // Caught! Chameleon gets 1 final guess on the 4x4 grid
+        ch.phase = 'chameleon_guess';
+        Sound.tap();
+        renderChameleon();
+        broadcastState();
+      } else {
+        // Wrong player accused -> Chameleon escapes undetected (+2 pts)
+        chamFinishRound('escaped');
+      }
+    }
+
+    function chamSubmitFinalGuess(wordIndex) {
+      const ch = state.cham;
+      if (state.net.mode === 'guest') {
+        sendToHost({ type: 'ACTION', action: 'CHAM_GUESS', data: { wordIndex } });
+        return;
+      }
+      ch.chameleonGuessIndex = wordIndex;
+      if (wordIndex === ch.secretIndex) {
+        chamFinishRound('guessed_word');
+      } else {
+        chamFinishRound('detectives_win');
+      }
+    }
+
+    function chamFinishRound(outcome) {
+      const ch = state.cham;
+      ch.phase = 'reveal';
+      const details = [];
+      const chamPlayer = state.players.find(p => p.id === ch.chameleonId);
+
+      state.players.forEach(p => {
+        let pts = 0;
+        if (outcome === 'escaped' && p.id === ch.chameleonId) pts = 2;
+        else if (outcome === 'guessed_word' && p.id === ch.chameleonId) pts = 1;
+        else if (outcome === 'detectives_win' && p.id !== ch.chameleonId) pts = 2;
+        ch.scores[p.id] = (ch.scores[p.id] || 0) + pts;
+        details.push({
+          name: p.id === ch.chameleonId ? `${p.name} (Chameleon)` : p.name,
+          color: p.color,
+          pts
+        });
+      });
+
+      const winTarget = Number(ch.settings.winTarget) || 5;
+      const overallWinner = state.players.find(p => (ch.scores[p.id] || 0) >= winTarget);
+
+      ch.lastResults = {
+        outcome,
+        chameleonName: chamPlayer?.name || 'Chameleon',
+        secretWord: ch.topic.words[ch.secretIndex],
+        details,
+        overallWinnerName: overallWinner?.name || null
+      };
+
+      Sound.reveal(outcome === 'detectives_win' ? 4 : 2);
+      broadcastSfx('reveal', { pts: outcome === 'detectives_win' ? 4 : 2 });
+      renderChameleon();
+      broadcastState();
+    }
+
+    function renderChameleon() {
+      const ch = state.cham;
+      const isOffline = state.net.mode === 'offline';
+      const myId = isOffline ? null : state.net.myPlayerId;
+      const isMeChamOnline = !isOffline && myId === ch.chameleonId;
+      const chamPlayer = state.players.find(p => p.id === ch.chameleonId);
+      const firstSpeaker = state.players[ch.firstSpeakerIndex % Math.max(1, state.players.length)];
+
+      $('cham-round-pill').textContent = `Round ${ch.round}`;
+      const phaseLabels = { roles: 'Secret Roles', clues: '1-Word Clues', vote: 'Vote', chameleon_guess: 'Final Guess', reveal: 'Round Over' };
+      $('cham-phase-pill').textContent = phaseLabels[ch.phase] || '';
+
+      const activeSpeakerId = ch.phase === 'clues' ? (ch.clueOrder[ch.clueCursor] || firstSpeaker?.id) : null;
+      $('cham-players').innerHTML = state.players.map(p => `
+        <span class="player-chip ${p.id === activeSpeakerId ? 'active-turn' : ''}">
+          <span class="player-dot" style="background:${p.color}"></span>
+          <span>${escapeHTML(p.name)}</span>
+          <span class="player-score-badge">${ch.scores[p.id] || 0}</span>
+        </span>
+      `).join('');
+
+      // Submitted clues card (visible to everyone across clues, vote, final guess & reveal)
+      const showCluesCard = ch.clues.length > 0 && ch.phase !== 'roles';
+      $('cham-clues-card').classList.toggle('hidden', !showCluesCard);
+      if (showCluesCard) {
+        $('cham-clues-list').innerHTML = ch.clues.map(item => `
+          <span class="player-chip">
+            <span class="player-dot" style="background:${item.color}"></span>
+            <span>${escapeHTML(item.name)}:</span>
+            <strong style="color:var(--teal-text);">"${escapeHTML(item.word)}"</strong>
+          </span>
+        `).join('');
+      }
+
+      // Online private role banner
+      const roleBanner = $('cham-online-role');
+      if (!isOffline && ch.phase !== 'reveal') {
+        roleBanner.classList.remove('hidden');
+        if (isMeChamOnline) {
+          roleBanner.className = 'cham-role-banner is-chameleon';
+          roleBanner.textContent = 'YOU ARE THE CHAMELEON — Blend in and figure out the secret word!';
+        } else if (ch.secretIndex != null) {
+          roleBanner.className = 'cham-role-banner is-detective';
+          roleBanner.innerHTML = `Secret Word: <strong>${escapeHTML(ch.topic.words[ch.secretIndex])}</strong> (${chamCoordLabel(ch.secretIndex)})`;
+        }
+      } else {
+        roleBanner.classList.add('hidden');
+      }
+
+      // Render 4x4 Topic Grid
+      $('cham-topic-title').textContent = ch.topic.title;
+      const canTapWordForGuess = ch.phase === 'chameleon_guess' && (isOffline || isMeChamOnline);
+      const highlightSecret =
+        ch.phase === 'reveal' ||
+        (!isOffline && !isMeChamOnline && ch.secretIndex != null) ||
+        (isOffline && ch.phase === 'roles' && ch.rolePeeking && state.players[ch.roleCursor]?.id !== ch.chameleonId);
+
+      $('cham-grid').innerHTML = ch.topic.words.map((word, idx) => {
+        let cls = 'cham-word';
+        if (highlightSecret && idx === ch.secretIndex) cls += ' secret-highlight';
+        if (canTapWordForGuess) cls += ' clickable';
+        if (ch.phase === 'reveal' && ch.chameleonGuessIndex === idx && idx !== ch.secretIndex) cls += ' picked-guess';
+        return `<button class="${cls}" data-cham-word="${idx}" ${canTapWordForGuess ? '' : 'disabled'}><small>${chamCoordLabel(idx)}</small><span>${escapeHTML(word)}</span></button>`;
+      }).join('');
+
+      // Action Panel
+      const panel = $('cham-action-panel');
+      if (ch.phase === 'roles') {
+        const curP = state.players[ch.roleCursor];
+        if (!ch.rolePeeking) {
+          panel.innerHTML = `
+            <div class="privacy-box">
+              <strong>Pass phone to ${escapeHTML(curP?.name || 'Player')}</strong>
+              <span class="muted">Player ${ch.roleCursor + 1} of ${state.players.length} — make sure nobody else is looking.</span>
+              <div class="btn-row" style="width:100%;">
+                ${ch.roleCursor === 0 ? '<button class="btn btn-secondary btn-sm" id="btn-cham-reroll">Shuffle Topic</button>' : ''}
+                <button class="btn btn-success" id="btn-cham-peek">Reveal My Role</button>
+              </div>
+            </div>
+          `;
+        } else {
+          const isCurCham = curP?.id === ch.chameleonId;
+          panel.innerHTML = `
+            <div class="cham-role-banner ${isCurCham ? 'is-chameleon' : 'is-detective'}">
+              ${isCurCham
+                ? 'YOU ARE THE CHAMELEON!<br><span style="font-weight:600; font-size:0.84rem;">You do not know the secret word — listen closely and blend in.</span>'
+                : `Secret Word: <strong>${escapeHTML(ch.topic.words[ch.secretIndex])}</strong> (${chamCoordLabel(ch.secretIndex)})`}
+            </div>
+            <button class="btn btn-primary btn-block" id="btn-cham-next-role">
+              ${ch.roleCursor < state.players.length - 1 ? 'Hide & Pass to Next Player' : 'Hide & Start Clue Round'}
+            </button>
+          `;
+        }
+      } else if (ch.phase === 'clues') {
+        const useTypedTurns = !isOffline || !!ch.settings.offlineTypedClues;
+        const n = state.players.length;
+        const orderNames = [];
+        for (let i = 0; i < n; i++) orderNames.push(state.players[(ch.firstSpeakerIndex + i) % n].name);
+
+        if (useTypedTurns) {
+          const allSubmitted = ch.clueCursor >= ch.clueOrder.length;
+          if (!allSubmitted) {
+            const curSpeakerId = ch.clueOrder[ch.clueCursor];
+            const curSpeaker = state.players.find(p => p.id === curSpeakerId);
+            const isMyTurnToType = isOffline || curSpeakerId === myId;
+
+            panel.innerHTML = `
+              <div>
+                <strong>${escapeHTML(curSpeaker?.name || 'Player')}'s Turn (${ch.clueCursor + 1}/${ch.clueOrder.length})</strong>
+                <p class="muted" style="margin:3px 0 0;">Type a <strong>single-word</strong> clue related to the secret word. Everyone can see all previous clues above.</p>
+              </div>
+              ${isMyTurnToType ? `
+                <div style="display:flex; gap:8px;">
+                  <input id="cham-clue-input" class="input" type="text" maxlength="24" placeholder="Type 1-word clue..." autocomplete="off" />
+                  <button class="btn btn-primary btn-sm" id="btn-cham-submit-clue" style="flex-shrink:0;">Submit</button>
+                </div>
+              ` : `<div class="muted" style="text-align:center;">Waiting for ${escapeHTML(curSpeaker?.name || 'player')} to type their clue...</div>`}
+              ${isOffline && ch.clues.length === 0 ? `<button class="btn btn-secondary btn-sm btn-block" id="btn-cham-toggle-typed">Switch to Say Aloud Instead</button>` : ''}
+            `;
+          } else {
+            panel.innerHTML = `
+              <div style="text-align:center;">
+                <strong>All clues are in!</strong>
+                <p class="muted" style="margin:4px 0 0;">Review everyone's clues above, discuss who is bluffing, then start voting.</p>
+              </div>
+              ${isHostOrOffline()
+                ? `<button class="btn btn-primary btn-block" id="btn-cham-start-vote">Start Voting</button>`
+                : `<div class="muted" style="text-align:center;">Discuss in Room Chat — waiting for host to start voting...</div>`}
+            `;
+          }
+        } else {
+          panel.innerHTML = `
+            <div>
+              <strong>1-Word Clue Round (Say Aloud)</strong>
+              <p class="muted" style="margin:4px 0 0;">Going in order, each player says <strong>one word</strong> related to the secret word — or switch to typing turns below.</p>
+              <div style="margin-top:8px; font-size:0.82rem; font-weight:700; color:var(--ink);">Order: ${orderNames.map(escapeHTML).join(' &rarr; ')}</div>
+            </div>
+            <div class="btn-row">
+              <button class="btn btn-secondary btn-sm" id="btn-cham-toggle-typed">Type Clues Instead</button>
+              <button class="btn btn-primary" id="btn-cham-start-vote">Discuss &amp; Vote</button>
+            </div>
+          `;
+        }
+      } else if (ch.phase === 'vote') {
+        if (isOffline) {
+          const btns = state.players.map(p =>
+            `<button class="btn btn-secondary btn-sm" data-cham-accuse="${p.id}">${escapeHTML(p.name)}</button>`
+          ).join('');
+          panel.innerHTML = `
+            <div style="text-align:center;">
+              <strong>Count to 3 and point at the Chameleon!</strong>
+              <p class="muted" style="margin:4px 0 0;">Tap the accused player (ties broken by ${escapeHTML(firstSpeaker?.name || 'first speaker')}), or go another round of clues.</p>
+            </div>
+            <div class="btn-row">${btns}</div>
+            <button class="btn btn-blue btn-sm btn-block" id="btn-cham-another-round">Go Another Round of Clues</button>
+          `;
+        } else {
+          const myVote = ch.votes[myId];
+          const votedCount = Object.keys(ch.votes).length;
+          const anotherVotes = Object.values(ch.votes).filter(v => v === '__ANOTHER_ROUND__').length;
+          const btns = state.players.map(p => {
+            const picked = myVote === p.id;
+            return `<button class="btn ${picked ? 'btn-primary' : 'btn-secondary'} btn-sm" data-cham-vote="${p.id}">${escapeHTML(p.name)}</button>`;
+          }).join('');
+          const pickedAnother = myVote === '__ANOTHER_ROUND__';
+          panel.innerHTML = `
+            <div style="text-align:center;">
+              <strong>Vote for the Chameleon (${votedCount}/${state.players.length} voted)</strong>
+              <p class="muted" style="margin:4px 0 0;">Tap who you suspect, or vote to do another round of clues. Ties broken by ${escapeHTML(firstSpeaker?.name || 'first speaker')}.</p>
+            </div>
+            <div class="btn-row">${btns}</div>
+            <button class="btn ${pickedAnother ? 'btn-blue' : 'btn-secondary'} btn-sm btn-block" data-cham-vote="__ANOTHER_ROUND__">
+              Vote: Another Round of Clues${anotherVotes > 0 ? ` (${anotherVotes})` : ''}
+            </button>
+            ${isHostOrOffline() && votedCount > 0 ? '<button class="btn btn-primary btn-sm btn-block" id="btn-cham-tally">Tally Votes Now</button>' : ''}
+          `;
+        }
+      } else if (ch.phase === 'chameleon_guess') {
+        panel.innerHTML = `
+          <div class="cham-role-banner is-chameleon">
+            <strong>${escapeHTML(chamPlayer?.name || 'The Chameleon')} WAS CAUGHT!</strong>
+          </div>
+          <div style="text-align:center;">
+            <strong>One Last Chance to Escape</strong>
+            <p class="muted" style="margin:4px 0 0;">
+              ${canTapWordForGuess
+                ? 'Tap the secret word directly on the 4×4 Topic Card above to steal 1 point!'
+                : `Waiting for ${escapeHTML(chamPlayer?.name || 'the Chameleon')} to guess the secret word on the grid...`}
+            </p>
+          </div>
+        `;
+      } else if (ch.phase === 'reveal') {
+        const res = ch.lastResults || { outcome: '', chameleonName: '', secretWord: '', details: [], overallWinnerName: null };
+        let headline = '';
+        if (res.outcome === 'escaped') headline = `${res.chameleonName} escaped undetected! (+2 pts)`;
+        else if (res.outcome === 'guessed_word') headline = `${res.chameleonName} guessed "${res.secretWord}" and escaped! (+1 pt)`;
+        else headline = `Detectives win! ${res.chameleonName} missed the word (+2 pts each)`;
+
+        const rowsHtml = res.details.map(d => `
+          <div style="display:flex; justify-content:space-between; align-items:center; padding:5px 0; border-bottom:1.5px solid var(--line);">
+            <span style="display:flex; align-items:center; gap:8px;">
+              <span class="player-dot" style="background:${d.color}"></span>
+              <strong>${escapeHTML(d.name)}</strong>
+            </span>
+            <span style="font-weight:900; color:${d.pts > 0 ? 'var(--sage)' : 'var(--ink-faint)'};">+${d.pts} pts</span>
+          </div>
+        `).join('');
+
+        panel.innerHTML = `
+          <div class="score-banner">
+            <strong style="font-size:1.05rem;">${escapeHTML(headline)}</strong>
+            <div class="muted" style="margin-top:4px;">Secret Word was <strong>${escapeHTML(res.secretWord)}</strong></div>
+            ${res.overallWinnerName ? `<div style="margin-top:6px; font-weight:900; color:var(--red);">${escapeHTML(res.overallWinnerName)} reached the target and won the match!</div>` : ''}
+          </div>
+          <div>${rowsHtml}</div>
+          ${isHostOrOffline() ? `<button class="btn btn-success btn-block" id="btn-cham-next">${res.overallWinnerName ? 'New Match' : 'Next Round'}</button>` : '<div class="muted" style="text-align:center;">Waiting for host...</div>'}
+        `;
+      }
+
+      // Bind dynamic Chameleon buttons
+      const reroll = $('btn-cham-reroll');
+      if (reroll) reroll.onclick = () => { Sound.tap(); startChamRound(false); };
+
+      const peek = $('btn-cham-peek');
+      if (peek) peek.onclick = () => { ch.rolePeeking = true; Sound.tap(); renderChameleon(); };
+
+      const nextRole = $('btn-cham-next-role');
+      if (nextRole) nextRole.onclick = () => {
+        Sound.tap();
+        ch.rolePeeking = false;
+        if (ch.roleCursor < state.players.length - 1) ch.roleCursor++;
+        else ch.phase = 'clues';
+        renderChameleon();
+      };
+
+      const startVote = $('btn-cham-start-vote');
+      if (startVote) startVote.onclick = () => {
+        ch.phase = 'vote';
+        ch.votes = {};
+        Sound.tap();
+        renderChameleon();
+        broadcastState();
+      };
+
+      const toggleTyped = $('btn-cham-toggle-typed');
+      if (toggleTyped) toggleTyped.onclick = () => {
+        ch.settings.offlineTypedClues = !ch.settings.offlineTypedClues;
+        saveJSON('ta_cham_settings', ch.settings);
+        Sound.tap();
+        renderChameleon();
+      };
+
+      const submitClueBtn = $('btn-cham-submit-clue');
+      if (submitClueBtn) {
+        const doSubmit = () => {
+          const inp = $('cham-clue-input');
+          const curSpeakerId = ch.clueOrder[ch.clueCursor];
+          chamSubmitClue(isOffline ? curSpeakerId : myId, inp?.value || '');
+        };
+        submitClueBtn.onclick = doSubmit;
+        $('cham-clue-input')?.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') doSubmit();
+        });
+      }
+
+      panel.querySelectorAll('[data-cham-accuse]').forEach(btn => {
+        btn.onclick = () => chamResolveAccusation(btn.dataset.chamAccuse);
+      });
+
+      panel.querySelectorAll('[data-cham-vote]').forEach(btn => {
+        btn.onclick = () => chamCastVote(myId, btn.dataset.chamVote);
+      });
+
+      const tallyBtn = $('btn-cham-tally');
+      if (tallyBtn) tallyBtn.onclick = chamTallyVotes;
+
+      const anotherRoundBtn = $('btn-cham-another-round');
+      if (anotherRoundBtn) anotherRoundBtn.onclick = chamStartAnotherClueRound;
+
+      const nextCham = $('btn-cham-next');
+      if (nextCham) nextCham.onclick = () => {
+        if (ch.lastResults?.overallWinnerName) resetChamMatch();
+        else startChamRound(true);
+      };
+    }
+
+    /* =========================================================================
        9. RENDER ALL & EVENT WIRING
        ========================================================================= */
     function renderAll() {
@@ -3075,6 +4885,8 @@
       renderHub();
       if (state.view === 'tapple') renderTapple();
       if (state.view === 'connections') renderConnections();
+      if (state.view === 'hues') renderHues();
+      if (state.view === 'chameleon') renderChameleon();
     }
 
     function syncSettingsUI() {
@@ -3110,6 +4922,17 @@
         b.classList.toggle('active', Number(b.dataset.val) === Number(cs.coopLength))
       );
       renderConnCustomList();
+
+      // Hues & Cues settings
+      document.querySelectorAll('#hues-size-seg button').forEach(b =>
+        b.classList.toggle('active', b.dataset.val === state.hues.settings.size)
+      );
+
+      // Chameleon settings
+      $('cham-win-target').value = String(state.cham.settings.winTarget);
+      document.querySelectorAll('#cham-clue-mode-seg button').forEach(b =>
+        b.classList.toggle('active', b.dataset.val === (state.cham.settings.offlineTypedClues ? 'type' : 'aloud'))
+      );
     }
 
     function bindEvents() {
@@ -3154,6 +4977,18 @@
         openModal('modal-online');
       };
 
+      $('btn-chat').onclick = () => {
+        state.unreadChat = 0;
+        updateChatBadge();
+        renderChat();
+        openModal('modal-chat');
+        setTimeout(() => $('chat-input').focus(), 40);
+      };
+      $('btn-chat-send').onclick = sendChatMessage;
+      $('chat-input').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') sendChatMessage();
+      });
+
       // Close modals
       document.querySelectorAll('[data-close-modal]').forEach(btn => {
         btn.onclick = () => closeModal(btn.dataset.closeModal);
@@ -3193,13 +5028,33 @@
       $('btn-add-player').onclick = addLocalPlayer;
       $('new-player-input').addEventListener('keydown', (e) => { if (e.key === 'Enter') addLocalPlayer(); });
 
-      $('hub-player-chips').addEventListener('click', (e) => {
-        const btn = e.target.closest('[data-remove-player]');
-        if (!btn) return;
-        const idx = Number(btn.dataset.removePlayer);
-        state.players.splice(idx, 1);
-        saveJSON('ta_players', state.players);
-        renderHub();
+      const handleRosterClick = (e) => {
+        const renameBtn = e.target.closest('[data-rename-player]');
+        if (renameBtn) {
+          openRenameModal(renameBtn.dataset.renamePlayer);
+          return;
+        }
+        const kickBtn = e.target.closest('[data-kick-player]');
+        if (kickBtn) {
+          kickPlayer(kickBtn.dataset.kickPlayer);
+          return;
+        }
+        const removeBtn = e.target.closest('[data-remove-player]');
+        if (removeBtn) {
+          const idx = Number(removeBtn.dataset.removePlayer);
+          const removed = state.players[idx];
+          if (removed) removePlayerFromState(removed.id);
+          saveJSON('ta_players', state.players);
+          renderHub();
+        }
+      };
+
+      $('hub-player-chips').addEventListener('click', handleRosterClick);
+      $('online-room-players').addEventListener('click', handleRosterClick);
+
+      $('btn-save-rename').onclick = saveRenamePlayer;
+      $('rename-player-input').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') saveRenamePlayer();
       });
 
       // Hub Game Slot Clicks
@@ -3407,6 +5262,95 @@
         resetConnectionsMatch();
         closeModal('modal-conn-settings');
         showToast('Connections match reset');
+      };
+
+      // ================= HUES & CUES EVENTS =================
+      $('hues-grid').addEventListener('click', (e) => {
+        const cell = e.target.closest('[data-hr]');
+        if (!cell) return;
+        const h = state.hues;
+        const myId = state.net.mode === 'offline' ? 'local' : state.net.myPlayerId;
+        if (!huesIsPlayersTurn(myId)) return;
+        const r = Number(cell.dataset.hr);
+        const c = Number(cell.dataset.hc);
+        if (h.markers.some(m => m.r === r && m.c === c)) return showToast('Square already taken');
+        h.selectedCell = { r, c };
+        Sound.tap();
+        renderHues();
+      });
+
+      $('btn-hues-settings').onclick = () => {
+        syncSettingsUI();
+        openModal('modal-hues-settings');
+      };
+
+      $('btn-hues-rules').onclick = () => {
+        $('rules-modal-title').textContent = 'How to Play Hues & Cues';
+        $('rules-modal-body').innerHTML = `
+          <p><strong>Setup:</strong> The Cue Giver secretly views 4 random colors and picks 1 as the target square.</p>
+          <p><strong>Clue 1 (1 Word):</strong> Give a single-word clue (no basic color names like red/blue/green, no coordinates, no objects in the room). Going clockwise, each player places their <strong>1st marker</strong> on an open square.</p>
+          <p><strong>Clue 2 (Up to 2 Words):</strong> Optionally give a 2-word clue (or skip straight to scoring). Players place their <strong>2nd marker</strong> in <strong>reverse order</strong>.</p>
+          <p><strong>Scoring Frame (3×3):</strong> Exact target = <strong>3 pts</strong>, inside the 3×3 frame = <strong>2 pts</strong>, touching the outside edge = <strong>1 pt</strong>. The Cue Giver scores <strong>1 pt per marker inside the frame</strong> (2 pts in a 3-player game, max 9).</p>
+        `;
+        openModal('modal-rules');
+      };
+
+      $('hues-size-seg').addEventListener('click', (e) => {
+        const b = e.target.closest('button[data-val]');
+        if (!b) return;
+        state.hues.settings.size = b.dataset.val;
+        saveJSON('ta_hues_settings', state.hues.settings);
+        syncSettingsUI();
+        startHuesRound(false);
+      });
+
+      $('btn-hues-reset').onclick = () => {
+        resetHuesMatch();
+        closeModal('modal-hues-settings');
+        showToast('Hues & Cues scores reset');
+      };
+
+      // ================= THE CHAMELEON EVENTS =================
+      $('cham-grid').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-cham-word]');
+        if (!btn || btn.disabled) return;
+        chamSubmitFinalGuess(Number(btn.dataset.chamWord));
+      });
+
+      $('btn-cham-settings').onclick = () => {
+        syncSettingsUI();
+        openModal('modal-cham-settings');
+      };
+
+      $('btn-cham-rules').onclick = () => {
+        $('rules-modal-title').textContent = 'How to Play The Chameleon';
+        $('rules-modal-body').innerHTML = `
+          <p><strong>Secret Roles:</strong> Everyone sees the 4×4 Topic Card (16 words). All Detectives secretly learn the <strong>Secret Word</strong>, except one player — <strong>The Chameleon</strong> — who has no idea which word it is!</p>
+          <p><strong>1-Word Clues:</strong> Going in turn order, every player says <strong>one word</strong> related to the secret word — specific enough to prove you know it, vague enough not to give it away to the Chameleon.</p>
+          <p><strong>Vote &amp; Final Guess:</strong> Discuss and vote on who is the Chameleon (ties broken by the first speaker). If the wrong person is accused, the Chameleon escapes for <strong>+2 pts</strong>. If caught, the Chameleon gets <strong>one guess</strong> on the 4×4 grid: guess right for <strong>+1 pt</strong>, miss and all Detectives earn <strong>+2 pts</strong> each!</p>
+          <p><strong>Winning:</strong> First player to reach <strong>5 points</strong> wins.</p>
+        `;
+        openModal('modal-rules');
+      };
+
+      $('cham-win-target').onchange = (e) => {
+        state.cham.settings.winTarget = Number(e.target.value);
+        saveJSON('ta_cham_settings', state.cham.settings);
+      };
+
+      $('cham-clue-mode-seg').addEventListener('click', (e) => {
+        const b = e.target.closest('button[data-val]');
+        if (!b) return;
+        state.cham.settings.offlineTypedClues = b.dataset.val === 'type';
+        saveJSON('ta_cham_settings', state.cham.settings);
+        syncSettingsUI();
+        renderChameleon();
+      });
+
+      $('btn-cham-reset').onclick = () => {
+        resetChamMatch();
+        closeModal('modal-cham-settings');
+        showToast('Chameleon match reset');
       };
 
       // Online/offline browser listeners
