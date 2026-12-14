@@ -2052,6 +2052,16 @@
       </div>
       <div class="setting-row">
         <div class="setting-label">
+          <strong>2-Player Deal Rule</strong>
+          <span>Deal 13 cards each or split the whole deck (26 each)</span>
+        </div>
+        <div class="segmented" id="big2-2p-mode-seg">
+          <button data-val="13" class="active">13 Each</button>
+          <button data-val="26">26 Each</button>
+        </div>
+      </div>
+      <div class="setting-row">
+        <div class="setting-label">
           <strong>3-Player Deal Rule</strong>
           <span>Choose how to deal when 3 players are playing</span>
         </div>
@@ -2216,7 +2226,22 @@
       'Apps on Your Phone', 'Languages', 'Things That Are Sticky', 'Things That Are Red',
       'Things That Are Green', 'Camping Gear', 'Mythical Creatures', 'Historical Figures',
       'Spices & Seasonings', 'Types of Shoes', 'Office Supplies', 'Things at a Hospital',
-      'Party Themes', 'Things You Do in the Morning', 'Things You Fear', 'World Landmarks'
+      'Party Themes', 'Things You Do in the Morning', 'Things You Fear', 'World Landmarks',
+      'Pizza Chains', 'Things in a Garage', 'Types of Cheese', 'Things That Are Soft',
+      'Things That Are Loud', 'Things You Find in a Park', 'Types of Flowers', 'Trees & Plants',
+      'Things That Are Yellow', 'Things That Are Blue', 'Things That Are Black', 'Things That Are White',
+      'Famous Movie Villains', 'Famous Movie Quotes', 'Video Game Consoles', 'Social Media Trends',
+      'Things at an Airport', 'Things in a Hotel Room', 'Things at a Wedding', 'Things at a Gym',
+      'Types of Dance', 'Music Genres', 'Famous Scientists', 'Planets & Moons',
+      'Things You Wear on Your Head', 'Types of Pasta', 'Types of Soup', 'Types of Bread',
+      'Things You Put on Toast', 'Things That Melt', 'Things That Bounce', 'Things That Float',
+      'Things With Buttons', 'Things With Zippers', 'Things With Strings', 'Things That Have Tails',
+      'Things You Collect', 'Things You Can Rent', 'Things You Buy at a Pharmacy', 'Things in a Purse / Wallet',
+      'Superpowers', 'Phobias', 'Things You Do on a Rainy Day', 'Things You Do on Vacation',
+      'Board Game Pieces', 'Card Games', 'Olympic Sports', 'Winter Sports',
+      'Things in a Refrigerator', 'Things in a Freezer', 'Things at a Bakery', 'Types of Nuts & Seeds',
+      'Things That Smell Good', 'Things That Smell Bad', 'Reasons to Call in Sick', 'Things You Lose Easily',
+      'Fictional Places', 'Things a Wizard Uses', 'Things a Pirate Has', 'Things a Detective Uses'
     ];
 
     const BUILTIN_SPECTRUMS = [
@@ -2279,7 +2304,54 @@
       ['Bad actor', 'Great actor'],
       ['Worthless', 'Priceless'],
       ['Unhealthy', 'Healthy'],
-      ['Awkward', 'Smooth']
+      ['Awkward', 'Smooth'],
+      ['Would survive a zombie apocalypse', 'Dies first in a zombie apocalypse'],
+      ['Worst superpower to have in public', 'Best superpower to have in public'],
+      ['Terrible name for a baby', 'Great name for a baby'],
+      ['Terrible name for a dog', 'Great name for a dog'],
+      ['Needs ketchup', 'Ruined by ketchup'],
+      ['Easy to spell', 'Impossible to spell'],
+      ['Acceptable to wear to a wedding', 'Unacceptable to wear to a wedding'],
+      ['Better with friends', 'Better alone'],
+      ['Morning activity', 'Midnight activity'],
+      ['Sounds fake but is real', 'Sounds real but is fake'],
+      ['Worth waiting in line for', 'Not worth waiting in line for'],
+      ['Main character energy', 'NPC energy'],
+      ['Low effort', 'High effort'],
+      ['Tastes better stale', 'Ruined when stale'],
+      ['Good to hear from a doctor', 'Terrifying to hear from a doctor'],
+      ['Innocent', 'Suspicious'],
+      ['Boring hobby', 'Fascinating hobby'],
+      ['Worst thing to drop on your foot', 'Best thing to drop on your foot'],
+      ['Should be illegal', 'Should be mandatory'],
+      ['Childish', 'Mature'],
+      ['Looks expensive', 'Looks cheap'],
+      ['Easy to break', 'Indestructible'],
+      ['Terrible movie sequel', 'Better than the original'],
+      ['Quiet luxury', 'Loud flex'],
+      ['Best eaten with hands', 'Must eat with utensils'],
+      ['Zero calories vibe', 'Heart attack vibe'],
+      ['Worst seat on a plane', 'Best seat on a plane'],
+      ['Unspoken rule', 'Written law'],
+      ['Silly word', 'Serious word'],
+      ['Good excuse', 'Terrible excuse'],
+      ['Needs a reboot', 'Never touch it'],
+      ['High risk', 'Zero risk'],
+      ['Overhyped city', 'Underrated city'],
+      ['Chaotic evil', 'Lawful good'],
+      ['Would trust with a secret', 'Would tell everyone immediately'],
+      ['Feels like Monday', 'Feels like Friday'],
+      ['Weird to buy just one', 'Weird to buy in bulk'],
+      ['Easy to explain to an alien', 'Impossible to explain to an alien'],
+      ['Classic', 'Trendy'],
+      ['Calm', 'Panicked'],
+      ['Genius idea', 'Terrible idea'],
+      ['Small flex', 'Huge flex'],
+      ['Tastes like childhood', 'Tastes like adulthood'],
+      ['Good villain origin story', 'Petty reason to be mad'],
+      ['Definitely haunted', 'Zero ghosts here'],
+      ['Hard to quit', 'Easy to quit'],
+      ['Useful on a desert island', 'Useless on a desert island']
     ];
 
     const COOP_RATINGS = [
@@ -2314,7 +2386,23 @@
       { title: 'Hobbies', words: ['Cooking','Painting','Fishing','Hiking','Knitting','Chess','Gardening','Origami','Photography','Skateboarding','Camping','Baking','Pottery','Birdwatching','Yoga','Woodworking'] },
       { title: 'Ocean Life', words: ['Whale','Jellyfish','Seahorse','Crab','Starfish','Clownfish','Stingray','Lobster','Turtle','Squid','Walrus','Orca','Clam','Eel','Narwhal','Coral'] },
       { title: 'Weather & Nature', words: ['Tornado','Rainbow','Volcano','Blizzard','Earthquake','Lightning','Waterfall','Glacier','Desert','Tsunami','Aurora','Fog','Hail','Canyon','Eclipse','Avalanche'] },
-      { title: 'Clothing', words: ['Hoodie','Sneakers','Tuxedo','Scarf','Jeans','Beanie','Boots','Jacket','Sunglasses','Gloves','Kimono','Cape','Apron','Sandals','Vest','Tie'] }
+      { title: 'Clothing', words: ['Hoodie','Sneakers','Tuxedo','Scarf','Jeans','Beanie','Boots','Jacket','Sunglasses','Gloves','Kimono','Cape','Apron','Sandals','Vest','Tie'] },
+      { title: 'Space', words: ['Mars','Black Hole','Comet','Asteroid','Saturn','Astronaut','Telescope','Nebula','Milky Way','Moon','Gravity','Rocket','Meteor','Orbit','Sun','Pluto'] },
+      { title: 'Fast Food', words: ['McDonalds','KFC','Subway','Taco Bell','Burger King','Dominos','Starbucks','Wendys','Chipotle','Pizza Hut','Popeyes','Five Guys','In-N-Out','Dunkin','Chick-fil-A','Panda Express'] },
+      { title: 'TV Shows', words: ['Friends','The Office','Stranger Things','Breaking Bad','Simpsons','SpongeBob','Squid Game','Pokemon','Game of Thrones','Sherlock','Seinfeld','Avatar','Mandolorian','Bluey','Rick & Morty','Survivor'] },
+      { title: 'Board Games', words: ['Monopoly','Chess','Scrabble','Clue','Risk','Catan','Uno','Jenga','Battleship','Checkers','Twister','Connect 4','Pictionary','Ticket to Ride','Codenames','Yahtzee'] },
+      { title: 'Household Items', words: ['Toaster','Vacuum','Microwave','Blender','Couch','Lamp','Mirror','Pillow','Clock','Broom','Kettle','Fan','Fridge','Curtain','Rug','Remote'] },
+      { title: 'Fairy Tales', words: ['Cinderella','Pinocchio','Rapunzel','Aladdin','Snow White','Peter Pan','Robin Hood','Sleeping Beauty','Little Mermaid','Shrek','Goldilocks','Hansel & Gretel','Jack & Beanstalk','Beauty & Beast','Frog Prince','Thumbelina'] },
+      { title: 'Prehistoric & Dinosaurs', words: ['T-Rex','Triceratops','Velociraptor','Stegosaurus','Pterodactyl','Mammoth','Sabertooth','Brachiosaurus','Fossil','Meteor','Caveman','Amber','Volcano','Spinosaurus','Ankylosaurus','Dodo'] },
+      { title: 'Holidays & Events', words: ['Christmas','Halloween','New Year','Easter','Thanksgiving','Valentines','Birthday','Graduation','Wedding','April Fools','Lunar New Year','Diwali','Carnival','Hanukkah','Fireworks','Prom'] },
+      { title: 'Superpowers', words: ['Flight','Invisibility','Telepathy','Super Speed','Time Travel','Teleportation','Super Strength','Shapeshifting','Laser Eyes','Healing','Fire Control','Ice Powers','Mind Control','X-Ray Vision','Elasticity','Clones'] },
+      { title: 'Emotions & Moods', words: ['Happy','Nervous','Jealous','Excited','Bored','Proud','Confused','Grumpy','Calm','Shocked','Shy','Brave','Silly','Nostalgic','Curious','Sleepy'] },
+      { title: 'Famous Brands', words: ['Apple','Nike','Lego','Disney','Google','Coca-Cola','Nintendo','Toyota','Adidas','Netflix','Amazon','Sony','IKEA','Samsung','Spotify','Tesla'] },
+      { title: 'Monsters & Villains', words: ['Darth Vader','Joker','Voldemort','Thanos','Dracula','Frankenstein','Godzilla','King Kong','Bowser','Maleficent','Medusa','Mummy','Zombie','Bigfoot','Loki','Gollum'] },
+      { title: 'Insects & Creepy Crawlies', words: ['Butterfly','Spider','Ant','Bee','Mosquito','Ladybug','Dragonfly','Scorpion','Grasshopper','Beetle','Caterpillar','Firefly','Wasp','Mantis','Centipede','Moth'] },
+      { title: 'Music Genres', words: ['Pop','Rock','Jazz','Hip Hop','Classical','Country','EDM','Reggae','Metal','Blues','K-Pop','R&B','Folk','Disco','Opera','Punk'] },
+      { title: 'Things at the Beach', words: ['Sandcastle','Surfboard','Sunscreen','Seashell','Umbrella','Seagull','Towel','Flip-Flops','Lifeguard','Snorkel','Cooler','Hammock','Volleyball','Lighthouse','Bonfire','Driftwood'] },
+      { title: 'Kitchen Tools', words: ['Spatula','Whisk','Grater','Rolling Pin','Peeler','Colander','Ladle','Tongs','Cutting Board','Frying Pan','Corkscrew','Measuring Cup','Apron','Oven Mitt','Can Opener','Scissors'] }
     ];
 
     /* =========================================================================
@@ -2512,7 +2600,7 @@
       // Game 5: Big 2 state
       big2: {
         initialized: false,
-        settings: loadJSON('ta_big2_settings', { stakePerCard: 1, startMoney: 100, threePlayerMode: 'leave_extra' }),
+        settings: loadJSON('ta_big2_settings', { stakePerCard: 1, startMoney: 100, twoPlayerMode: '13', threePlayerMode: 'leave_extra' }),
         round: 1,
         money: {}, // playerId -> dollars
         seatIds: [], // up to 4 seated playerIds
@@ -5393,7 +5481,9 @@
 
       // Determine cards per player
       let dealCounts = b.seatIds.map(() => 13);
-      if (is3P) {
+      if (b.seatIds.length === 2 && b.settings.twoPlayerMode === '26') {
+        dealCounts = [26, 26]; // Split full 52-card deck evenly
+      } else if (is3P) {
         if (mode3p === 'jokers') {
           dealCounts = [18, 18, 18]; // 54 cards -> 18 each
         } else if (mode3p === 'extra1') {
@@ -5820,6 +5910,9 @@
       const b2s = state.big2.settings;
       $('big2-stake-input').value = b2s.stakePerCard;
       $('big2-start-money').value = b2s.startMoney;
+      document.querySelectorAll('#big2-2p-mode-seg button').forEach(b =>
+        b.classList.toggle('active', b.dataset.val === String(b2s.twoPlayerMode || '13'))
+      );
       $('big2-3p-mode').value = b2s.threePlayerMode || 'leave_extra';
       document.querySelectorAll('#big2-stake-presets button').forEach(b =>
         b.classList.toggle('active', Number(b.dataset.stake) === Number(b2s.stakePerCard))
@@ -6281,6 +6374,18 @@
         state.big2.settings.startMoney = Math.max(0, Number(e.target.value) || 0);
         saveJSON('ta_big2_settings', state.big2.settings);
       };
+
+      $('big2-2p-mode-seg').addEventListener('click', (e) => {
+        const b = e.target.closest('button[data-val]');
+        if (!b) return;
+        state.big2.settings.twoPlayerMode = b.dataset.val;
+        saveJSON('ta_big2_settings', state.big2.settings);
+        syncSettingsUI();
+        if (state.big2.seatIds.length === 2 && isHostOrOffline()) {
+          startBig2Round(false);
+          showToast(`Dealing ${b.dataset.val} cards each`);
+        }
+      });
 
       $('big2-3p-mode').onchange = (e) => {
         state.big2.settings.threePlayerMode = e.target.value;
