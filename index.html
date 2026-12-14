@@ -1254,6 +1254,105 @@
       color: var(--ink);
     }
 
+    /* ================= BIG 2 CARD GAME STYLES ================= */
+    .big2-card .game-art {
+      background: #1d4e3b;
+    }
+    .big2-felt {
+      background: #1c4c3a;
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 10px;
+      box-shadow: var(--shadow);
+      color: #f3ede2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      min-height: 122px;
+      justify-content: center;
+    }
+    .big2-table-cards {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    .big2-hand {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 5px;
+      padding: 10px 4px 4px;
+    }
+    @media (max-width: 390px) {
+      .big2-hand {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+      }
+    }
+    .playing-card {
+      position: relative;
+      height: 68px;
+      border-radius: 8px;
+      background: #fffdf8;
+      border: 2px solid #1d1a16;
+      box-shadow: 0 3px 0 #1d1a16;
+      color: #1d1a16;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      line-height: 1;
+      user-select: none;
+      transition: transform 0.1s ease, box-shadow 0.1s ease, border-color 0.1s ease;
+      padding: 4px 2px;
+    }
+    .playing-card.red-suit {
+      color: #c9382b;
+    }
+    .playing-card .card-rank {
+      font-size: 1.05rem;
+      letter-spacing: -0.04em;
+    }
+    .playing-card .card-suit {
+      font-size: 1.15rem;
+      margin-top: 2px;
+    }
+    .playing-card.table-card {
+      width: 48px;
+      height: 66px;
+      cursor: default;
+    }
+    .playing-card.selected {
+      transform: translateY(-9px);
+      border-color: var(--mustard);
+      box-shadow: 0 0 0 2px var(--mustard), 0 6px 0 #1d1a16;
+      background: #fff8e6;
+    }
+    .big2-combo-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      background: rgba(255, 253, 248, 0.15);
+      border: 1px solid rgba(255, 253, 248, 0.35);
+      color: #fffdf8;
+    }
+    .money-badge {
+      background: #2e7d5b;
+      color: #fffdf8;
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+    .money-badge.neg {
+      background: var(--red);
+    }
+
     .muted { color: var(--ink-soft); font-size: 0.84rem; }
     .hidden { display: none !important; }
   </style>
@@ -1576,6 +1675,34 @@
       <!-- Action Panel -->
       <div id="cham-action-panel" class="card" style="display:flex; flex-direction:column; gap:10px;"></div>
     </main>
+
+    <!-- ================= GAME 5: BIG 2 VIEW ================= -->
+    <main id="view-big2" class="view">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+        <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap;">
+          <span class="pill" id="big2-round-pill">Round 1</span>
+          <span class="pill" id="big2-stake-pill">$1 / card</span>
+        </div>
+        <div style="display:flex; gap:6px;">
+          <button id="btn-big2-rules" class="icon-btn">Rules</button>
+          <button id="btn-big2-settings" class="icon-btn">Settings</button>
+        </div>
+      </div>
+
+      <!-- Players Bankroll & Card Counts -->
+      <div class="card" style="padding:10px 12px;">
+        <div class="player-chips" id="big2-players"></div>
+      </div>
+
+      <!-- Green Felt Table (Current Play) -->
+      <div class="big2-felt" id="big2-table">
+        <span class="big2-combo-pill" id="big2-table-status">Opening Lead: 3♦</span>
+        <div class="big2-table-cards" id="big2-table-cards"></div>
+      </div>
+
+      <!-- Active Hand / Privacy Curtain / Round Over Panel -->
+      <div id="big2-hand-panel" class="card" style="display:flex; flex-direction:column; gap:10px;"></div>
+    </main>
   </div>
 
   <!-- ================= ONLINE / OFFLINE MODAL ================= -->
@@ -1884,6 +2011,64 @@
     </div>
   </div>
 
+  <!-- ================= BIG 2 SETTINGS MODAL ================= -->
+  <div id="modal-big2-settings" class="modal-backdrop">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2>Big 2 Settings</h2>
+        <button class="icon-btn" data-close-modal="modal-big2-settings" aria-label="Close">&times;</button>
+      </div>
+      <div class="setting-row">
+        <div class="setting-label">
+          <strong>Stake per Remaining Card ($)</strong>
+          <span>Host chooses any amount (10–12 cards = ×2, 13 cards = ×3)</span>
+        </div>
+        <div style="display:flex; align-items:center; gap:6px;">
+          <strong>$</strong>
+          <input id="big2-stake-input" class="input" type="number" min="0.1" max="1000" step="0.5" value="1" style="width:84px; min-height:36px; padding:6px 8px; text-align:center;" />
+        </div>
+      </div>
+      <div class="setting-row">
+        <div class="setting-label">
+          <strong>Quick Stake Presets</strong>
+          <span>Tap to set stake per card</span>
+        </div>
+        <div class="segmented" id="big2-stake-presets">
+          <button data-stake="1" class="active">$1</button>
+          <button data-stake="2">$2</button>
+          <button data-stake="5">$5</button>
+          <button data-stake="10">$10</button>
+        </div>
+      </div>
+      <div class="setting-row">
+        <div class="setting-label">
+          <strong>Starting Money ($)</strong>
+          <span>Applied when resetting bankrolls</span>
+        </div>
+        <div style="display:flex; align-items:center; gap:6px;">
+          <strong>$</strong>
+          <input id="big2-start-money" class="input" type="number" min="0" max="10000" step="10" value="100" style="width:84px; min-height:36px; padding:6px 8px; text-align:center;" />
+        </div>
+      </div>
+      <div class="setting-row">
+        <div class="setting-label">
+          <strong>3-Player Deal Rule</strong>
+          <span>Choose how to deal when 3 players are playing</span>
+        </div>
+        <select id="big2-3p-mode" class="input" style="width:190px; min-height:36px; padding:6px 10px; font-size:0.82rem;">
+          <option value="jokers">Include 2 Jokers (18 each)</option>
+          <option value="extra1">1 Player +1 Card (18/17/17)</option>
+          <option value="leave_extra" selected>Leave Extra Out (17 each)</option>
+          <option value="classic13">Classic 13 Cards Each</option>
+        </select>
+      </div>
+      <div class="btn-row">
+        <button id="btn-big2-reset" class="btn btn-danger btn-sm">Reset Money &amp; Deal</button>
+        <button class="btn btn-success btn-sm" data-close-modal="modal-big2-settings">Done</button>
+      </div>
+    </div>
+  </div>
+
   <div id="toast" class="toast"></div>
 
   <script>
@@ -1979,8 +2164,29 @@
         `,
         playable: true
       },
-      // Open slots for future board games
-      { id: 'slot-5', slot: '05', title: 'Empty Slot', subtitle: 'Add your next game here', playable: false },
+      {
+        id: 'big2',
+        title: 'Big 2',
+        subtitle: 'Climb with singles, pairs, and 5-card poker hands. 10+ cards double, 13 triple!',
+        tag: '2–4 Players • Cards',
+        cardClass: 'big2-card',
+        art: `
+          <svg width="108" height="58" viewBox="0 0 108 58" aria-hidden="true">
+            <g transform="rotate(-10 42 32)">
+              <rect x="20" y="7" width="34" height="46" rx="5" fill="#fffdf8" stroke="#1d1a16" stroke-width="2.2"/>
+              <text x="37" y="26" text-anchor="middle" font-size="14" font-weight="900" fill="#c9382b">3</text>
+              <text x="37" y="43" text-anchor="middle" font-size="15" fill="#c9382b">♦</text>
+            </g>
+            <g transform="rotate(8 66 30)">
+              <rect x="50" y="6" width="34" height="46" rx="5" fill="#fffdf8" stroke="#1d1a16" stroke-width="2.2"/>
+              <text x="67" y="25" text-anchor="middle" font-size="14" font-weight="900" fill="#1d1a16">2</text>
+              <text x="67" y="42" text-anchor="middle" font-size="15" fill="#1d1a16">♠</text>
+            </g>
+          </svg>
+        `,
+        playable: true
+      },
+      // Open slot for future board game
       { id: 'slot-6', slot: '06', title: 'Empty Slot', subtitle: 'Add your next game here', playable: false }
     ];
 
@@ -2301,6 +2507,29 @@
         accusedId: null,
         chameleonGuessIndex: null,
         lastResults: null
+      },
+
+      // Game 5: Big 2 state
+      big2: {
+        initialized: false,
+        settings: loadJSON('ta_big2_settings', { stakePerCard: 1, startMoney: 100, threePlayerMode: 'leave_extra' }),
+        round: 1,
+        money: {}, // playerId -> dollars
+        seatIds: [], // up to 4 seated playerIds
+        hands: {}, // playerId -> array of card ints (0..51)
+        handCounts: {}, // playerId -> number (sent to guests instead of others' hands)
+        turnIndex: 0, // index into seatIds
+        openingCard: 0, // 0 = 3♦ (or lowest dealt card in 2-3p)
+        isOpeningLead: true,
+        tablePlay: null, // { playerId, cards, evalObj }
+        lastPlayBy: null, // playerId who owns current tablePlay
+        passedIds: [],
+        phase: 'playing', // 'playing' | 'round_over'
+        // Local UI state (not broadcast)
+        selectedCards: [],
+        sortBy: 'rank', // 'rank' | 'suit'
+        offlineHandVisible: false,
+        lastResults: null
       }
     };
 
@@ -2373,6 +2602,18 @@
           secretIndex: (state.cham.phase === 'reveal' || !isGuestCham) ? state.cham.secretIndex : null
         };
 
+        const sanitizedBig2 = {
+          ...state.big2,
+          selectedCards: [],
+          offlineHandVisible: false,
+          // Only send THIS guest's own hand (until round_over)
+          hands: state.big2.phase === 'round_over'
+            ? state.big2.hands
+            : (guestPlayerId && state.big2.hands[guestPlayerId]
+                ? { [guestPlayerId]: state.big2.hands[guestPlayerId] }
+                : {})
+        };
+
         const liveTappleRemaining = (state.tapple.running && !state.tapple.paused)
           ? Math.max(0, state.tapple.turnDeadline - Date.now())
           : state.tapple.remainingMs;
@@ -2390,6 +2631,7 @@
             conn: sanitizedConn,
             hues: sanitizedHues,
             cham: sanitizedCham,
+            big2: sanitizedBig2,
             chat: state.chat
           }
         });
@@ -2646,6 +2888,16 @@
           chamSubmitFinalGuess(data.wordIndex);
         }
       }
+      // Big 2 actions
+      else if (action === 'BIG2_PLAY') {
+        if (state.big2.phase === 'playing' && state.big2.seatIds[state.big2.turnIndex] === playerId) {
+          big2PlayCards(playerId, data.cards);
+        }
+      } else if (action === 'BIG2_PASS') {
+        if (state.big2.phase === 'playing' && state.big2.seatIds[state.big2.turnIndex] === playerId) {
+          big2PassTurn(playerId);
+        }
+      }
     }
 
     function applySyncedState(payload) {
@@ -2665,6 +2917,13 @@
         state.hues = { ...payload.hues, selectedCell: keepSel };
       }
       if (payload.cham) state.cham = payload.cham;
+      if (payload.big2) {
+        const keepSort = state.big2.sortBy;
+        const keepSel = state.big2.selectedCards.filter(c =>
+          (payload.big2.hands?.[state.net.myPlayerId] || []).includes(c)
+        );
+        state.big2 = { ...payload.big2, sortBy: keepSort, selectedCards: keepSel };
+      }
       if (Array.isArray(payload.chat)) {
         state.chat = payload.chat;
         renderChat();
@@ -2800,7 +3059,8 @@
         tapple: 'Tapple',
         connections: 'Connections',
         hues: 'Hues & Cues',
-        chameleon: 'The Chameleon'
+        chameleon: 'The Chameleon',
+        big2: 'Big 2'
       };
       $('topbar-title').textContent = titles[viewName] || 'Boardgame Shelf';
 
@@ -2819,6 +3079,9 @@
       } else if (viewName === 'chameleon') {
         ensureChamInitialized();
         renderChameleon();
+      } else if (viewName === 'big2') {
+        ensureBig2Initialized();
+        renderBig2();
       } else {
         renderHub();
       }
@@ -3017,11 +3280,14 @@
       state.conn.scores = {};
       state.hues.scores = {};
       state.cham.scores = {};
+      state.big2.money = {};
+      const startCash = Number(state.big2.settings.startMoney) || 100;
       state.players.forEach(p => {
         state.tapple.scores[p.id] = 0;
         state.conn.scores[p.id] = 0;
         state.hues.scores[p.id] = 0;
         state.cham.scores[p.id] = 0;
+        state.big2.money[p.id] = startCash;
       });
     }
 
@@ -4898,6 +5164,601 @@
     }
 
     /* =========================================================================
+       8D. GAME 5: BIG 2 (CHOR DAI DI)
+       ========================================================================= */
+    const BIG2_RANKS = ['3','4','5','6','7','8','9','10','J','Q','K','A','2'];
+    const BIG2_SUITS = ['♦','♣','♥','♠']; // 0=♦ < 1=♣ < 2=♥ < 3=♠
+
+    function big2IsJoker(card) { return card >= 52; }
+    function big2Rank(card) { return card >= 52 ? 13 : Math.floor(card / 4); }
+    function big2Suit(card) { return card >= 52 ? (card === 53 ? 3 : 1) : (card % 4); }
+    function big2IsRed(card) {
+      if (card === 53) return true; // Red Joker
+      if (card === 52) return false; // Black Joker
+      const s = big2Suit(card);
+      return s === 0 || s === 2;
+    }
+    function big2Label(card) {
+      if (card === 52) return 'BJ★';
+      if (card === 53) return 'RJ★';
+      return BIG2_RANKS[big2Rank(card)] + BIG2_SUITS[big2Suit(card)];
+    }
+
+    function formatMoney(val) {
+      const n = Math.round((Number(val) || 0) * 100) / 100;
+      const sign = n < 0 ? '-' : '';
+      const abs = Math.abs(n);
+      return sign + '$' + (Number.isInteger(abs) ? abs : abs.toFixed(2));
+    }
+
+    function evaluateBig2NoJoker(cards) {
+      const sorted = [...cards].sort((a, b) => a - b);
+      const n = sorted.length;
+
+      if (n === 1) {
+        return { count: 1, cat: 0, key: [sorted[0]], name: `Single ${big2Label(sorted[0])}` };
+      }
+      if (n === 2) {
+        if (big2Rank(sorted[0]) !== big2Rank(sorted[1])) return null;
+        return { count: 2, cat: 0, key: [sorted[1]], name: `Pair of ${BIG2_RANKS[big2Rank(sorted[1])]}s` };
+      }
+      if (n === 3) {
+        const r0 = big2Rank(sorted[0]);
+        if (big2Rank(sorted[1]) !== r0 || big2Rank(sorted[2]) !== r0) return null;
+        return { count: 3, cat: 0, key: [r0], name: `Triple ${BIG2_RANKS[r0]}s` };
+      }
+      if (n !== 5) return null;
+
+      const ranks = sorted.map(big2Rank);
+      const suits = sorted.map(big2Suit);
+      const isFlush = suits.every(s => s === suits[0]);
+
+      const freq = {};
+      ranks.forEach(r => { freq[r] = (freq[r] || 0) + 1; });
+      const groups = Object.entries(freq)
+        .map(([r, cnt]) => ({ r: Number(r), cnt }))
+        .sort((a, b) => b.cnt - a.cnt || b.r - a.r);
+
+      let isStraight = false;
+      let straightKey = 0;
+      if (groups.length === 5) {
+        const rStr = ranks.join(',');
+        if (ranks[4] - ranks[0] === 4 && ranks[4] <= 11) {
+          isStraight = true;
+          straightKey = sorted[4];
+        } else if (rStr === '0,1,2,11,12') {
+          isStraight = true;
+          straightKey = 100 + big2Suit(sorted[4]);
+        } else if (rStr === '0,1,2,3,12') {
+          isStraight = true;
+          straightKey = 200 + big2Suit(sorted[4]);
+        }
+      }
+
+      if (isStraight && isFlush) return { count: 5, cat: 5, key: [straightKey], name: 'Straight Flush' };
+      if (groups[0].cnt === 4) return { count: 5, cat: 4, key: [groups[0].r], name: `Four of a Kind (${BIG2_RANKS[groups[0].r]}s)` };
+      if (groups[0].cnt === 3 && groups[1].cnt === 2) return { count: 5, cat: 3, key: [groups[0].r], name: `Full House (${BIG2_RANKS[groups[0].r]}s)` };
+      if (isFlush) {
+        const revRanks = [...ranks].reverse();
+        return { count: 5, cat: 2, key: [...revRanks, suits[0]], name: `Flush (${BIG2_SUITS[suits[0]]})` };
+      }
+      if (isStraight) return { count: 5, cat: 1, key: [straightKey], name: 'Straight' };
+      return null;
+    }
+
+    function evaluateBig2Combo(cards) {
+      if (!Array.isArray(cards) || !cards.length) return null;
+      const n = cards.length;
+      if (![1, 2, 3, 5].includes(n)) return null;
+
+      const jokers = cards.filter(big2IsJoker);
+      const normals = cards.filter(c => !big2IsJoker(c)).sort((a, b) => a - b);
+
+      if (jokers.length === 0) return evaluateBig2NoJoker(cards);
+
+      // Single Joker (52 = Black Joker > 2♠, 53 = Red Joker > Black Joker)
+      if (n === 1) {
+        const j = jokers[0];
+        return { count: 1, cat: 0, key: [j], name: j === 53 ? 'Red Joker' : 'Black Joker' };
+      }
+      // Pair with Joker(s)
+      if (n === 2) {
+        if (jokers.length === 2) return { count: 2, cat: 0, key: [53], name: 'Pair of Jokers' };
+        const r = big2Rank(normals[0]);
+        return { count: 2, cat: 0, key: [r * 4 + 3], name: `Pair of ${BIG2_RANKS[r]}s (Wild)` };
+      }
+      // Triple with Joker(s)
+      if (n === 3) {
+        if (normals.length === 1) {
+          const r = big2Rank(normals[0]);
+          return { count: 3, cat: 0, key: [r], name: `Triple ${BIG2_RANKS[r]}s (Wild)` };
+        }
+        if (big2Rank(normals[0]) === big2Rank(normals[1])) {
+          const r = big2Rank(normals[0]);
+          return { count: 3, cat: 0, key: [r], name: `Triple ${BIG2_RANKS[r]}s (Wild)` };
+        }
+        return null;
+      }
+
+      // 5-Card Hand with 1 or 2 Wild Jokers — find highest valid poker hand
+      let best = null;
+      const tryCombo = (cand) => {
+        const ev = evaluateBig2NoJoker(cand);
+        if (ev && (!best || big2Beats(ev, best))) best = ev;
+      };
+
+      if (jokers.length === 1) {
+        for (let sub = 0; sub < 52; sub++) {
+          if (normals.includes(sub)) continue;
+          tryCombo([...normals, sub]);
+        }
+      } else {
+        // 2 jokers + 3 normals: check top candidates (Quads/Full House/Flush/Straight/SF)
+        const baseRanks = normals.map(big2Rank);
+        const baseSuits = normals.map(big2Suit);
+        const candidateSubs = new Set();
+        // Same ranks as existing cards + high ranks (2, A) + adjacent ranks for straights
+        baseRanks.forEach(r => {
+          for (let dr = -2; dr <= 2; dr++) {
+            const nr = (r + dr + 13) % 13;
+            for (let s = 0; s < 4; s++) candidateSubs.add(nr * 4 + s);
+          }
+        });
+        // Same suit high cards for flushes
+        baseSuits.forEach(s => {
+          for (let r = 0; r < 13; r++) candidateSubs.add(r * 4 + s);
+        });
+        const subs = [...candidateSubs].filter(c => !normals.includes(c));
+        for (let i = 0; i < subs.length; i++) {
+          for (let j = i + 1; j < subs.length; j++) {
+            tryCombo([...normals, subs[i], subs[j]]);
+          }
+        }
+      }
+      if (best) best.name += ' (Wild)';
+      return best;
+    }
+
+    function big2Beats(candidate, current) {
+      if (!candidate) return false;
+      if (!current) return true;
+      if (candidate.count !== current.count) return false;
+      if (candidate.cat !== current.cat) return candidate.cat > current.cat;
+      for (let i = 0; i < Math.max(candidate.key.length, current.key.length); i++) {
+        const a = candidate.key[i] ?? 0;
+        const b = current.key[i] ?? 0;
+        if (a !== b) return a > b;
+      }
+      return false;
+    }
+
+    function ensureBig2Initialized() {
+      const startCash = Number(state.big2.settings.startMoney) || 100;
+      state.players.forEach(p => {
+        if (state.big2.money[p.id] == null) state.big2.money[p.id] = startCash;
+      });
+      if (!state.big2.initialized && isHostOrOffline()) {
+        state.big2.initialized = true;
+        startBig2Round(false);
+      }
+    }
+
+    function startBig2Round(incrementRound = false) {
+      if (!isHostOrOffline()) return;
+      const b = state.big2;
+      b.initialized = true;
+      if (incrementRound) b.round++;
+
+      const startCash = Number(b.settings.startMoney) || 100;
+      state.players.forEach(p => {
+        if (b.money[p.id] == null) b.money[p.id] = startCash;
+      });
+
+      // Seat up to 4 players
+      b.seatIds = state.players.slice(0, 4).map(p => p.id);
+      const is3P = b.seatIds.length === 3;
+      const mode3p = b.settings.threePlayerMode || 'leave_extra';
+
+      // Unbiased cryptographic random int in [0, maxExclusive)
+      function secureRandInt(maxExclusive) {
+        if (window.crypto && window.crypto.getRandomValues) {
+          const limit = Math.floor(0x100000000 / maxExclusive) * maxExclusive;
+          const buf = new Uint32Array(1);
+          let r;
+          do { window.crypto.getRandomValues(buf); r = buf[0]; } while (r >= limit);
+          return r % maxExclusive;
+        }
+        return Math.floor(Math.random() * maxExclusive);
+      }
+
+      // Build deck (54 cards if 3-player Jokers mode, otherwise standard 52)
+      const deck = [];
+      const deckSize = (is3P && mode3p === 'jokers') ? 54 : 52;
+      for (let i = 0; i < deckSize; i++) deck.push(i);
+
+      // 3-pass cryptographic Fisher-Yates shuffle + random cut
+      for (let pass = 0; pass < 3; pass++) {
+        for (let i = deck.length - 1; i > 0; i--) {
+          const j = secureRandInt(i + 1);
+          [deck[i], deck[j]] = [deck[j], deck[i]];
+        }
+      }
+      const cut = secureRandInt(deck.length);
+      const cutDeck = deck.slice(cut).concat(deck.slice(0, cut));
+
+      b.hands = {};
+      b.handCounts = {};
+      let lowestCard = 999;
+      let starterIdx = 0;
+
+      // Determine cards per player
+      let dealCounts = b.seatIds.map(() => 13);
+      if (is3P) {
+        if (mode3p === 'jokers') {
+          dealCounts = [18, 18, 18]; // 54 cards -> 18 each
+        } else if (mode3p === 'extra1') {
+          const extraIdx = (b.round - 1) % 3;
+          dealCounts = [17, 17, 17];
+          dealCounts[extraIdx] = 18; // 52 cards -> 18, 17, 17
+        } else if (mode3p === 'leave_extra') {
+          dealCounts = [17, 17, 17]; // 17 each, leftover card(s) left aside
+        } else {
+          dealCounts = [13, 13, 13];
+        }
+      }
+
+      // Deal round-robin card-by-card like a real physical table
+      b.seatIds.forEach(pid => { b.hands[pid] = []; });
+      let cardIdx = 0;
+      const maxCards = Math.max(...dealCounts);
+      for (let cNum = 0; cNum < maxCards; cNum++) {
+        for (let sIdx = 0; sIdx < b.seatIds.length; sIdx++) {
+          if (cNum < dealCounts[sIdx] && cardIdx < cutDeck.length) {
+            b.hands[b.seatIds[sIdx]].push(cutDeck[cardIdx++]);
+          }
+        }
+      }
+
+      b.seatIds.forEach((pid, idx) => {
+        const hand = b.hands[pid].sort((a, c) => a - c);
+        b.hands[pid] = hand;
+        b.handCounts[pid] = hand.length;
+        if (hand.length && hand[0] < lowestCard) {
+          lowestCard = hand[0];
+          starterIdx = idx;
+        }
+      });
+
+      b.openingCard = lowestCard === 999 ? 0 : lowestCard;
+      b.turnIndex = starterIdx;
+      b.isOpeningLead = true;
+      b.tablePlay = null;
+      b.lastPlayBy = null;
+      b.passedIds = [];
+      b.phase = 'playing';
+      b.selectedCards = [];
+      b.offlineHandVisible = false;
+      b.lastResults = null;
+
+      renderBig2();
+      broadcastState();
+    }
+
+    function resetBig2Match() {
+      const startCash = Number(state.big2.settings.startMoney) || 100;
+      state.big2.round = 1;
+      state.big2.money = {};
+      state.players.forEach(p => { state.big2.money[p.id] = startCash; });
+      startBig2Round(false);
+    }
+
+    function big2PlayCards(playerId, cards) {
+      const b = state.big2;
+      if (b.phase !== 'playing') return;
+      if (state.net.mode === 'guest') {
+        sendToHost({ type: 'ACTION', action: 'BIG2_PLAY', data: { cards } });
+        b.selectedCards = [];
+        return;
+      }
+
+      const hand = b.hands[playerId] || [];
+      if (!cards.every(c => hand.includes(c))) return showToast('Invalid card selection');
+      const evalObj = evaluateBig2Combo(cards);
+      if (!evalObj) return showToast('Not a valid Big 2 hand');
+      if (b.isOpeningLead && !cards.includes(b.openingCard)) {
+        return showToast(`Opening play must include ${big2Label(b.openingCard)}`);
+      }
+      if (b.tablePlay && !big2Beats(evalObj, b.tablePlay.evalObj)) {
+        return showToast('Must beat the cards on the table');
+      }
+
+      // Remove played cards from hand
+      b.hands[playerId] = hand.filter(c => !cards.includes(c));
+      b.handCounts[playerId] = b.hands[playerId].length;
+      b.tablePlay = { playerId, cards: [...cards].sort((a, c) => a - c), evalObj };
+      b.lastPlayBy = playerId;
+      b.isOpeningLead = false;
+      b.passedIds = [];
+      b.selectedCards = [];
+      b.offlineHandVisible = false;
+
+      Sound.tap();
+      broadcastSfx('tap');
+
+      // Check win!
+      if (b.hands[playerId].length === 0) {
+        big2FinishRound(playerId);
+        return;
+      }
+
+      b.turnIndex = (b.turnIndex + 1) % b.seatIds.length;
+      renderBig2();
+      broadcastState();
+    }
+
+    function big2PassTurn(playerId) {
+      const b = state.big2;
+      if (b.phase !== 'playing') return;
+      if (!b.tablePlay) return showToast('You have free lead — play any valid hand');
+
+      if (state.net.mode === 'guest') {
+        sendToHost({ type: 'ACTION', action: 'BIG2_PASS', data: {} });
+        b.selectedCards = [];
+        return;
+      }
+
+      if (!b.passedIds.includes(playerId)) b.passedIds.push(playerId);
+      b.selectedCards = [];
+      b.offlineHandVisible = false;
+      Sound.tap();
+      broadcastSfx('tap');
+
+      // Advance to next seat
+      b.turnIndex = (b.turnIndex + 1) % b.seatIds.length;
+      const nextId = b.seatIds[b.turnIndex];
+
+      // If turn returns to the player who made the last play -> clear table for Free Lead!
+      if (nextId === b.lastPlayBy) {
+        b.tablePlay = null;
+        b.passedIds = [];
+      }
+
+      renderBig2();
+      broadcastState();
+    }
+
+    function big2FinishRound(winnerId) {
+      const b = state.big2;
+      b.phase = 'round_over';
+      const stake = Math.max(0.1, Number(b.settings.stakePerCard) || 1);
+      const winner = state.players.find(p => p.id === winnerId);
+
+      let totalWon = 0;
+      const rows = [];
+
+      b.seatIds.forEach(pid => {
+        if (pid === winnerId) return;
+        const p = state.players.find(x => x.id === pid);
+        const left = (b.hands[pid] || []).length;
+        const mult = left >= 13 ? 3 : (left >= 10 ? 2 : 1);
+        const penalty = Math.round(left * stake * mult * 100) / 100;
+        totalWon = Math.round((totalWon + penalty) * 100) / 100;
+        b.money[pid] = Math.round(((b.money[pid] ?? 0) - penalty) * 100) / 100;
+        rows.push({
+          playerId: pid,
+          name: p?.name || 'Player',
+          color: p?.color || '#277e8c',
+          left,
+          mult,
+          delta: -penalty
+        });
+      });
+
+      b.money[winnerId] = Math.round(((b.money[winnerId] ?? 0) + totalWon) * 100) / 100;
+      rows.unshift({
+        playerId: winnerId,
+        name: `${winner?.name || 'Winner'} (Winner)`,
+        color: winner?.color || '#2e7d5b',
+        left: 0,
+        mult: 1,
+        delta: totalWon
+      });
+
+      b.lastResults = { winnerName: winner?.name || 'Winner', totalWon, stake, rows };
+      Sound.win();
+      broadcastSfx('win');
+      renderBig2();
+      broadcastState();
+    }
+
+    function renderBig2CardHTML(card, extraClass = '', clickable = false) {
+      const redCls = big2IsRed(card) ? ' red-suit' : '';
+      const rank = big2IsJoker(card) ? 'JKR' : BIG2_RANKS[big2Rank(card)];
+      const suit = big2IsJoker(card) ? '★' : BIG2_SUITS[big2Suit(card)];
+      if (clickable) {
+        return `<button class="playing-card${redCls} ${extraClass}" data-b2-card="${card}"><span class="card-rank">${rank}</span><span class="card-suit">${suit}</span></button>`;
+      }
+      return `<div class="playing-card table-card${redCls} ${extraClass}"><span class="card-rank">${rank}</span><span class="card-suit">${suit}</span></div>`;
+    }
+
+    function renderBig2() {
+      const b = state.big2;
+      const isOffline = state.net.mode === 'offline';
+      const myId = isOffline ? null : state.net.myPlayerId;
+      const activePid = b.seatIds[b.turnIndex];
+      const activePlayer = state.players.find(p => p.id === activePid);
+      const stake = Math.max(0.1, Number(b.settings.stakePerCard) || 1);
+
+      $('big2-round-pill').textContent = `Round ${b.round}`;
+      $('big2-stake-pill').textContent = `${formatMoney(stake)} / card`;
+
+      // Players bar with money + cards remaining
+      $('big2-players').innerHTML = b.seatIds.map(pid => {
+        const p = state.players.find(x => x.id === pid);
+        const cnt = b.handCounts[pid] ?? (b.hands[pid]?.length ?? 0);
+        const cash = b.money[pid] ?? 0;
+        const isTurn = b.phase === 'playing' && pid === activePid;
+        const passed = b.passedIds.includes(pid);
+        return `
+          <span class="player-chip ${isTurn ? 'active-turn' : ''} ${passed ? 'eliminated' : ''}">
+            <span class="player-dot" style="background:${p?.color || '#277e8c'}"></span>
+            <span>${escapeHTML(p?.name || 'Player')} (${cnt})</span>
+            <span class="money-badge ${cash < 0 ? 'neg' : ''}">${formatMoney(cash)}</span>
+          </span>
+        `;
+      }).join('');
+
+      // Table Felt
+      const statusEl = $('big2-table-status');
+      const cardsEl = $('big2-table-cards');
+      if (b.tablePlay) {
+        const tp = state.players.find(p => p.id === b.tablePlay.playerId);
+        statusEl.textContent = `${tp?.name || 'Player'}: ${b.tablePlay.evalObj.name}`;
+        cardsEl.innerHTML = b.tablePlay.cards.map(c => renderBig2CardHTML(c, '', false)).join('');
+      } else if (b.isOpeningLead) {
+        statusEl.textContent = `Opening Lead — must include ${big2Label(b.openingCard)}`;
+        cardsEl.innerHTML = `<div style="opacity:0.7; font-size:0.84rem; font-weight:700;">${escapeHTML(activePlayer?.name || 'Starter')} leads first</div>`;
+      } else {
+        statusEl.textContent = `Free Lead — ${activePlayer?.name || 'Player'} plays any combo`;
+        cardsEl.innerHTML = `<div style="opacity:0.7; font-size:0.84rem; font-weight:700;">Table cleared</div>`;
+      }
+
+      // Hand / Action Panel
+      const panel = $('big2-hand-panel');
+      if (b.seatIds.length < 2) {
+        panel.innerHTML = `<div style="text-align:center; padding:8px;"><strong>Add at least 2 players on the Shelf to play Big 2!</strong></div>`;
+        return;
+      }
+
+      if (b.phase === 'round_over') {
+        const res = b.lastResults || { winnerName: '', totalWon: 0, stake, rows: [] };
+        const rowsHtml = res.rows.map(r => {
+          const multTag = r.mult === 3 ? ' • TRIPLE ×3!' : (r.mult === 2 ? ' • DOUBLE ×2!' : '');
+          const sub = r.left === 0 ? '0 cards left' : `${r.left} card${r.left === 1 ? '' : 's'} left${multTag}`;
+          return `
+            <div style="display:flex; justify-content:space-between; align-items:center; padding:6px 0; border-bottom:1.5px solid var(--line);">
+              <div>
+                <div style="display:flex; align-items:center; gap:7px;">
+                  <span class="player-dot" style="background:${r.color}"></span>
+                  <strong>${escapeHTML(r.name)}</strong>
+                </div>
+                <div class="muted" style="font-size:0.74rem; padding-left:17px;">${sub}</div>
+              </div>
+              <strong style="font-variant-numeric:tabular-nums; color:${r.delta >= 0 ? 'var(--sage)' : 'var(--red)'};">
+                ${r.delta >= 0 ? '+' : ''}${formatMoney(r.delta)}
+              </strong>
+            </div>
+          `;
+        }).join('');
+        panel.innerHTML = `
+          <div class="score-banner">
+            <strong style="font-size:1.1rem;">${escapeHTML(res.winnerName)} won ${formatMoney(res.totalWon)}!</strong>
+            <div class="muted" style="margin-top:3px;">Stake: ${formatMoney(res.stake)}/card (10–12 cards ×2, 13 cards ×3)</div>
+          </div>
+          <div>${rowsHtml}</div>
+          ${isHostOrOffline() ? '<button class="btn btn-success btn-block" id="btn-big2-next">Deal Next Round</button>' : '<div class="muted" style="text-align:center;">Waiting for host to deal next round...</div>'}
+        `;
+        const nextBtn = $('btn-big2-next');
+        if (nextBtn) nextBtn.onclick = () => startBig2Round(true);
+        return;
+      }
+
+      // Playing phase
+      if (isOffline && !b.offlineHandVisible) {
+        panel.innerHTML = `
+          <div class="privacy-box">
+            <strong style="font-size:1.02rem;">Pass phone to ${escapeHTML(activePlayer?.name || 'Player')}</strong>
+            <span class="muted">Tap below when nobody else is looking at your cards.</span>
+            <button class="btn btn-success" id="btn-big2-show-hand">Show My Hand (${b.handCounts[activePid] || 0} cards)</button>
+          </div>
+        `;
+        $('btn-big2-show-hand').onclick = () => {
+          b.offlineHandVisible = true;
+          Sound.tap();
+          renderBig2();
+        };
+        return;
+      }
+
+      const viewerId = isOffline ? activePid : myId;
+      const isSeated = b.seatIds.includes(viewerId);
+      if (!isSeated) {
+        panel.innerHTML = `<div style="text-align:center; padding:8px;" class="muted">Big 2 seats up to 4 players. You are spectating this round.</div>`;
+        return;
+      }
+
+      const isMyTurn = isOffline || viewerId === activePid;
+      let hand = [...(b.hands[viewerId] || [])];
+      if (b.sortBy === 'suit') {
+        hand.sort((a, c) => big2Suit(a) - big2Suit(c) || big2Rank(a) - big2Rank(c));
+      } else {
+        hand.sort((a, c) => a - c);
+      }
+
+      const sel = b.selectedCards.filter(c => hand.includes(c));
+      const evalObj = evaluateBig2Combo(sel);
+      const validOpening = !b.isOpeningLead || sel.includes(b.openingCard);
+      const canPlayNow = isMyTurn && evalObj && validOpening && (!b.tablePlay || big2Beats(evalObj, b.tablePlay.evalObj));
+
+      let selHint = 'Tap cards to select a hand';
+      if (sel.length > 0) {
+        if (!evalObj) selHint = `${sel.length} cards selected (not a valid combo)`;
+        else if (!validOpening) selHint = `Must include ${big2Label(b.openingCard)}`;
+        else if (b.tablePlay && !big2Beats(evalObj, b.tablePlay.evalObj)) selHint = `${evalObj.name} — too low to beat table`;
+        else selHint = `Ready: ${evalObj.name}`;
+      }
+
+      panel.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+          <strong style="font-size:0.9rem;">${isMyTurn ? `${escapeHTML(activePlayer?.name || 'Your')}'s Turn` : `Waiting for ${escapeHTML(activePlayer?.name || 'player')}...`}</strong>
+          <div style="display:flex; gap:6px;">
+            <button class="btn btn-secondary btn-sm" id="btn-big2-sort" style="min-height:30px; padding:3px 9px; font-size:0.75rem;">Sort: ${b.sortBy === 'rank' ? 'Rank' : 'Suit'}</button>
+            ${sel.length ? '<button class="btn btn-secondary btn-sm" id="btn-big2-clear" style="min-height:30px; padding:3px 9px; font-size:0.75rem;">Clear</button>' : ''}
+          </div>
+        </div>
+        <div class="big2-hand" id="big2-hand-grid">
+          ${hand.map(c => renderBig2CardHTML(c, sel.includes(c) ? 'selected' : '', true)).join('')}
+        </div>
+        <div class="muted" style="text-align:center; font-weight:700; font-size:0.8rem;">${escapeHTML(selHint)}</div>
+        <div class="btn-row">
+          <button class="btn btn-secondary btn-sm" id="btn-big2-pass" ${isMyTurn && b.tablePlay ? '' : 'disabled'}>Pass</button>
+          <button class="btn btn-primary" id="btn-big2-play" ${canPlayNow ? '' : 'disabled'}>Play Cards</button>
+        </div>
+      `;
+
+      $('big2-hand-grid').onclick = (e) => {
+        const cardBtn = e.target.closest('[data-b2-card]');
+        if (!cardBtn) return;
+        const card = Number(cardBtn.dataset.b2Card);
+        const idx = b.selectedCards.indexOf(card);
+        if (idx >= 0) b.selectedCards.splice(idx, 1);
+        else if (b.selectedCards.length < 5) b.selectedCards.push(card);
+        else return showToast('Max 5 cards per play');
+        Sound.tap();
+        renderBig2();
+      };
+
+      $('btn-big2-sort').onclick = () => {
+        b.sortBy = b.sortBy === 'rank' ? 'suit' : 'rank';
+        Sound.tap();
+        renderBig2();
+      };
+
+      const clearBtn = $('btn-big2-clear');
+      if (clearBtn) clearBtn.onclick = () => { b.selectedCards = []; renderBig2(); };
+
+      $('btn-big2-play').onclick = () => {
+        if (!canPlayNow) return;
+        big2PlayCards(viewerId, [...sel]);
+      };
+
+      $('btn-big2-pass').onclick = () => {
+        if (!isMyTurn || !b.tablePlay) return;
+        big2PassTurn(viewerId);
+      };
+    }
+
+    /* =========================================================================
        9. RENDER ALL & EVENT WIRING
        ========================================================================= */
     function renderAll() {
@@ -4907,6 +5768,7 @@
       if (state.view === 'connections') renderConnections();
       if (state.view === 'hues') renderHues();
       if (state.view === 'chameleon') renderChameleon();
+      if (state.view === 'big2') renderBig2();
     }
 
     function syncSettingsUI() {
@@ -4952,6 +5814,15 @@
       $('cham-win-target').value = String(state.cham.settings.winTarget);
       document.querySelectorAll('#cham-clue-mode-seg button').forEach(b =>
         b.classList.toggle('active', b.dataset.val === (state.cham.settings.offlineTypedClues ? 'type' : 'aloud'))
+      );
+
+      // Big 2 settings
+      const b2s = state.big2.settings;
+      $('big2-stake-input').value = b2s.stakePerCard;
+      $('big2-start-money').value = b2s.startMoney;
+      $('big2-3p-mode').value = b2s.threePlayerMode || 'leave_extra';
+      document.querySelectorAll('#big2-stake-presets button').forEach(b =>
+        b.classList.toggle('active', Number(b.dataset.stake) === Number(b2s.stakePerCard))
       );
     }
 
@@ -5371,6 +6242,59 @@
         resetChamMatch();
         closeModal('modal-cham-settings');
         showToast('Chameleon match reset');
+      };
+
+      // ================= BIG 2 EVENTS =================
+      $('btn-big2-settings').onclick = () => {
+        syncSettingsUI();
+        openModal('modal-big2-settings');
+      };
+
+      $('btn-big2-rules').onclick = () => {
+        $('rules-modal-title').textContent = 'How to Play Big 2';
+        $('rules-modal-body').innerHTML = `
+          <p><strong>Goal:</strong> Be the first player to empty your 13-card hand!</p>
+          <p><strong>Card Ranking:</strong> <strong>2</strong> is highest and <strong>3</strong> is lowest (<code>2 &gt; A &gt; K &gt; ... &gt; 4 &gt; 3</code>). Suit order (highest to lowest): <strong>♠ &gt; ♥ &gt; ♣ &gt; ♦</strong>.</p>
+          <p><strong>Opening &amp; Combos:</strong> Whoever holds the <strong>3♦</strong> (or lowest card) leads first and must include it. Play a higher <strong>Single</strong>, <strong>Pair</strong>, <strong>Triple</strong>, or <strong>5-Card Poker Hand</strong> (Straight &lt; Flush &lt; Full House &lt; Four of a Kind + 1 &lt; Straight Flush), or <strong>Pass</strong>. If everyone passes back to you, you get Free Lead!</p>
+          <p><strong>Money &amp; Penalties:</strong> Each loser pays the winner the host's chosen stake per remaining card. Holding <strong>10–12 cards DOUBLES (×2)</strong> what you pay, and holding all <strong>13 cards TRIPLES (×3)</strong> what you pay!</p>
+        `;
+        openModal('modal-rules');
+      };
+
+      const setBig2Stake = (val) => {
+        const num = Math.max(0.1, Math.min(1000, Number(val) || 1));
+        state.big2.settings.stakePerCard = num;
+        saveJSON('ta_big2_settings', state.big2.settings);
+        syncSettingsUI();
+        renderBig2();
+        broadcastState();
+      };
+
+      $('big2-stake-input').onchange = (e) => setBig2Stake(e.target.value);
+      $('big2-stake-presets').addEventListener('click', (e) => {
+        const b = e.target.closest('button[data-stake]');
+        if (!b) return;
+        setBig2Stake(b.dataset.stake);
+      });
+
+      $('big2-start-money').onchange = (e) => {
+        state.big2.settings.startMoney = Math.max(0, Number(e.target.value) || 0);
+        saveJSON('ta_big2_settings', state.big2.settings);
+      };
+
+      $('big2-3p-mode').onchange = (e) => {
+        state.big2.settings.threePlayerMode = e.target.value;
+        saveJSON('ta_big2_settings', state.big2.settings);
+        if (state.big2.seatIds.length === 3 && isHostOrOffline()) {
+          startBig2Round(false);
+          showToast('Updated 3-player deal & re-dealt');
+        }
+      };
+
+      $('btn-big2-reset').onclick = () => {
+        resetBig2Match();
+        closeModal('modal-big2-settings');
+        showToast('Big 2 bankrolls reset & dealt');
       };
 
       // Online/offline browser listeners
