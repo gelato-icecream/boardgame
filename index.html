@@ -1464,6 +1464,48 @@
       transform: rotateY(180deg);
     }
 
+    /* ================= BLACKJACK & AIR HOCKEY STYLES ================= */
+    .bj-card .game-art {
+      background: #143d2d;
+    }
+    .hockey-card .game-art {
+      background: #1a3548;
+    }
+    .bj-dealer-box {
+      background: #1c4c3a;
+      color: #fffdf8;
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 11px 12px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 7px;
+    }
+    .hockey-rink-wrap {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      padding: 8px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+    #hockey-canvas {
+      width: 100%;
+      max-width: 380px;
+      height: auto;
+      display: block;
+      border-radius: 12px;
+      border: 2px solid #1d1a16;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
     .muted { color: var(--ink-soft); font-size: 0.84rem; }
     .hidden { display: none !important; }
   </style>
@@ -1846,6 +1888,61 @@
       <!-- Betting / Hold-to-Peek / Showdown Panel -->
       <div id="stud-action-panel" class="card" style="display:flex; flex-direction:column; gap:10px;"></div>
     </main>
+
+    <!-- ================= GAME 7: BLACKJACK VIEW ================= -->
+    <main id="view-blackjack" class="view">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+        <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap;">
+          <span class="pill" id="bj-round-pill">Hand 1</span>
+          <span class="pill" id="bj-phase-pill">Place Bets</span>
+        </div>
+        <div style="display:flex; gap:6px;">
+          <button id="btn-bj-rules" class="icon-btn">Rules</button>
+          <button id="btn-bj-settings" class="icon-btn">Settings</button>
+        </div>
+      </div>
+
+      <!-- Dealer Box -->
+      <div class="bj-dealer-box">
+        <div style="display:flex; justify-content:space-between; width:100%; align-items:center; font-size:0.82rem; font-weight:800;">
+          <span>DEALER</span>
+          <span id="bj-dealer-total" class="big2-combo-pill">—</span>
+        </div>
+        <div class="stud-cards-row" id="bj-dealer-cards" style="justify-content:center;"></div>
+      </div>
+
+      <!-- Players Table -->
+      <div id="bj-seats" class="stud-table"></div>
+
+      <!-- Action / Betting Panel -->
+      <div id="bj-action-panel" class="card" style="display:flex; flex-direction:column; gap:10px;"></div>
+    </main>
+
+    <!-- ================= GAME 8: AIR HOCKEY VIEW ================= -->
+    <main id="view-hockey" class="view">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+        <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap;">
+          <span class="pill" id="hockey-score-pill">0 – 0</span>
+          <span class="pill" id="hockey-mode-pill">2P Touch</span>
+        </div>
+        <div style="display:flex; gap:6px;">
+          <button id="btn-hockey-rules" class="icon-btn">Rules</button>
+          <button id="btn-hockey-settings" class="icon-btn">Settings</button>
+        </div>
+      </div>
+
+      <div class="hockey-rink-wrap">
+        <div style="display:flex; justify-content:space-between; width:100%; max-width:380px; font-size:0.8rem; font-weight:800;">
+          <span id="hockey-top-name" style="color:var(--red);">Top: Player 2</span>
+          <span id="hockey-bot-name" style="color:var(--teal-text);">Bottom: Player 1</span>
+        </div>
+        <canvas id="hockey-canvas" width="360" height="540" aria-label="Air Hockey Rink"></canvas>
+        <div class="btn-row" style="width:100%; max-width:380px;">
+          <button id="btn-hockey-start" class="btn btn-primary btn-sm">Start Match</button>
+          <button id="btn-hockey-reset" class="btn btn-secondary btn-sm">Reset</button>
+        </div>
+      </div>
+    </main>
   </div>
 
   <!-- ================= ONLINE / OFFLINE MODAL ================= -->
@@ -2034,6 +2131,17 @@
         </div>
       </div>
 
+      <div class="setting-row">
+        <div class="setting-label">
+          <strong>Next Psychic</strong>
+          <span>Rotate automatically or let host pick each round</span>
+        </div>
+        <div class="segmented" id="conn-next-mode-seg">
+          <button data-val="auto" class="active">Automatic</button>
+          <button data-val="manual">Host Picks</button>
+        </div>
+      </div>
+
       <!-- Custom Spectrums -->
       <div style="display:flex; flex-direction:column; gap:8px; padding-top:6px;">
         <div class="section-title" style="margin:0;">Add Custom Spectrum</div>
@@ -2111,6 +2219,16 @@
           <button data-val="full">30×16</button>
         </div>
       </div>
+      <div class="setting-row">
+        <div class="setting-label">
+          <strong>Next Cue Giver</strong>
+          <span>Rotate automatically or let host pick each round</span>
+        </div>
+        <div class="segmented" id="hues-next-mode-seg">
+          <button data-val="auto" class="active">Automatic</button>
+          <button data-val="manual">Host Picks</button>
+        </div>
+      </div>
       <div class="btn-row">
         <button id="btn-hues-reset" class="btn btn-danger btn-sm">Reset Scores</button>
         <button class="btn btn-blue btn-sm" data-close-modal="modal-hues-settings">Done</button>
@@ -2145,6 +2263,16 @@
         <div class="segmented" id="cham-clue-mode-seg">
           <button data-val="aloud" class="active">Say Aloud</button>
           <button data-val="type">Type Turns</button>
+        </div>
+      </div>
+      <div class="setting-row">
+        <div class="setting-label">
+          <strong>Next First Speaker</strong>
+          <span>Rotate automatically or let host pick each round</span>
+        </div>
+        <div class="segmented" id="cham-next-mode-seg">
+          <button data-val="auto" class="active">Automatic</button>
+          <button data-val="manual">Host Picks</button>
         </div>
       </div>
       <div class="btn-row">
@@ -2239,9 +2367,29 @@
       <div class="setting-row">
         <div class="setting-label">
           <strong>Bring-In ($)</strong>
-          <span>Lowest door card starts 2nd Street with this bet</span>
+          <span>Lowest door card starts 2nd Street (set 0 for no bring-in)</span>
         </div>
-        <input id="stud-bringin-input" class="input" type="number" min="1" max="200" step="1" value="2" style="width:80px; min-height:36px; padding:6px 8px; text-align:center;" />
+        <input id="stud-bringin-input" class="input" type="number" min="0" max="200" step="1" value="2" style="width:80px; min-height:36px; padding:6px 8px; text-align:center;" />
+      </div>
+      <div class="setting-row">
+        <div class="setting-label">
+          <strong>Betting / Raise Mode</strong>
+          <span>Raise by a fixed Small/Big Bet or any custom amount</span>
+        </div>
+        <div class="segmented" id="stud-bet-mode-seg">
+          <button data-val="fixed" class="active">Fixed</button>
+          <button data-val="nolimit">Any Amount</button>
+        </div>
+      </div>
+      <div class="setting-row">
+        <div class="setting-label">
+          <strong>Short-Stack Rule</strong>
+          <span>If a bet exceeds your money: go All-In to stay in, or must fold</span>
+        </div>
+        <div class="segmented" id="stud-allin-seg">
+          <button data-val="yes" class="active">All-In OK</button>
+          <button data-val="no">Must Cover</button>
+        </div>
       </div>
       <div class="setting-row">
         <div class="setting-label">
@@ -2274,6 +2422,98 @@
       <div class="btn-row">
         <button id="btn-stud-reset" class="btn btn-danger btn-sm">Reset Money &amp; Deal</button>
         <button class="btn btn-blue btn-sm" data-close-modal="modal-stud-settings">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= BLACKJACK SETTINGS MODAL ================= -->
+  <div id="modal-bj-settings" class="modal-backdrop">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2>Blackjack Settings</h2>
+        <button class="icon-btn" data-close-modal="modal-bj-settings" aria-label="Close">&times;</button>
+      </div>
+      <div class="setting-row">
+        <div class="setting-label">
+          <strong>Dealer Mode</strong>
+          <span>Automated casino dealer or let Host play as the Dealer</span>
+        </div>
+        <div class="segmented" id="bj-dealer-mode-seg">
+          <button data-val="bot" class="active">Auto Bot</button>
+          <button data-val="host">Host Deals</button>
+        </div>
+      </div>
+      <div class="setting-row">
+        <div class="setting-label">
+          <strong>Player Cards</strong>
+          <span>Modern casino (all face-up) or Home rules (1 hidden card per player)</span>
+        </div>
+        <div class="segmented" id="bj-card-mode-seg">
+          <button data-val="modern" class="active">Modern</button>
+          <button data-val="home">Home (1 Hidden)</button>
+        </div>
+      </div>
+      <div class="setting-row">
+        <div class="setting-label">
+          <strong>Starting Money ($)</strong>
+          <span>Applied when resetting bankrolls</span>
+        </div>
+        <input id="bj-start-money" class="input" type="number" min="10" max="10000" step="10" value="100" style="width:84px; min-height:36px; padding:6px 8px; text-align:center;" />
+      </div>
+      <div class="setting-row">
+        <div class="setting-label">
+          <strong>Default Bet ($)</strong>
+          <span>Quick starting bet each hand</span>
+        </div>
+        <input id="bj-default-bet" class="input" type="number" min="1" max="1000" step="5" value="10" style="width:84px; min-height:36px; padding:6px 8px; text-align:center;" />
+      </div>
+      <div class="btn-row">
+        <button id="btn-bj-reset" class="btn btn-danger btn-sm">Reset Money &amp; Hand</button>
+        <button class="btn btn-success btn-sm" data-close-modal="modal-bj-settings">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= AIR HOCKEY SETTINGS MODAL ================= -->
+  <div id="modal-hockey-settings" class="modal-backdrop">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2>Air Hockey Settings</h2>
+        <button class="icon-btn" data-close-modal="modal-hockey-settings" aria-label="Close">&times;</button>
+      </div>
+      <div class="setting-row">
+        <div class="setting-label">
+          <strong>Offline Opponent</strong>
+          <span>2-player same-screen multi-touch or solo vs AI</span>
+        </div>
+        <div class="segmented" id="hockey-ai-seg">
+          <button data-val="2p" class="active">2P Touch</button>
+          <button data-val="ai">vs AI</button>
+        </div>
+      </div>
+      <div class="setting-row">
+        <div class="setting-label">
+          <strong>Points to Win</strong>
+          <span>First player to reach target goals wins</span>
+        </div>
+        <div class="segmented" id="hockey-target-seg">
+          <button data-val="5">5</button>
+          <button data-val="7" class="active">7</button>
+          <button data-val="10">10</button>
+        </div>
+      </div>
+      <div class="setting-row">
+        <div class="setting-label">
+          <strong>Puck Speed</strong>
+          <span>Standard tabletop or fast arcade speed</span>
+        </div>
+        <div class="segmented" id="hockey-speed-seg">
+          <button data-val="normal" class="active">Normal</button>
+          <button data-val="fast">Fast</button>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-blue btn-block btn-sm" data-close-modal="modal-hockey-settings">Done</button>
       </div>
     </div>
   </div>
@@ -2416,9 +2656,46 @@
         `,
         playable: true
       },
-      // Open slots for future board games
-      { id: 'slot-7', slot: '07', title: 'Empty Slot', subtitle: 'Add your next game here', playable: false },
-      { id: 'slot-8', slot: '08', title: 'Empty Slot', subtitle: 'Add your next game here', playable: false }
+      {
+        id: 'blackjack',
+        title: 'Blackjack',
+        subtitle: 'Beat the dealer to 21 with Hit, Stand, Double Down, and 3:2 Blackjack payouts.',
+        tag: '1–7 Players • Casino',
+        cardClass: 'bj-card',
+        art: `
+          <svg width="108" height="58" viewBox="0 0 108 58" aria-hidden="true">
+            <g transform="rotate(-10 42 32)">
+              <rect x="20" y="7" width="34" height="46" rx="5" fill="#fffdf8" stroke="#1d1a16" stroke-width="2.2"/>
+              <text x="37" y="25" text-anchor="middle" font-size="14" font-weight="900" fill="#1d1a16">A</text>
+              <text x="37" y="42" text-anchor="middle" font-size="15" fill="#1d1a16">♠</text>
+            </g>
+            <g transform="rotate(8 66 30)">
+              <rect x="50" y="6" width="34" height="46" rx="5" fill="#fffdf8" stroke="#1d1a16" stroke-width="2.2"/>
+              <text x="67" y="25" text-anchor="middle" font-size="14" font-weight="900" fill="#c9382b">J</text>
+              <text x="67" y="42" text-anchor="middle" font-size="15" fill="#c9382b">♥</text>
+            </g>
+          </svg>
+        `,
+        playable: true
+      },
+      {
+        id: 'hockey',
+        title: 'Air Hockey',
+        subtitle: 'Fast 60fps tabletop rink with 2-finger same-screen touch, AI, or online play.',
+        tag: '1–2 Players • Arcade',
+        cardClass: 'hockey-card',
+        art: `
+          <svg width="112" height="56" viewBox="0 0 112 56" aria-hidden="true">
+            <rect x="8" y="6" width="96" height="44" rx="8" fill="#f7f1e3" stroke="#1d1a16" stroke-width="2.4"/>
+            <line x1="56" y1="6" x2="56" y2="50" stroke="#c9382b" stroke-width="1.8" stroke-dasharray="4 3"/>
+            <circle cx="56" cy="28" r="10" fill="none" stroke="#277e8c" stroke-width="1.8"/>
+            <circle cx="28" cy="28" r="9" fill="#d4472f" stroke="#1d1a16" stroke-width="2"/>
+            <circle cx="84" cy="28" r="9" fill="#277e8c" stroke="#1d1a16" stroke-width="2"/>
+            <circle cx="56" cy="28" r="5" fill="#1d1a16"/>
+          </svg>
+        `,
+        playable: true
+      }
     ];
 
     const PLAYER_COLORS = [
@@ -2844,13 +3121,14 @@
       // Game 6: Five-Card Stud state
       stud: {
         initialized: false,
-        settings: loadJSON('ta_stud_settings', { ante: 1, bringIn: 2, smallBet: 4, bigBet: 8, startMoney: 100, downRiver: false }),
+        settings: loadJSON('ta_stud_settings', { ante: 1, bringIn: 2, smallBet: 4, bigBet: 8, startMoney: 100, downRiver: false, betMode: 'fixed', allowAllIn: true }),
         handNum: 1,
         money: {}, // playerId -> dollars
         seatIds: [], // 2..8 seated players
         deck: [], // remaining shuffled cards (host only, never sent to guests)
         hands: {}, // playerId -> array of cards (index 0 = hole card, 1..4 = face-up)
         foldedIds: [],
+        allInIds: [],
         street: 2, // 2, 3, 4, 5
         pot: 0,
         currentBet: 0,
@@ -2863,6 +3141,38 @@
         offlineFlipPeeking: false,
         lastActionText: '',
         lastResults: null
+      },
+
+      // Game 7: Blackjack state
+      bj: {
+        initialized: false,
+        settings: loadJSON('ta_bj_settings', { startMoney: 100, defaultBet: 10, dealerMode: 'bot', cardMode: 'modern' }),
+        handNum: 1,
+        money: {}, // playerId -> dollars
+        dealerId: null, // host playerId when dealerMode === 'host'
+        seatIds: [], // 1..7 players
+        shoe: [], // 6-deck shoe (host only)
+        dealerCards: [],
+        hands: {}, // playerId -> array of cards
+        bets: {}, // playerId -> current bet
+        betLockedIds: [], // online players who locked their bet
+        statuses: {}, // playerId -> 'playing' | 'stand' | 'bust' | 'blackjack'
+        turnIndex: 0,
+        phase: 'betting', // 'betting' | 'playing' | 'dealer_turn' | 'result'
+        lastResults: null
+      },
+
+      // Game 8: Air Hockey state
+      hockey: {
+        settings: loadJSON('ta_hockey_settings', { offlineMode: '2p', winTarget: 7, speed: 'normal' }),
+        running: false,
+        scoreTop: 0,
+        scoreBot: 0,
+        winner: null, // 'top' | 'bottom' | null
+        // Coordinates in 360x540 rink space
+        puck: { x: 180, y: 270, vx: 0, vy: 0 },
+        top: { x: 180, y: 80, vx: 0, vy: 0 },
+        bot: { x: 180, y: 460, vx: 0, vy: 0 }
       }
     };
 
@@ -2966,6 +3276,24 @@
           hands: sanitizedStudHands
         };
 
+        // Blackjack: hide dealer's hole card until dealer_turn/result; in Home mode also hide other players' card[0] until bust/BJ/result
+        const bjHome = state.bj.settings.cardMode === 'home';
+        const sanitizedBjHands = {};
+        Object.entries(state.bj.hands || {}).forEach(([pid, cards]) => {
+          if (!Array.isArray(cards)) return;
+          const st = state.bj.statuses?.[pid];
+          const revealed = !bjHome || state.bj.phase === 'result' || st === 'bust' || st === 'blackjack' || pid === guestPlayerId;
+          sanitizedBjHands[pid] = revealed ? [...cards] : cards.map((c, idx) => (idx === 0 ? null : c));
+        });
+        const sanitizedBj = {
+          ...state.bj,
+          shoe: [],
+          hands: sanitizedBjHands,
+          dealerCards: (state.bj.phase === 'result' || state.bj.phase === 'dealer_turn')
+            ? state.bj.dealerCards
+            : (state.bj.dealerCards || []).map((c, idx) => (idx === 1 ? null : c))
+        };
+
         const liveTappleRemaining = (state.tapple.running && !state.tapple.paused)
           ? Math.max(0, state.tapple.turnDeadline - Date.now())
           : state.tapple.remainingMs;
@@ -2985,6 +3313,8 @@
             cham: sanitizedCham,
             big2: sanitizedBig2,
             stud: sanitizedStud,
+            bj: sanitizedBj,
+            hockey: state.hockey,
             chat: state.chat
           }
         });
@@ -3091,6 +3421,8 @@
             showToast(msg.text);
           } else if (msg.type === 'CHAT_MSG' && msg.msg) {
             receiveChatMessage(msg.msg);
+          } else if (msg.type === 'HOCKEY_FRAME' && msg.frame) {
+            applyHockeyFrame(msg.frame);
           } else if (msg.type === 'KICKED') {
             wasKicked = true;
             leaveOnlineRoom(true);
@@ -3254,11 +3586,26 @@
       // Five-Card Stud actions
       else if (action === 'STUD_ACT') {
         if (state.stud.phase === 'betting' && state.stud.seatIds[state.stud.turnIndex] === playerId) {
-          studPlayerAction(playerId, data.act);
+          studPlayerAction(playerId, data.act, data.amount);
         }
       } else if (action === 'STUD_CHOOSE_FLIP') {
         if (state.stud.phase === 'choose_flip' && state.stud.pendingFlipIds.includes(playerId)) {
           studChooseFlipCard(playerId, data.flipIndex);
+        }
+      }
+      // Blackjack actions
+      else if (action === 'BJ_SET_BET') {
+        if (state.bj.phase === 'betting') bjSetBet(playerId, data.amount, data.lock);
+      } else if (action === 'BJ_ACT') {
+        if (state.bj.phase === 'playing' && state.bj.seatIds[state.bj.turnIndex] === playerId) {
+          bjPlayerAction(playerId, data.act);
+        }
+      }
+      // Air Hockey guest paddle input (Player 2 controls top paddle)
+      else if (action === 'HOCKEY_PADDLE') {
+        const guestP2 = state.players[1]?.id;
+        if (playerId === guestP2) {
+          hockeyApplyRemoteTopPaddle(data.x, data.y);
         }
       }
     }
@@ -3288,6 +3635,8 @@
         state.big2 = { ...payload.big2, sortBy: keepSort, selectedCards: keepSel };
       }
       if (payload.stud) state.stud = payload.stud;
+      if (payload.bj) state.bj = payload.bj;
+      if (payload.hockey) state.hockey = payload.hockey;
       if (Array.isArray(payload.chat)) {
         state.chat = payload.chat;
         renderChat();
@@ -3425,12 +3774,17 @@
         hues: 'Hues & Cues',
         chameleon: 'The Chameleon',
         big2: 'Big 2',
-        stud: 'Five-Card Stud'
+        stud: 'Five-Card Stud',
+        blackjack: 'Blackjack',
+        hockey: 'Air Hockey'
       };
       $('topbar-title').textContent = titles[viewName] || 'Boardgame Shelf';
 
       if (viewName !== 'tapple' && state.tapple.running) {
         stopTappleTimerLoop();
+      }
+      if (viewName !== 'hockey') {
+        stopHockeyLoop();
       }
       if (viewName === 'tapple') {
         ensureTappleInitialized();
@@ -3450,6 +3804,12 @@
       } else if (viewName === 'stud') {
         ensureStudInitialized();
         renderStud();
+      } else if (viewName === 'blackjack') {
+        ensureBjInitialized();
+        renderBlackjack();
+      } else if (viewName === 'hockey') {
+        renderHockeyUI();
+        startHockeyLoop();
       } else {
         renderHub();
       }
@@ -3650,8 +4010,10 @@
       state.cham.scores = {};
       state.big2.money = {};
       state.stud.money = {};
+      state.bj.money = {};
       const startCash = Number(state.big2.settings.startMoney) || 100;
       const studCash = Number(state.stud.settings.startMoney) || 100;
+      const bjCash = Number(state.bj.settings.startMoney) || 100;
       state.players.forEach(p => {
         state.tapple.scores[p.id] = 0;
         state.conn.scores[p.id] = 0;
@@ -3659,6 +4021,7 @@
         state.cham.scores[p.id] = 0;
         state.big2.money[p.id] = startCash;
         state.stud.money[p.id] = studCash;
+        state.bj.money[p.id] = bjCash;
       });
     }
 
@@ -4056,11 +4419,14 @@
       state.conn.spectrum = pick;
     }
 
-    function startConnectionsRound(advancePsychic = false) {
+    function startConnectionsRound(advancePsychic = false, forcedIndex = null) {
       if (!isHostOrOffline()) return;
       const c = state.conn;
       c.initialized = true;
-      if (advancePsychic) {
+      if (forcedIndex != null) {
+        c.round++;
+        c.psychicIndex = forcedIndex % Math.max(1, state.players.length);
+      } else if (advancePsychic) {
         c.round++;
         c.psychicIndex = (c.psychicIndex + 1) % Math.max(1, state.players.length);
       }
@@ -4318,18 +4684,16 @@
       $('dial-ticks').innerHTML = ticks.join('');
     }
 
-    // Touch & Mouse Dragging for the Semicircle Dial
+    // Touch & Mouse Dragging for the Semicircle Dial (locked to activePointerId so 2nd fingers never confuse it)
     function initDialPointerEvents() {
       const svg = $('dial-svg');
-      let dragging = false;
+      let activePointerId = null;
       let lastBroadcast = 0;
 
       function updateAngleFromEvent(e) {
         const rect = svg.getBoundingClientRect();
-        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-        const svgX = ((clientX - rect.left) / rect.width) * 400;
-        const svgY = ((clientY - rect.top) / rect.height) * 225;
+        const svgX = ((e.clientX - rect.left) / rect.width) * 400;
+        const svgY = ((e.clientY - rect.top) / rect.height) * 225;
         const dx = svgX - DIAL_CX;
         const dy = DIAL_CY - svgY;
         let angle;
@@ -4352,33 +4716,27 @@
         }
       }
 
-      const startDrag = (e) => {
+      svg.addEventListener('pointerdown', (e) => {
+        if (activePointerId !== null) return;
         const myId = state.net.mode === 'offline' ? 'local' : state.net.myPlayerId;
         if (!canPlayerMoveDial(myId)) return;
-        dragging = true;
+        activePointerId = e.pointerId;
+        try { svg.setPointerCapture(e.pointerId); } catch (_) {}
         updateAngleFromEvent(e);
-      };
-
-      const moveDrag = (e) => {
-        if (!dragging) return;
+      });
+      svg.addEventListener('pointermove', (e) => {
+        if (e.pointerId !== activePointerId) return;
         e.preventDefault();
         updateAngleFromEvent(e);
-      };
-
-      const endDrag = () => {
-        if (!dragging) return;
-        dragging = false;
+      });
+      const endDrag = (e) => {
+        if (e.pointerId !== activePointerId) return;
+        activePointerId = null;
         if (state.net.mode === 'host') broadcastState();
         else if (state.net.mode === 'guest') {
           sendToHost({ type: 'ACTION', action: 'CONN_DIAL_MOVE', data: { angle: state.conn.dialAngle } });
         }
       };
-
-      svg.addEventListener('pointerdown', (e) => {
-        svg.setPointerCapture(e.pointerId);
-        startDrag(e);
-      });
-      svg.addEventListener('pointermove', moveDrag);
       svg.addEventListener('pointerup', endDrag);
       svg.addEventListener('pointercancel', endDrag);
     }
@@ -4519,6 +4877,11 @@
           </div>
         `).join('');
 
+        const manualNext = !coopDone && c.settings.nextPlayerMode === 'manual';
+        const manualBtns = manualNext
+          ? `<div style="text-align:center;"><div class="section-title" style="margin:2px 0 6px;">Choose Next Psychic</div><div class="btn-row">${state.players.map((p, idx) => `<button class="btn btn-secondary btn-sm" data-conn-pick-next="${idx}">${escapeHTML(p.name)}</button>`).join('')}</div></div>`
+          : `<button class="btn btn-blue btn-block" id="btn-conn-next">${coopDone ? 'Play New Co-op Game' : 'Next Round (Rotate Psychic)'}</button>`;
+
         panel.innerHTML = `
           <div class="score-banner">
             <div style="font-size:1.18rem; font-weight:900;">
@@ -4528,11 +4891,7 @@
             ${coopDone ? `<div style="margin-top:8px; padding-top:8px; border-top:1.5px solid var(--line);"><strong>Final Team Score: ${c.sharedScore}</strong><br><span class="muted">"${rating}"</span></div>` : ''}
           </div>
           <div>${rowsHtml}</div>
-          ${isHostOrOffline() ? `
-            <button class="btn btn-blue btn-block" id="btn-conn-next">
-              ${coopDone ? 'Play New Co-op Game' : 'Next Round (Rotate Psychic)'}
-            </button>
-          ` : '<div class="muted" style="text-align:center;">Waiting for host to start next round...</div>'}
+          ${isHostOrOffline() ? manualBtns : '<div class="muted" style="text-align:center;">Waiting for host to start next round...</div>'}
         `;
       }
 
@@ -4574,6 +4933,9 @@
         if (coopDone) resetConnectionsMatch();
         else startConnectionsRound(true);
       };
+      panel.querySelectorAll('[data-conn-pick-next]').forEach(btn => {
+        btn.onclick = () => startConnectionsRound(false, Number(btn.dataset.connPickNext));
+      });
     }
 
     function renderConnCustomList() {
@@ -4620,11 +4982,14 @@
       }
     }
 
-    function startHuesRound(advanceCueGiver = false) {
+    function startHuesRound(advanceCueGiver = false, forcedIndex = null) {
       if (!isHostOrOffline()) return;
       const h = state.hues;
       h.initialized = true;
-      if (advanceCueGiver) {
+      if (forcedIndex != null) {
+        h.round++;
+        h.cueGiverIndex = forcedIndex % Math.max(1, state.players.length);
+      } else if (advanceCueGiver) {
         h.round++;
         h.cueGiverIndex = (h.cueGiverIndex + 1) % Math.max(1, state.players.length);
       }
@@ -4963,6 +5328,10 @@
             <span style="font-weight:900; color:${d.pts > 0 ? 'var(--sage)' : 'var(--ink-faint)'};">+${d.pts} pts</span>
           </div>
         `).join('');
+        const huesManual = h.settings.nextPlayerMode === 'manual';
+        const huesNextHtml = huesManual
+          ? `<div style="text-align:center;"><div class="section-title" style="margin:2px 0 6px;">Choose Next Cue Giver</div><div class="btn-row">${state.players.map((p, idx) => `<button class="btn btn-secondary btn-sm" data-hues-pick-next="${idx}">${escapeHTML(p.name)}</button>`).join('')}</div></div>`
+          : '<button class="btn btn-blue btn-block" id="btn-hues-next">Next Round (Rotate Cue Giver)</button>';
         panel.innerHTML = `
           <div class="score-banner">
             <div style="display:flex; align-items:center; justify-content:center; gap:10px;">
@@ -4974,7 +5343,7 @@
             </div>
           </div>
           <div>${rowsHtml}</div>
-          ${isHostOrOffline() ? '<button class="btn btn-blue btn-block" id="btn-hues-next">Next Round (Rotate Cue Giver)</button>' : '<div class="muted" style="text-align:center;">Waiting for host...</div>'}
+          ${isHostOrOffline() ? huesNextHtml : '<div class="muted" style="text-align:center;">Waiting for host...</div>'}
         `;
       }
 
@@ -5021,6 +5390,9 @@
 
       const nextHues = $('btn-hues-next');
       if (nextHues) nextHues.onclick = () => startHuesRound(true);
+      panel.querySelectorAll('[data-hues-pick-next]').forEach(btn => {
+        btn.onclick = () => startHuesRound(false, Number(btn.dataset.huesPickNext));
+      });
 
       const holdPeek = $('btn-hues-hold-peek');
       if (holdPeek && h.target) {
@@ -5062,11 +5434,14 @@
       }
     }
 
-    function startChamRound(advanceSpeaker = false) {
+    function startChamRound(advanceSpeaker = false, forcedIndex = null) {
       if (!isHostOrOffline()) return;
       const ch = state.cham;
       ch.initialized = true;
-      if (advanceSpeaker) {
+      if (forcedIndex != null) {
+        ch.round++;
+        ch.firstSpeakerIndex = forcedIndex % Math.max(1, state.players.length);
+      } else if (advanceSpeaker) {
         ch.round++;
         ch.firstSpeakerIndex = (ch.firstSpeakerIndex + 1) % Math.max(1, state.players.length);
       }
@@ -5456,6 +5831,11 @@
           </div>
         `).join('');
 
+        const chamManual = !res.overallWinnerName && ch.settings.nextPlayerMode === 'manual';
+        const chamNextHtml = chamManual
+          ? `<div style="text-align:center;"><div class="section-title" style="margin:2px 0 6px;">Choose Next First Speaker</div><div class="btn-row">${state.players.map((p, idx) => `<button class="btn btn-secondary btn-sm" data-cham-pick-next="${idx}">${escapeHTML(p.name)}</button>`).join('')}</div></div>`
+          : `<button class="btn btn-success btn-block" id="btn-cham-next">${res.overallWinnerName ? 'New Match' : 'Next Round'}</button>`;
+
         panel.innerHTML = `
           <div class="score-banner">
             <strong style="font-size:1.05rem;">${escapeHTML(headline)}</strong>
@@ -5463,7 +5843,7 @@
             ${res.overallWinnerName ? `<div style="margin-top:6px; font-weight:900; color:var(--red);">${escapeHTML(res.overallWinnerName)} reached the target and won the match!</div>` : ''}
           </div>
           <div>${rowsHtml}</div>
-          ${isHostOrOffline() ? `<button class="btn btn-success btn-block" id="btn-cham-next">${res.overallWinnerName ? 'New Match' : 'Next Round'}</button>` : '<div class="muted" style="text-align:center;">Waiting for host...</div>'}
+          ${isHostOrOffline() ? chamNextHtml : '<div class="muted" style="text-align:center;">Waiting for host...</div>'}
         `;
       }
 
@@ -5532,6 +5912,9 @@
         if (ch.lastResults?.overallWinnerName) resetChamMatch();
         else startChamRound(true);
       };
+      panel.querySelectorAll('[data-cham-pick-next]').forEach(btn => {
+        btn.onclick = () => startChamRound(false, Number(btn.dataset.chamPickNext));
+      });
     }
 
     /* =========================================================================
@@ -6237,10 +6620,15 @@
 
     function studPostChips(pid, amount) {
       const s = state.stud;
-      const amt = Math.max(0, Math.round(amount * 100) / 100);
-      s.money[pid] = Math.round(((s.money[pid] ?? 0) - amt) * 100) / 100;
+      const avail = Math.max(0, s.money[pid] ?? 0);
+      const amt = Math.min(avail, Math.max(0, Math.round(amount * 100) / 100));
+      s.money[pid] = Math.round((avail - amt) * 100) / 100;
       s.pot = Math.round((s.pot + amt) * 100) / 100;
       s.streetBets[pid] = Math.round(((s.streetBets[pid] ?? 0) + amt) * 100) / 100;
+      if (s.money[pid] <= 0 && !s.allInIds.includes(pid)) {
+        s.allInIds.push(pid);
+      }
+      return amt;
     }
 
     function ensureStudInitialized() {
@@ -6269,6 +6657,7 @@
       s.deck = studSecureDeck();
       s.hands = {};
       s.foldedIds = [];
+      s.allInIds = [];
       s.street = 2;
       s.pot = 0;
       s.currentBet = 0;
@@ -6286,13 +6675,17 @@
         return;
       }
 
-      // Collect Antes & deal 1 face-down + 1 face-up
-      const ante = Math.max(0, Number(s.settings.ante) || 0);
+      // Collect Antes (0 allowed!) & deal 1 face-down + 1 face-up
+      const anteRaw = Number(s.settings.ante);
+      const ante = Number.isFinite(anteRaw) ? Math.max(0, anteRaw) : 1;
       s.seatIds.forEach(pid => {
         s.streetBets[pid] = 0;
         if (ante > 0) {
-          s.money[pid] = Math.round(((s.money[pid] ?? 0) - ante) * 100) / 100;
-          s.pot = Math.round((s.pot + ante) * 100) / 100;
+          const avail = Math.max(0, s.money[pid] ?? 0);
+          const paid = Math.min(avail, ante);
+          s.money[pid] = Math.round((avail - paid) * 100) / 100;
+          s.pot = Math.round((s.pot + paid) * 100) / 100;
+          if (s.money[pid] <= 0 && !s.allInIds.includes(pid)) s.allInIds.push(pid);
         }
         s.hands[pid] = [s.deck.pop(), s.deck.pop()];
       });
@@ -6309,13 +6702,28 @@
       });
 
       const bringInPid = s.seatIds[bringInIdx];
-      const bringInAmt = Math.max(1, Number(s.settings.bringIn) || 2);
-      studPostChips(bringInPid, bringInAmt);
-      s.currentBet = bringInAmt;
-      s.actedIds = [bringInPid]; // bring-in player already posted; can still raise if action returns
       const bp = state.players.find(p => p.id === bringInPid);
-      s.lastActionText = `${bp?.name || 'Player'} posted ${formatMoney(bringInAmt)} bring-in (${studLabel(s.hands[bringInPid][1])})`;
-      s.turnIndex = (bringInIdx + 1) % s.seatIds.length;
+      const bringInRaw = Number(s.settings.bringIn);
+      const bringInAmt = Number.isFinite(bringInRaw) ? Math.max(0, bringInRaw) : 2;
+
+      if (bringInAmt > 0) {
+        const posted = studPostChips(bringInPid, bringInAmt);
+        s.currentBet = posted;
+        s.actedIds = [bringInPid];
+        s.lastActionText = `${bp?.name || 'Player'} posted ${formatMoney(posted)} bring-in (${studLabel(s.hands[bringInPid][1])})`;
+        s.turnIndex = studFindNextTurn(bringInIdx);
+      } else {
+        s.currentBet = 0;
+        s.actedIds = [];
+        s.lastActionText = `${bp?.name || 'Player'} has lowest card (${studLabel(s.hands[bringInPid][1])}) — acts first ($0 bring-in)`;
+        s.turnIndex = bringInIdx;
+      }
+
+      // If fewer than 2 players can still bet (everyone all-in), advance straight through
+      if (studBettingRoundComplete()) {
+        studAdvanceStreet();
+        return;
+      }
 
       renderStud();
       broadcastState();
@@ -6333,6 +6741,12 @@
       return state.stud.seatIds.filter(pid => !state.stud.foldedIds.includes(pid));
     }
 
+    function studCanActSeatIds() {
+      return state.stud.seatIds.filter(pid =>
+        !state.stud.foldedIds.includes(pid) && !state.stud.allInIds.includes(pid)
+      );
+    }
+
     function studStreetBetSize() {
       const s = state.stud;
       return s.street <= 3
@@ -6346,7 +6760,7 @@
       for (let step = 1; step <= n; step++) {
         const idx = (fromIdx + step) % n;
         const pid = s.seatIds[idx];
-        if (!s.foldedIds.includes(pid)) return idx;
+        if (!s.foldedIds.includes(pid) && !s.allInIds.includes(pid)) return idx;
       }
       return fromIdx;
     }
@@ -6355,24 +6769,30 @@
       const s = state.stud;
       const active = studActiveSeatIds();
       if (active.length <= 1) return true;
-      return active.every(pid =>
+      const canAct = studCanActSeatIds();
+      // If 0 players can act, or 1 player can act and has already matched currentBet
+      if (canAct.length === 0) return true;
+      if (canAct.length === 1 && (s.streetBets[canAct[0]] || 0) >= s.currentBet) return true;
+      return canAct.every(pid =>
         s.actedIds.includes(pid) && (s.streetBets[pid] || 0) >= s.currentBet
       );
     }
 
-    function studPlayerAction(playerId, act) {
+    function studPlayerAction(playerId, act, customAmount) {
       const s = state.stud;
       if (s.phase !== 'betting') return;
       if (state.net.mode === 'guest') {
-        sendToHost({ type: 'ACTION', action: 'STUD_ACT', data: { act } });
+        sendToHost({ type: 'ACTION', action: 'STUD_ACT', data: { act, amount: customAmount } });
         return;
       }
 
       const p = state.players.find(x => x.id === playerId);
       const pName = p?.name || 'Player';
+      const myCash = Math.max(0, s.money[playerId] ?? 0);
       const myBet = s.streetBets[playerId] || 0;
       const toCall = Math.max(0, s.currentBet - myBet);
       const betUnit = studStreetBetSize();
+      const allowAllIn = s.settings.allowAllIn !== false;
 
       if (act === 'fold') {
         s.foldedIds.push(playerId);
@@ -6382,22 +6802,52 @@
         if (!s.actedIds.includes(playerId)) s.actedIds.push(playerId);
         s.lastActionText = `${pName} checked`;
       } else if (act === 'call') {
-        if (toCall > 0) studPostChips(playerId, toCall);
-        if (!s.actedIds.includes(playerId)) s.actedIds.push(playerId);
-        s.lastActionText = toCall > 0 ? `${pName} called ${formatMoney(toCall)}` : `${pName} checked`;
+        if (toCall > myCash) {
+          if (!allowAllIn) return showToast('Not enough money to call — you must fold');
+          const posted = studPostChips(playerId, myCash);
+          if (!s.actedIds.includes(playerId)) s.actedIds.push(playerId);
+          s.lastActionText = `${pName} went ALL-IN (${formatMoney(posted)})`;
+        } else {
+          if (toCall > 0) studPostChips(playerId, toCall);
+          if (!s.actedIds.includes(playerId)) s.actedIds.push(playerId);
+          s.lastActionText = toCall > 0
+            ? (s.allInIds.includes(playerId) ? `${pName} called ALL-IN (${formatMoney(toCall)})` : `${pName} called ${formatMoney(toCall)}`)
+            : `${pName} checked`;
+        }
       } else if (act === 'bet_raise') {
-        const targetBet = s.currentBet === 0
-          ? betUnit
-          : (s.street === 2 && s.currentBet < betUnit ? betUnit : s.currentBet + betUnit);
+        let targetBet;
+        if (s.settings.betMode === 'nolimit' && customAmount != null) {
+          targetBet = Math.round(Number(customAmount) * 100) / 100;
+          if (!Number.isFinite(targetBet) || targetBet <= s.currentBet) {
+            return showToast(`Bet must be more than ${formatMoney(s.currentBet)}`);
+          }
+        } else {
+          targetBet = s.currentBet === 0
+            ? betUnit
+            : (s.street === 2 && s.currentBet < betUnit ? betUnit : s.currentBet + betUnit);
+        }
+
+        const needed = Math.max(0, Math.round((targetBet - myBet) * 100) / 100);
+        if (needed > myCash) {
+          if (!allowAllIn) return showToast(`You only have ${formatMoney(myCash)}`);
+          targetBet = Math.round((myBet + myCash) * 100) / 100;
+        }
         const addAmt = Math.max(0, targetBet - myBet);
-        studPostChips(playerId, addAmt);
+        if (addAmt <= 0) return showToast('Not enough money to bet');
+
         const wasZero = s.currentBet === 0;
-        s.currentBet = targetBet;
-        s.raisesThisStreet++;
-        s.actedIds = [playerId]; // everyone else must respond to the bet/raise
-        s.lastActionText = wasZero
-          ? `${pName} bet ${formatMoney(targetBet)}`
-          : `${pName} raised to ${formatMoney(targetBet)}`;
+        studPostChips(playerId, addAmt);
+        if (targetBet > s.currentBet) {
+          s.currentBet = targetBet;
+          s.raisesThisStreet++;
+          s.actedIds = [playerId];
+        } else if (!s.actedIds.includes(playerId)) {
+          s.actedIds.push(playerId);
+        }
+        const isAllIn = s.allInIds.includes(playerId);
+        s.lastActionText = isAllIn
+          ? `${pName} went ALL-IN to ${formatMoney(targetBet)}!`
+          : (wasZero ? `${pName} bet ${formatMoney(targetBet)}` : `${pName} raised to ${formatMoney(targetBet)}`);
       }
 
       Sound.tap();
@@ -6428,10 +6878,19 @@
     function studStartStreetBetting() {
       const s = state.stud;
       const active = studActiveSeatIds();
-      let bestPid = active[0];
+      const canAct = studCanActSeatIds();
+      if (canAct.length <= 1) {
+        if (s.street >= 5) {
+          studFinishHand(true);
+        } else {
+          studAdvanceStreet();
+        }
+        return;
+      }
+      let bestPid = canAct[0];
       let bestEval = evaluateStudHand(s.hands[bestPid].slice(1));
-      for (let i = 1; i < active.length; i++) {
-        const pid = active[i];
+      for (let i = 1; i < canAct.length; i++) {
+        const pid = canAct[i];
         const ev = evaluateStudHand(s.hands[pid].slice(1));
         if (studCompareScore(ev.score, bestEval.score) > 0) {
           bestEval = ev;
@@ -6553,10 +7012,10 @@
       return `<div class="stud-mini-card${redCls}"><span class="card-rank">${STUD_RANKS[studRank(card)]}</span><span class="card-suit">${STUD_SUITS[studSuit(card)]}</span></div>`;
     }
 
-    function renderStudFlipHoleCard(card, pid) {
+    function renderStudFlipHoleCard(card, pid, cardIdx = 0, pickable = false) {
       const redCls = studIsRed(card) ? ' red-suit' : '';
       return `
-        <div class="stud-flip-wrap" data-stud-hole="${pid}" style="cursor:pointer;">
+        <div class="stud-flip-wrap" data-stud-hole="${pid}" ${pickable ? `data-stud-flip-pick="${cardIdx}"` : ''} style="cursor:pointer;">
           <div class="stud-flip-inner">
             <div class="stud-flip-face">
               <div class="stud-mini-card card-back">?</div>
@@ -6579,7 +7038,11 @@
       const activePid = s.seatIds[s.turnIndex];
       const activePlayer = state.players.find(p => p.id === activePid);
       const betUnit = studStreetBetSize();
-      const peekTargetPid = isOffline ? activePid : myId;
+      const pendingFlips = s.pendingFlipIds || [];
+      const chooserPid = s.phase === 'choose_flip'
+        ? (isOffline ? pendingFlips[0] : (pendingFlips.includes(myId) ? myId : null))
+        : null;
+      const peekTargetPid = s.phase === 'choose_flip' ? chooserPid : (isOffline ? activePid : myId);
 
       $('stud-round-pill').textContent = `Hand ${s.handNum}`;
       const streetNames = { 2: '2nd Street', 3: '3rd Street', 4: '4th Street', 5: '5th Street (River)' };
@@ -6587,17 +7050,19 @@
         ? 'Showdown'
         : (s.phase === 'choose_flip' ? 'Down River: Flip 1' : (streetNames[s.street] || ''));
       $('stud-pot-val').textContent = formatMoney(s.pot);
-      $('stud-bet-info').textContent = `${s.street <= 3 ? 'Small' : 'Big'} Bet: ${formatMoney(betUnit)}`;
+      $('stud-bet-info').textContent = s.settings.betMode === 'nolimit'
+        ? 'No-Limit (Any Amount)'
+        : `${s.street <= 3 ? 'Small' : 'Big'} Bet: ${formatMoney(betUnit)}`;
       $('stud-to-call').textContent = s.currentBet > 0 ? `Current Bet: ${formatMoney(s.currentBet)}` : 'No bet yet';
 
       // Render Seats
       const showAllHoles = s.phase === 'showdown' && s.lastResults?.wasShowdown;
-      const pendingFlips = s.pendingFlipIds || [];
       $('stud-table').innerHTML = s.seatIds.map(pid => {
         const p = state.players.find(x => x.id === pid);
         const folded = s.foldedIds.includes(pid);
+        const isAllIn = (s.allInIds || []).includes(pid);
         const isTurn = (s.phase === 'betting' && pid === activePid) ||
-          (s.phase === 'choose_flip' && isOffline && pid === pendingFlips[0]);
+          (s.phase === 'choose_flip' && pid === chooserPid);
         const cash = s.money[pid] ?? 0;
         const streetBet = s.streetBets[pid] || 0;
         const cards = s.hands[pid] || [];
@@ -6605,14 +7070,17 @@
         const visibleUp = cards.filter((c, idx) => idx > 0 && !(isStillChoosingFlip && idx === 4) && c != null);
         const upLabel = visibleUp.length ? evaluateStudHand(visibleUp).name : '';
         const isPeekableHole = s.phase === 'betting' && pid === peekTargetPid && cards[0] != null && !folded;
+        const isChooseFlipOwner = s.phase === 'choose_flip' && pid === chooserPid && cards[0] != null && cards[4] != null;
 
         const cardsHtml = cards.map((c, idx) => {
           if (idx === 0) {
             if (showAllHoles) return renderStudMiniCard(c, false);
-            if (isPeekableHole) return renderStudFlipHoleCard(c, pid);
+            if (isChooseFlipOwner) return renderStudFlipHoleCard(c, pid, 0, true);
+            if (isPeekableHole) return renderStudFlipHoleCard(c, pid, 0, false);
             return renderStudMiniCard(c, true);
           }
           if (idx === 4 && isStillChoosingFlip) {
+            if (isChooseFlipOwner) return renderStudFlipHoleCard(c, pid, 4, true);
             return renderStudMiniCard(c, true);
           }
           return renderStudMiniCard(c, false);
@@ -6623,7 +7091,7 @@
             <div class="stud-seat-head">
               <span style="display:flex; align-items:center; gap:6px;">
                 <span class="player-dot" style="background:${p?.color || '#277e8c'}"></span>
-                <span>${escapeHTML(p?.name || 'Player')}${folded ? ' (Folded)' : ''}</span>
+                <span>${escapeHTML(p?.name || 'Player')}${folded ? ' (Folded)' : (isAllIn ? ' (All-In)' : '')}</span>
               </span>
               <span style="display:flex; align-items:center; gap:6px;">
                 ${streetBet > 0 && s.phase === 'betting' ? `<span class="muted" style="font-size:0.72rem;">Bet ${formatMoney(streetBet)}</span>` : ''}
@@ -6634,7 +7102,7 @@
               <div class="stud-cards-row">
                 ${cardsHtml}
               </div>
-              ${isPeekableHole ? `<button class="btn btn-secondary btn-sm" id="btn-stud-hold-peek" style="flex-shrink:0; min-height:40px; padding:6px 11px; font-size:0.78rem; user-select:none; -webkit-user-select:none;">Hold Flip</button>` : ''}
+              ${(isPeekableHole || isChooseFlipOwner) ? `<button class="btn btn-secondary btn-sm" id="btn-stud-hold-peek" style="flex-shrink:0; min-height:40px; padding:6px 11px; font-size:0.78rem; user-select:none; -webkit-user-select:none;">Hold Flip</button>` : ''}
             </div>
             ${!folded && upLabel && s.phase === 'betting' ? `<div class="muted" style="font-size:0.72rem;">Showing: ${escapeHTML(upLabel)}</div>` : ''}
           </div>
@@ -6674,7 +7142,6 @@
 
       // Down River: Choose 1 of 2 hidden cards (index 0 or index 4) to flip face-up
       if (s.phase === 'choose_flip') {
-        const chooserPid = isOffline ? pendingFlips[0] : (pendingFlips.includes(myId) ? myId : null);
         const chooserPlayer = state.players.find(p => p.id === chooserPid);
 
         if (!chooserPid) {
@@ -6687,42 +7154,42 @@
           return;
         }
 
-        const myHand = s.hands[chooserPid] || [];
-        const c0 = myHand[0];
-        const c4 = myHand[4];
-
-        if (isOffline && !s.offlineFlipPeeking) {
-          panel.innerHTML = `
-            <div class="privacy-box">
-              <strong>Pass phone to ${escapeHTML(chooserPlayer?.name || 'Player')}</strong>
-              <span class="muted">Down River: view your 2 hidden cards and choose 1 to flip face-up.</span>
-              <button class="btn btn-blue" id="btn-stud-flip-peek">Reveal My 2 Hidden Cards</button>
-            </div>
-          `;
-          $('btn-stud-flip-peek').onclick = () => {
-            s.offlineFlipPeeking = true;
-            Sound.tap();
-            renderStud();
-          };
-          return;
-        }
-
         panel.innerHTML = `
           <div style="text-align:center;">
-            <strong>${escapeHTML(chooserPlayer?.name || 'Your')}: Choose 1 Card to Flip Face-Up</strong>
-            <div class="muted" style="margin-top:3px;">The other card stays hidden until Showdown!</div>
+            <strong>${escapeHTML(chooserPlayer?.name || 'Your')}: Down River — Choose 1 Card to Show</strong>
+            <div class="muted" style="margin-top:3px;">Hold <strong>Hold Flip</strong> on your row to flip both hidden cards, then tap either card to reveal it!</div>
           </div>
-          <div style="display:flex; justify-content:center; gap:14px; padding:4px 0;">
-            <button class="btn btn-secondary" data-stud-flip-choice="0" style="flex-direction:column; padding:10px 14px; gap:6px;">
-              ${renderStudMiniCard(c0, false)}
-              <span style="font-size:0.78rem;">Flip ${studLabel(c0)}</span>
-            </button>
-            <button class="btn btn-secondary" data-stud-flip-choice="4" style="flex-direction:column; padding:10px 14px; gap:6px;">
-              ${renderStudMiniCard(c4, false)}
-              <span style="font-size:0.78rem;">Flip ${studLabel(c4)}</span>
-            </button>
+          <div class="btn-row">
+            <button class="btn btn-secondary btn-sm" data-stud-flip-choice="0">Show Left Card (?)</button>
+            <button class="btn btn-secondary btn-sm" data-stud-flip-choice="4">Show Right Card (?)</button>
           </div>
         `;
+
+        const holeEls = Array.from($('stud-table').querySelectorAll(`[data-stud-hole="${chooserPid}"]`));
+        const holdBtn = $('btn-stud-hold-peek');
+        if (holdBtn && holeEls.length) {
+          const setAllFlipped = (show) => holeEls.forEach(el => el.classList.toggle('flipped', show));
+          holdBtn.addEventListener('pointerdown', (e) => {
+            e.preventDefault();
+            try { holdBtn.setPointerCapture(e.pointerId); } catch (_) {}
+            setAllFlipped(true);
+          });
+          const hideAll = () => setAllFlipped(false);
+          holdBtn.addEventListener('pointerup', hideAll);
+          holdBtn.addEventListener('pointercancel', hideAll);
+          holdBtn.addEventListener('lostpointercapture', hideAll);
+          holdBtn.addEventListener('contextmenu', (e) => e.preventDefault());
+        }
+
+        // Tapping either of the 2 hidden cards directly on the row reveals it (works with a 2nd finger while holding Hold Flip!)
+        holeEls.forEach(el => {
+          el.addEventListener('pointerdown', (e) => {
+            e.preventDefault();
+            const pickIdx = Number(el.dataset.studFlipPick);
+            if (!Number.isNaN(pickIdx)) studChooseFlipCard(chooserPid, pickIdx);
+          });
+        });
+
         panel.querySelectorAll('[data-stud-flip-choice]').forEach(btn => {
           btn.onclick = () => studChooseFlipCard(chooserPid, Number(btn.dataset.studFlipChoice));
         });
@@ -6731,23 +7198,47 @@
 
       // Betting Phase
       const isMyTurn = isOffline || myId === activePid;
+      const myCash = Math.max(0, s.money[activePid] ?? 0);
       const myBet = s.streetBets[activePid] || 0;
       const toCall = Math.max(0, s.currentBet - myBet);
-      const canRaise = s.raisesThisStreet < 4;
-      const nextBetAmt = s.currentBet === 0
+      const allowAllIn = s.settings.allowAllIn !== false;
+      const isNoLimit = s.settings.betMode === 'nolimit';
+      const shortOfCall = toCall > myCash;
+      const maxTotalBet = Math.round((myBet + myCash) * 100) / 100;
+
+      const defaultRaiseTo = s.currentBet === 0
         ? betUnit
         : (s.street === 2 && s.currentBet < betUnit ? betUnit : s.currentBet + betUnit);
+      const fixedTargetBet = allowAllIn ? Math.min(defaultRaiseTo, maxTotalBet) : defaultRaiseTo;
+      const canRaiseFixed = !shortOfCall && s.raisesThisStreet < 4 && fixedTargetBet > s.currentBet && (allowAllIn ? myCash > toCall : (fixedTargetBet - myBet) <= myCash);
+      const canRaiseNoLimit = !shortOfCall && myCash > toCall;
+
+      const callLabel = toCall === 0
+        ? 'Check'
+        : (shortOfCall
+            ? (allowAllIn ? `All-In (${formatMoney(myCash)})` : `Can't Call (${formatMoney(toCall)})`)
+            : `Call ${formatMoney(toCall)}`);
+      const callDisabled = shortOfCall && !allowAllIn;
+
       panel.innerHTML = `
         <div style="text-align:center;">
           <div class="muted" style="font-size:0.78rem; font-weight:700; margin-bottom:3px;">${escapeHTML(s.lastActionText || '')}</div>
           <strong>${escapeHTML(activePlayer?.name || 'Player')}'s Turn</strong>
+          ${shortOfCall && !allowAllIn && isMyTurn ? `<div style="color:var(--red); font-size:0.78rem; font-weight:800; margin-top:4px;">Not enough money (${formatMoney(myCash)}) to cover ${formatMoney(toCall)} — must Fold.</div>` : ''}
         </div>
         ${isMyTurn ? `
           <div class="btn-row">
             <button class="btn btn-danger btn-sm" id="btn-stud-fold">Fold</button>
-            <button class="btn btn-secondary btn-sm" id="btn-stud-call">${toCall > 0 ? `Call ${formatMoney(toCall)}` : 'Check'}</button>
-            ${canRaise ? `<button class="btn btn-primary btn-sm" id="btn-stud-raise">${s.currentBet === 0 ? `Bet ${formatMoney(nextBetAmt)}` : `Raise to ${formatMoney(nextBetAmt)}`}</button>` : ''}
+            <button class="btn ${shortOfCall && allowAllIn ? 'btn-primary' : 'btn-secondary'} btn-sm" id="btn-stud-call" ${callDisabled ? 'disabled' : ''}>${callLabel}</button>
+            ${!isNoLimit && canRaiseFixed ? `<button class="btn btn-primary btn-sm" id="btn-stud-raise">${s.currentBet === 0 ? `Bet ${formatMoney(fixedTargetBet)}` : `Raise to ${formatMoney(fixedTargetBet)}`}</button>` : ''}
           </div>
+          ${isNoLimit && canRaiseNoLimit ? `
+            <div style="display:flex; gap:6px; align-items:center;">
+              <input id="stud-custom-raise" class="input" type="number" min="${s.currentBet + 1}" max="${maxTotalBet}" step="1" value="${Math.min(defaultRaiseTo, maxTotalBet)}" style="min-height:38px; padding:6px 10px; font-weight:800;" />
+              <button class="btn btn-primary btn-sm" id="btn-stud-raise" style="flex-shrink:0;">${s.currentBet === 0 ? 'Bet' : 'Raise To'}</button>
+              ${allowAllIn ? `<button class="btn btn-secondary btn-sm" id="btn-stud-allin" style="flex-shrink:0;">All-In (${formatMoney(maxTotalBet)})</button>` : ''}
+            </div>
+          ` : ''}
         ` : `<div class="muted" style="text-align:center;">Waiting for ${escapeHTML(activePlayer?.name || 'player')} to act...</div>`}
       `;
 
@@ -6777,7 +7268,997 @@
       if (callBtn) callBtn.onclick = () => studPlayerAction(activePid, toCall > 0 ? 'call' : 'check');
 
       const raiseBtn = $('btn-stud-raise');
-      if (raiseBtn) raiseBtn.onclick = () => studPlayerAction(activePid, 'bet_raise');
+      if (raiseBtn) raiseBtn.onclick = () => {
+        if (isNoLimit) {
+          const val = Number($('stud-custom-raise')?.value);
+          studPlayerAction(activePid, 'bet_raise', val);
+        } else {
+          studPlayerAction(activePid, 'bet_raise');
+        }
+      };
+
+      const allInBtn = $('btn-stud-allin');
+      if (allInBtn) allInBtn.onclick = () => studPlayerAction(activePid, 'bet_raise', maxTotalBet);
+    }
+
+    /* =========================================================================
+       8F. GAME 7: BLACKJACK
+       ========================================================================= */
+    function bjBuildShoe() {
+      const shoe = [];
+      for (let d = 0; d < 6; d++) {
+        for (let c = 0; c < 52; c++) shoe.push(c);
+      }
+      for (let i = shoe.length - 1; i > 0; i--) {
+        const j = Math.floor(randomFloat() * (i + 1));
+        [shoe[i], shoe[j]] = [shoe[j], shoe[i]];
+      }
+      return shoe;
+    }
+
+    function bjDrawCard() {
+      if (state.bj.shoe.length < 40) state.bj.shoe = bjBuildShoe();
+      return state.bj.shoe.pop();
+    }
+
+    function bjHandValue(cards) {
+      let total = 0;
+      let aces = 0;
+      (cards || []).forEach(c => {
+        if (c == null) return;
+        const r = studRank(c); // 0=2..8=10, 9=J, 10=Q, 11=K, 12=A
+        if (r === 12) { total += 11; aces++; }
+        else if (r >= 8) total += 10;
+        else total += (r + 2);
+      });
+      while (total > 21 && aces > 0) {
+        total -= 10;
+        aces--;
+      }
+      const isSoft = aces > 0 && total <= 21;
+      const isNatural = (cards || []).length === 2 && total === 21;
+      return { total, isSoft, isNatural };
+    }
+
+    function ensureBjInitialized() {
+      const startCash = Number(state.bj.settings.startMoney) || 100;
+      state.players.forEach(p => {
+        if (state.bj.money[p.id] == null) state.bj.money[p.id] = startCash;
+      });
+      if (!state.bj.initialized && isHostOrOffline()) {
+        state.bj.initialized = true;
+        startBjBetting(false);
+      }
+    }
+
+    function startBjBetting(incrementHand = false) {
+      if (!isHostOrOffline()) return;
+      const bj = state.bj;
+      bj.initialized = true;
+      if (incrementHand) bj.handNum++;
+
+      const startCash = Number(bj.settings.startMoney) || 100;
+      const defBet = Math.max(1, Number(bj.settings.defaultBet) || 10);
+      const hostIsDealer = bj.settings.dealerMode === 'host' && state.players.length >= 2;
+      bj.dealerId = hostIsDealer ? state.players[0].id : null;
+      bj.seatIds = (hostIsDealer ? state.players.slice(1, 8) : state.players.slice(0, 7)).map(p => p.id);
+      bj.dealerCards = [];
+      bj.hands = {};
+      bj.statuses = {};
+      bj.betLockedIds = [];
+      bj.phase = 'betting';
+      bj.turnIndex = 0;
+      bj.lastResults = null;
+
+      state.players.forEach(p => {
+        if (bj.money[p.id] == null) bj.money[p.id] = startCash;
+      });
+      bj.seatIds.forEach(pid => {
+        const avail = Math.max(0, bj.money[pid]);
+        bj.bets[pid] = avail > 0 ? Math.min(defBet, avail) : 0;
+      });
+
+      renderBlackjack();
+      broadcastState();
+    }
+
+    function resetBjMatch() {
+      const startCash = Number(state.bj.settings.startMoney) || 100;
+      state.bj.handNum = 1;
+      state.bj.money = {};
+      state.bj.shoe = bjBuildShoe();
+      state.players.forEach(p => { state.bj.money[p.id] = startCash; });
+      startBjBetting(false);
+    }
+
+    function bjSetBet(playerId, amount, lock = false) {
+      const bj = state.bj;
+      if (bj.phase !== 'betting') return;
+      if (state.net.mode === 'guest') {
+        sendToHost({ type: 'ACTION', action: 'BJ_SET_BET', data: { amount, lock } });
+        return;
+      }
+      const avail = Math.max(0, bj.money[playerId] ?? 0);
+      const val = Math.min(avail, Math.max(1, Math.round((Number(amount) || 1) * 100) / 100));
+      bj.bets[playerId] = avail > 0 ? val : 0;
+      if (lock && !bj.betLockedIds.includes(playerId)) bj.betLockedIds.push(playerId);
+      Sound.tap();
+      if (state.net.mode === 'host' && bj.betLockedIds.length >= bj.seatIds.length) {
+        bjDealHand();
+        return;
+      }
+      renderBlackjack();
+      broadcastState();
+    }
+
+    function bjDealHand() {
+      if (!isHostOrOffline()) return;
+      const bj = state.bj;
+      if (!bj.shoe.length) bj.shoe = bjBuildShoe();
+
+      // Deduct bets & deal 2 cards to each player + 2 to dealer
+      bj.seatIds.forEach(pid => {
+        const avail = Math.max(0, bj.money[pid] ?? 0);
+        const bet = Math.min(avail, Math.max(0, Number(bj.bets[pid]) || 0));
+        bj.bets[pid] = bet;
+        bj.money[pid] = Math.round((avail - bet) * 100) / 100;
+        bj.hands[pid] = [bjDrawCard(), bjDrawCard()];
+        const val = bjHandValue(bj.hands[pid]);
+        bj.statuses[pid] = val.isNatural ? 'blackjack' : 'playing';
+      });
+      bj.dealerCards = [bjDrawCard(), bjDrawCard()];
+      bj.phase = 'playing';
+      bj.turnIndex = 0;
+
+      // Advance to first player still 'playing'
+      bjAdvanceTurn();
+    }
+
+    function bjAdvanceTurn() {
+      const bj = state.bj;
+      while (bj.turnIndex < bj.seatIds.length && bj.statuses[bj.seatIds[bj.turnIndex]] !== 'playing') {
+        bj.turnIndex++;
+      }
+      if (bj.turnIndex >= bj.seatIds.length) {
+        const anyLive = bj.seatIds.some(pid => bj.statuses[pid] !== 'bust');
+        if (bj.dealerId && anyLive) {
+          // Host controls the Dealer's Hit / Stand manually!
+          bj.phase = 'dealer_turn';
+          renderBlackjack();
+          broadcastState();
+        } else {
+          bjRunDealerAndSettle();
+        }
+        return;
+      }
+      renderBlackjack();
+      broadcastState();
+    }
+
+    function bjDealerAction(act) {
+      if (!isHostOrOffline()) return;
+      const bj = state.bj;
+      if (bj.phase !== 'dealer_turn') return;
+      Sound.tap();
+      broadcastSfx('tap');
+      if (act === 'hit') {
+        bj.dealerCards.push(bjDrawCard());
+        const dv = bjHandValue(bj.dealerCards);
+        if (dv.total >= 21) {
+          bjRunDealerAndSettle(true);
+        } else {
+          renderBlackjack();
+          broadcastState();
+        }
+      } else {
+        bjRunDealerAndSettle(true);
+      }
+    }
+
+    function bjPlayerAction(playerId, act) {
+      const bj = state.bj;
+      if (bj.phase !== 'playing') return;
+      if (state.net.mode === 'guest') {
+        sendToHost({ type: 'ACTION', action: 'BJ_ACT', data: { act } });
+        return;
+      }
+
+      const hand = bj.hands[playerId] || [];
+      if (act === 'hit') {
+        hand.push(bjDrawCard());
+        const val = bjHandValue(hand);
+        if (val.total > 21) bj.statuses[playerId] = 'bust';
+        else if (val.total === 21) bj.statuses[playerId] = 'stand';
+      } else if (act === 'stand') {
+        bj.statuses[playerId] = 'stand';
+      } else if (act === 'double') {
+        const bet = bj.bets[playerId] || 0;
+        const avail = Math.max(0, bj.money[playerId] ?? 0);
+        if (hand.length !== 2 || avail < bet) return showToast('Not enough money to double down');
+        bj.money[playerId] = Math.round((avail - bet) * 100) / 100;
+        bj.bets[playerId] = Math.round((bet * 2) * 100) / 100;
+        hand.push(bjDrawCard());
+        const val = bjHandValue(hand);
+        bj.statuses[playerId] = val.total > 21 ? 'bust' : 'stand';
+      }
+
+      Sound.tap();
+      broadcastSfx('tap');
+
+      if (bj.statuses[playerId] !== 'playing') {
+        bj.turnIndex++;
+        bjAdvanceTurn();
+      } else {
+        renderBlackjack();
+        broadcastState();
+      }
+    }
+
+    function bjRunDealerAndSettle(manualDone = false) {
+      const bj = state.bj;
+      bj.phase = 'result';
+
+      // Auto Bot Dealer draws until 17+ if at least one player didn't bust
+      if (!manualDone) {
+        const anyLive = bj.seatIds.some(pid => bj.statuses[pid] !== 'bust');
+        if (anyLive) {
+          while (bjHandValue(bj.dealerCards).total < 17) {
+            bj.dealerCards.push(bjDrawCard());
+          }
+        }
+      }
+
+      const dVal = bjHandValue(bj.dealerCards);
+      const rows = [];
+      let houseNet = 0;
+
+      bj.seatIds.forEach(pid => {
+        const p = state.players.find(x => x.id === pid);
+        const pVal = bjHandValue(bj.hands[pid]);
+        const bet = bj.bets[pid] || 0;
+        let outcome = '';
+        let payoutReturn = 0; // total returned to stack (bet + profit)
+
+        if (pVal.total > 21) {
+          outcome = 'Bust';
+          payoutReturn = 0;
+        } else if (pVal.isNatural && !dVal.isNatural) {
+          outcome = 'Blackjack! (3:2)';
+          payoutReturn = Math.round(bet * 2.5 * 100) / 100;
+        } else if (dVal.isNatural && !pVal.isNatural) {
+          outcome = 'Dealer Blackjack';
+          payoutReturn = 0;
+        } else if (dVal.total > 21 || pVal.total > dVal.total) {
+          outcome = 'Win';
+          payoutReturn = bet * 2;
+        } else if (pVal.total === dVal.total) {
+          outcome = 'Push (Tie)';
+          payoutReturn = bet;
+        } else {
+          outcome = 'Lose';
+          payoutReturn = 0;
+        }
+
+        bj.money[pid] = Math.round(((bj.money[pid] ?? 0) + payoutReturn) * 100) / 100;
+        const net = Math.round((payoutReturn - bet) * 100) / 100;
+        houseNet = Math.round((houseNet - net) * 100) / 100;
+        rows.push({
+          name: p?.name || 'Player',
+          color: p?.color || '#277e8c',
+          total: pVal.total,
+          outcome,
+          net
+        });
+      });
+
+      if (bj.dealerId) {
+        bj.money[bj.dealerId] = Math.round(((bj.money[bj.dealerId] ?? 0) + houseNet) * 100) / 100;
+        const dp = state.players.find(x => x.id === bj.dealerId);
+        rows.unshift({
+          name: `${dp?.name || 'Host'} (Dealer)`,
+          color: dp?.color || '#2e7d5b',
+          total: dVal.total,
+          outcome: dVal.total > 21 ? 'Dealer Bust' : 'House',
+          net: houseNet
+        });
+      }
+
+      bj.lastResults = { dealerTotal: dVal.total, dealerBust: dVal.total > 21, rows };
+      Sound.win();
+      broadcastSfx('win');
+      renderBlackjack();
+      broadcastState();
+    }
+
+    function renderBlackjack() {
+      const bj = state.bj;
+      const isOffline = state.net.mode === 'offline';
+      const myId = isOffline ? null : state.net.myPlayerId;
+      const activePid = bj.phase === 'playing' ? bj.seatIds[bj.turnIndex] : null;
+      const activePlayer = state.players.find(p => p.id === activePid);
+
+      $('bj-round-pill').textContent = `Hand ${bj.handNum}`;
+      const pLabels = { betting: 'Place Bets', playing: 'Player Turns', dealer_turn: 'Dealer Turn', result: 'Dealer Reveal' };
+      $('bj-phase-pill').textContent = pLabels[bj.phase] || '';
+
+      // Dealer Box
+      const dealerPlayer = bj.dealerId ? state.players.find(p => p.id === bj.dealerId) : null;
+      const dealerTitleEl = $('bj-dealer-total').previousElementSibling;
+      if (dealerTitleEl) {
+        dealerTitleEl.textContent = dealerPlayer
+          ? `DEALER: ${dealerPlayer.name.toUpperCase()} (${formatMoney(bj.money[bj.dealerId] ?? 0)})`
+          : 'DEALER';
+      }
+      if (bj.dealerCards.length) {
+        const showHole = bj.phase === 'result' || bj.phase === 'dealer_turn';
+        $('bj-dealer-cards').innerHTML = bj.dealerCards.map((c, idx) =>
+          renderStudMiniCard(c, idx === 1 && !showHole)
+        ).join('');
+        if (showHole) {
+          const dv = bjHandValue(bj.dealerCards);
+          $('bj-dealer-total').textContent = dv.total > 21 ? `BUST (${dv.total})` : (dv.isNatural ? 'BLACKJACK (21)' : `Total: ${dv.total}`);
+        } else {
+          const up = bjHandValue([bj.dealerCards[0]]);
+          $('bj-dealer-total').textContent = `Showing: ${up.total}`;
+        }
+      } else {
+        $('bj-dealer-cards').innerHTML = '<div style="opacity:0.65; font-size:0.82rem;">Waiting for bets...</div>';
+        $('bj-dealer-total').textContent = '—';
+      }
+
+      // Seats
+      const isHomeMode = bj.settings.cardMode === 'home';
+      const peekBjPid = isOffline ? activePid : myId;
+      $('bj-seats').innerHTML = bj.seatIds.map(pid => {
+        const p = state.players.find(x => x.id === pid);
+        const cash = bj.money[pid] ?? 0;
+        const bet = bj.bets[pid] ?? 0;
+        const cards = bj.hands[pid] || [];
+        const st = bj.statuses[pid];
+        const isTurn = bj.phase === 'playing' && pid === activePid;
+        const holeHidden = isHomeMode && cards.length > 0 && bj.phase !== 'result' && st !== 'bust' && st !== 'blackjack';
+        const isPeekable = holeHidden && pid === peekBjPid && cards[0] != null;
+
+        const val = cards.length ? (holeHidden ? bjHandValue(cards.slice(1)) : bjHandValue(cards)) : null;
+        let badge = '';
+        if (st === 'blackjack') badge = 'Blackjack!';
+        else if (st === 'bust') badge = `Bust (${bjHandValue(cards).total})`;
+        else if (st === 'stand') badge = holeHidden ? `Stand (Up: ${val.total})` : `Stand (${val.total})`;
+        else if (val) badge = holeHidden ? `Up: ${val.total}` : (val.isSoft ? `Soft ${val.total}` : `${val.total}`);
+        else if (bj.phase === 'betting' && !isOffline && bj.betLockedIds.includes(pid)) badge = 'Ready';
+
+        const cardsHtml = cards.map((c, idx) => {
+          if (idx === 0 && holeHidden) {
+            return isPeekable ? renderStudFlipHoleCard(c, `bj-${pid}`, 0, false) : renderStudMiniCard(c, true);
+          }
+          return renderStudMiniCard(c, false);
+        }).join('');
+
+        return `
+          <div class="stud-seat ${isTurn ? 'active-seat' : ''} ${st === 'bust' ? 'folded-seat' : ''}">
+            <div class="stud-seat-head">
+              <span style="display:flex; align-items:center; gap:6px;">
+                <span class="player-dot" style="background:${p?.color || '#277e8c'}"></span>
+                <span>${escapeHTML(p?.name || 'Player')}</span>
+              </span>
+              <span style="display:flex; align-items:center; gap:6px;">
+                ${bet > 0 ? `<span class="muted" style="font-size:0.72rem;">Bet ${formatMoney(bet)}</span>` : ''}
+                ${badge ? `<span class="pill" style="padding:1px 7px; font-size:0.68rem;">${badge}</span>` : ''}
+                <span class="money-badge ${cash < 0 ? 'neg' : ''}">${formatMoney(cash)}</span>
+              </span>
+            </div>
+            ${cards.length ? `
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+                <div class="stud-cards-row">${cardsHtml}</div>
+                ${isPeekable ? `<button class="btn btn-secondary btn-sm" id="btn-bj-hold-peek" style="flex-shrink:0; min-height:40px; padding:6px 11px; font-size:0.78rem; user-select:none; -webkit-user-select:none;">Hold Flip</button>` : ''}
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+
+      // Bind Hold Flip for Blackjack Home mode
+      if (isHomeMode && peekBjPid) {
+        const bjHoleEl = $('bj-seats').querySelector(`[data-stud-hole="bj-${peekBjPid}"]`);
+        const bindBjFlip = (triggerEl) => {
+          if (!triggerEl || !bjHoleEl) return;
+          const setFlip = (show) => bjHoleEl.classList.toggle('flipped', show);
+          triggerEl.addEventListener('pointerdown', (e) => {
+            e.preventDefault();
+            try { triggerEl.setPointerCapture(e.pointerId); } catch (_) {}
+            setFlip(true);
+          });
+          const hideFlip = () => setFlip(false);
+          triggerEl.addEventListener('pointerup', hideFlip);
+          triggerEl.addEventListener('pointercancel', hideFlip);
+          triggerEl.addEventListener('lostpointercapture', hideFlip);
+          triggerEl.addEventListener('contextmenu', (e) => e.preventDefault());
+        };
+        bindBjFlip($('btn-bj-hold-peek'));
+        bindBjFlip(bjHoleEl);
+      }
+
+      // Action Panel
+      const panel = $('bj-action-panel');
+      if (bj.phase === 'betting') {
+        if (isOffline) {
+          const betRows = bj.seatIds.map(pid => {
+            const p = state.players.find(x => x.id === pid);
+            const avail = Math.max(0, bj.money[pid] ?? 0);
+            return `
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                <span style="font-size:0.84rem; font-weight:800;">${escapeHTML(p?.name || 'Player')} (${formatMoney(avail)})</span>
+                <input class="input" type="number" min="0" max="${avail}" step="5" value="${bj.bets[pid] || 0}" data-bj-bet-pid="${pid}" style="width:84px; min-height:34px; padding:4px 8px; text-align:center;" />
+              </div>
+            `;
+          }).join('');
+          panel.innerHTML = `
+            <div class="section-title" style="margin:0;">Set Bets</div>
+            <div style="display:flex; flex-direction:column; gap:7px;">${betRows}</div>
+            <button class="btn btn-success btn-block" id="btn-bj-deal">Deal Cards</button>
+          `;
+          panel.querySelectorAll('[data-bj-bet-pid]').forEach(inp => {
+            inp.onchange = () => { bj.bets[inp.dataset.bjBetPid] = Math.max(0, Number(inp.value) || 0); };
+          });
+          $('btn-bj-deal').onclick = () => bjDealHand();
+        } else {
+          const isHostDealer = bj.dealerId && myId === bj.dealerId;
+          const locked = bj.betLockedIds.includes(myId);
+          const avail = Math.max(0, bj.money[myId] ?? 0);
+          panel.innerHTML = `
+            <div style="text-align:center;">
+              <strong>${isHostDealer ? `You are the Dealer (${bj.betLockedIds.length}/${bj.seatIds.length} bets ready)` : `Place Your Bet (${bj.betLockedIds.length}/${bj.seatIds.length} ready)`}</strong>
+            </div>
+            ${!isHostDealer && !locked ? `
+              <div style="display:flex; gap:8px;">
+                <input id="bj-my-bet" class="input" type="number" min="1" max="${avail}" step="5" value="${bj.bets[myId] || 10}" />
+                <button class="btn btn-primary btn-sm" id="btn-bj-lock-bet" style="flex-shrink:0;">Lock Bet</button>
+              </div>
+            ` : (!isHostDealer ? '<div class="muted" style="text-align:center;">Bet locked! Waiting for other players...</div>' : '')}
+            ${isHostOrOffline() ? '<button class="btn btn-success btn-sm btn-block" id="btn-bj-deal">Deal Now</button>' : ''}
+          `;
+          const lockBtn = $('btn-bj-lock-bet');
+          if (lockBtn) lockBtn.onclick = () => bjSetBet(myId, $('bj-my-bet')?.value, true);
+          const dealBtn = $('btn-bj-deal');
+          if (dealBtn) dealBtn.onclick = () => bjDealHand();
+        }
+      } else if (bj.phase === 'dealer_turn') {
+        const dv = bjHandValue(bj.dealerCards);
+        panel.innerHTML = `
+          <div style="text-align:center;">
+            <strong>${escapeHTML(dealerPlayer?.name || 'Host')}'s Turn as Dealer (Total: ${dv.total})</strong>
+            <div class="muted" style="margin-top:3px;">Hit to draw another card or Stand to settle all bets.</div>
+          </div>
+          ${isHostOrOffline() ? `
+            <div class="btn-row">
+              <button class="btn btn-primary btn-sm" id="btn-bj-dealer-hit">Dealer Hit</button>
+              <button class="btn btn-success btn-sm" id="btn-bj-dealer-stand">Dealer Stand</button>
+            </div>
+          ` : '<div class="muted" style="text-align:center;">Waiting for Dealer to play...</div>'}
+        `;
+        const dh = $('btn-bj-dealer-hit');
+        if (dh) dh.onclick = () => bjDealerAction('hit');
+        const ds = $('btn-bj-dealer-stand');
+        if (ds) ds.onclick = () => bjDealerAction('stand');
+      } else if (bj.phase === 'playing') {
+        const isMyTurn = isOffline || myId === activePid;
+        const hand = bj.hands[activePid] || [];
+        const bet = bj.bets[activePid] || 0;
+        const canDouble = hand.length === 2 && (bj.money[activePid] ?? 0) >= bet && bet > 0;
+        panel.innerHTML = `
+          <div style="text-align:center;">
+            <strong>${escapeHTML(activePlayer?.name || 'Player')}'s Turn</strong>
+          </div>
+          ${isMyTurn ? `
+            <div class="btn-row">
+              <button class="btn btn-primary btn-sm" id="btn-bj-hit">Hit</button>
+              <button class="btn btn-secondary btn-sm" id="btn-bj-stand">Stand</button>
+              ${canDouble ? `<button class="btn btn-blue btn-sm" id="btn-bj-double">Double (${formatMoney(bet)})</button>` : ''}
+            </div>
+          ` : `<div class="muted" style="text-align:center;">Waiting for ${escapeHTML(activePlayer?.name || 'player')}...</div>`}
+        `;
+        const hBtn = $('btn-bj-hit');
+        if (hBtn) hBtn.onclick = () => bjPlayerAction(activePid, 'hit');
+        const sBtn = $('btn-bj-stand');
+        if (sBtn) sBtn.onclick = () => bjPlayerAction(activePid, 'stand');
+        const dBtn = $('btn-bj-double');
+        if (dBtn) dBtn.onclick = () => bjPlayerAction(activePid, 'double');
+      } else if (bj.phase === 'result') {
+        const res = bj.lastResults || { dealerTotal: 0, dealerBust: false, rows: [] };
+        const rowsHtml = res.rows.map(r => `
+          <div style="display:flex; justify-content:space-between; align-items:center; padding:5px 0; border-bottom:1.5px solid var(--line);">
+            <span style="display:flex; align-items:center; gap:7px;">
+              <span class="player-dot" style="background:${r.color}"></span>
+              <strong>${escapeHTML(r.name)} (${r.total})</strong>
+              <span class="muted" style="font-size:0.74rem;">${escapeHTML(r.outcome)}</span>
+            </span>
+            <strong style="font-variant-numeric:tabular-nums; color:${r.net > 0 ? 'var(--sage)' : (r.net < 0 ? 'var(--red)' : 'var(--ink-soft)')};">
+              ${r.net > 0 ? '+' : ''}${formatMoney(r.net)}
+            </strong>
+          </div>
+        `).join('');
+        panel.innerHTML = `
+          <div>${rowsHtml}</div>
+          ${isHostOrOffline() ? '<button class="btn btn-success btn-block" id="btn-bj-next">Next Hand</button>' : '<div class="muted" style="text-align:center;">Waiting for host...</div>'}
+        `;
+        const nextBtn = $('btn-bj-next');
+        if (nextBtn) nextBtn.onclick = () => startBjBetting(true);
+      }
+    }
+
+    /* =========================================================================
+       8G. GAME 8: AIR HOCKEY (TRUE MULTI-TOUCH + ONLINE 60FPS RINK)
+       ========================================================================= */
+    const HK_W = 360, HK_H = 540, HK_PR = 26, HK_BR = 15, HK_GOAL_W = 132;
+    let hockeyRaf = null;
+    let hockeyLastFrameSend = 0;
+    let hockeyLastPaddleSend = 0;
+    let hockeyAiRetreatUntil = 0;
+    // Per-finger multi-touch map: pointerId -> 'top' | 'bottom' (prevents 2 simultaneous fingers from confusing each other!)
+    const hockeyPointers = new Map();
+
+    function hockeyIsGuestMirrored() {
+      return state.net.mode === 'guest';
+    }
+
+    function hockeyResetPositions(serveTo = null) {
+      const hk = state.hockey;
+      hk.top = { x: HK_W / 2, y: 80, vx: 0, vy: 0 };
+      hk.bot = { x: HK_W / 2, y: HK_H - 80, vx: 0, vy: 0 };
+      const py = serveTo === 'top' ? HK_H / 2 - 55 : (serveTo === 'bottom' ? HK_H / 2 + 55 : HK_H / 2);
+      hk.puck = { x: HK_W / 2, y: py, vx: 0, vy: 0 };
+    }
+
+    function hockeyResetMatch() {
+      const hk = state.hockey;
+      hk.scoreTop = 0;
+      hk.scoreBot = 0;
+      hk.winner = null;
+      hk.running = false;
+      hockeyResetPositions(null);
+      renderHockeyUI();
+      drawHockey();
+      broadcastState();
+    }
+
+    function hockeyApplyRemoteTopPaddle(rx, ry) {
+      const hk = state.hockey;
+      const nx = clamp(rx, HK_PR, HK_W - HK_PR);
+      const ny = clamp(ry, HK_PR, HK_H / 2 - HK_PR);
+      hk.top.vx = nx - hk.top.x;
+      hk.top.vy = ny - hk.top.y;
+      hk.top.x = nx;
+      hk.top.y = ny;
+    }
+
+    function applyHockeyFrame(f) {
+      const hk = state.hockey;
+      hk.puck.x = f.px; hk.puck.y = f.py;
+      hk.bot.x = f.bx; hk.bot.y = f.by;
+      // Only overwrite top paddle if guest isn't actively dragging it locally
+      if (state.net.mode !== 'guest' || !Array.from(hockeyPointers.values()).includes('top')) {
+        hk.top.x = f.tx; hk.top.y = f.ty;
+      }
+      if (f.st !== hk.scoreTop || f.sb !== hk.scoreBot || f.w !== hk.winner || f.r !== hk.running) {
+        hk.scoreTop = f.st;
+        hk.scoreBot = f.sb;
+        hk.winner = f.w;
+        hk.running = f.r;
+        renderHockeyUI();
+      }
+    }
+
+    function renderHockeyUI() {
+      const hk = state.hockey;
+      const isOnline = state.net.mode !== 'offline';
+      const p1 = state.players[0]?.name || 'Player 1';
+      const p2 = isOnline
+        ? (state.players[1]?.name || 'Waiting P2...')
+        : (hk.settings.offlineMode === 'ai' ? 'AI Bot' : (state.players[1]?.name || 'Player 2'));
+
+      if (hockeyIsGuestMirrored()) {
+        $('hockey-score-pill').textContent = `${hk.scoreBot} – ${hk.scoreTop}`;
+        $('hockey-top-name').textContent = `Top: ${p1}`;
+        $('hockey-bot-name').textContent = `You: ${p2}`;
+      } else {
+        $('hockey-score-pill').textContent = `${hk.scoreTop} – ${hk.scoreBot}`;
+        $('hockey-top-name').textContent = `Top: ${p2}`;
+        $('hockey-bot-name').textContent = `Bottom: ${p1}`;
+      }
+      $('hockey-mode-pill').textContent = isOnline
+        ? 'Online 1v1'
+        : (hk.settings.offlineMode === 'ai' ? 'vs AI' : '2P Multi-Touch');
+
+      const startBtn = $('btn-hockey-start');
+      startBtn.classList.toggle('hidden', state.net.mode === 'guest');
+      startBtn.textContent = hk.winner ? 'Play Again' : (hk.running ? 'Pause' : 'Start Match');
+    }
+
+    function stepHockeyPhysics() {
+      const hk = state.hockey;
+      if (!hk.running || !isHostOrOffline()) return;
+
+      // Offline AI paddle on top half (backs off when puck is in a top corner so it can NEVER trap it)
+      if (state.net.mode === 'offline' && hk.settings.offlineMode === 'ai') {
+        const now = performance.now();
+        const aiSpeed = hk.settings.speed === 'fast' ? 6.4 : 4.6;
+        const distToPuck = Math.hypot(hk.puck.x - hk.top.x, hk.puck.y - hk.top.y);
+        const inTopCorner = hk.puck.y < 85 && (hk.puck.x < 82 || hk.puck.x > HK_W - 82);
+
+        // If puck is in a corner or bouncing tight against the AI near a wall, immediately retreat to center defense!
+        if (inTopCorner || (distToPuck < HK_PR + HK_BR + 10 && (hk.puck.x < 52 || hk.puck.x > HK_W - 52 || hk.puck.y < 52))) {
+          hockeyAiRetreatUntil = now + 500;
+        }
+
+        let targetX, targetY;
+        if (now < hockeyAiRetreatUntil) {
+          // Pull back to center-goal guard position, giving the puck plenty of room to bounce out
+          targetX = HK_W / 2;
+          targetY = 105;
+        } else {
+          targetX = hk.puck.y < HK_H * 0.62 ? clamp(hk.puck.x, HK_PR + 26, HK_W - HK_PR - 26) : HK_W / 2;
+          targetY = hk.puck.y < HK_H / 2 - 10 ? clamp(hk.puck.y - 14, HK_PR + 16, HK_H / 2 - HK_PR) : 78;
+        }
+
+        const dx = targetX - hk.top.x;
+        const dy = targetY - hk.top.y;
+        const dist = Math.hypot(dx, dy) || 1;
+        const move = Math.min(dist, aiSpeed);
+        hk.top.vx = (dx / dist) * move;
+        hk.top.vy = (dy / dist) * move;
+        hk.top.x = clamp(hk.top.x + hk.top.vx, HK_PR, HK_W - HK_PR);
+        hk.top.y = clamp(hk.top.y + hk.top.vy, HK_PR, HK_H / 2 - HK_PR);
+      }
+
+      const maxSpd = hk.settings.speed === 'fast' ? 16 : 12.5;
+      const steps = 3; // Sub-steps prevent tunneling at high speed
+      const goalLeft = (HK_W - HK_GOAL_W) / 2;
+      const goalRight = (HK_W + HK_GOAL_W) / 2;
+
+      for (let s = 0; s < steps; s++) {
+        hk.puck.x += hk.puck.vx / steps;
+        hk.puck.y += hk.puck.vy / steps;
+
+        // Left & Right wall bounce
+        if (hk.puck.x < HK_BR) {
+          hk.puck.x = HK_BR;
+          hk.puck.vx = Math.abs(hk.puck.vx) * 0.96;
+          Sound.tone(320, 0.03, 'triangle', 0.08);
+        } else if (hk.puck.x > HK_W - HK_BR) {
+          hk.puck.x = HK_W - HK_BR;
+          hk.puck.vx = -Math.abs(hk.puck.vx) * 0.96;
+          Sound.tone(320, 0.03, 'triangle', 0.08);
+        }
+
+        // Top & Bottom walls / Goals
+        const inGoalX = hk.puck.x > goalLeft + HK_BR * 0.4 && hk.puck.x < goalRight - HK_BR * 0.4;
+        if (hk.puck.y < HK_BR) {
+          if (inGoalX) {
+            // Bottom player scored!
+            hk.scoreBot++;
+            Sound.win();
+            broadcastSfx('win');
+            if (hk.scoreBot >= Number(hk.settings.winTarget)) {
+              hk.winner = 'bottom';
+              hk.running = false;
+            } else {
+              hockeyResetPositions('top');
+            }
+            renderHockeyUI();
+            broadcastState();
+            return;
+          } else {
+            hk.puck.y = HK_BR;
+            hk.puck.vy = Math.abs(hk.puck.vy) * 0.96;
+            Sound.tone(320, 0.03, 'triangle', 0.08);
+          }
+        } else if (hk.puck.y > HK_H - HK_BR) {
+          if (inGoalX) {
+            // Top player scored!
+            hk.scoreTop++;
+            Sound.win();
+            broadcastSfx('win');
+            if (hk.scoreTop >= Number(hk.settings.winTarget)) {
+              hk.winner = 'top';
+              hk.running = false;
+            } else {
+              hockeyResetPositions('bottom');
+            }
+            renderHockeyUI();
+            broadcastState();
+            return;
+          } else {
+            hk.puck.y = HK_H - HK_BR;
+            hk.puck.vy = -Math.abs(hk.puck.vy) * 0.96;
+            Sound.tone(320, 0.03, 'triangle', 0.08);
+          }
+        }
+
+        // 45° corner bumpers (like a real rounded air hockey table) so the puck can NEVER wedge in a 90° corner
+        const cornerCut = 48;
+        const corners = [
+          { d: hk.puck.x + hk.puck.y, nx: Math.SQRT1_2, ny: Math.SQRT1_2 },
+          { d: (HK_W - hk.puck.x) + hk.puck.y, nx: -Math.SQRT1_2, ny: Math.SQRT1_2 },
+          { d: hk.puck.x + (HK_H - hk.puck.y), nx: Math.SQRT1_2, ny: -Math.SQRT1_2 },
+          { d: (HK_W - hk.puck.x) + (HK_H - hk.puck.y), nx: -Math.SQRT1_2, ny: -Math.SQRT1_2 }
+        ];
+        corners.forEach(cn => {
+          const minD = cornerCut + HK_BR;
+          if (cn.d < minD) {
+            const push = (minD - cn.d) * Math.SQRT1_2 + 0.5;
+            hk.puck.x += cn.nx * push;
+            hk.puck.y += cn.ny * push;
+            const vn = hk.puck.vx * cn.nx + hk.puck.vy * cn.ny;
+            if (vn < 0) {
+              hk.puck.vx -= 1.92 * vn * cn.nx;
+              hk.puck.vy -= 1.92 * vn * cn.ny;
+            }
+          }
+        });
+
+        // Paddle collisions (Top & Bottom)
+        [hk.top, hk.bot].forEach(pad => {
+          const dx = hk.puck.x - pad.x;
+          const dy = hk.puck.y - pad.y;
+          const dist = Math.hypot(dx, dy);
+          const minDist = HK_PR + HK_BR;
+          if (dist < minDist) {
+            const nx = dist > 0.001 ? dx / dist : 0;
+            const ny = dist > 0.001 ? dy / dist : 1;
+            hk.puck.x = pad.x + nx * (minDist + 0.5);
+            hk.puck.y = pad.y + ny * (minDist + 0.5);
+
+            const relVx = hk.puck.vx - pad.vx;
+            const relVy = hk.puck.vy - pad.vy;
+            const sep = relVx * nx + relVy * ny;
+            if (sep < 0) {
+              hk.puck.vx -= 1.85 * sep * nx;
+              hk.puck.vy -= 1.85 * sep * ny;
+            }
+            hk.puck.vx += pad.vx * 0.45;
+            hk.puck.vy += pad.vy * 0.45;
+
+            const spd = Math.hypot(hk.puck.vx, hk.puck.vy);
+            if (spd > maxSpd) {
+              hk.puck.vx = (hk.puck.vx / spd) * maxSpd;
+              hk.puck.vy = (hk.puck.vy / spd) * maxSpd;
+            }
+            Sound.tone(520, 0.04, 'triangle', 0.12);
+          }
+        });
+      }
+
+      // Anti-corner-trap nudge: if puck stalls tight in any corner, gently kick it back toward play
+      const nearSideWall = hk.puck.x <= HK_BR + 4 || hk.puck.x >= HK_W - HK_BR - 4;
+      const nearEndWall = hk.puck.y <= HK_BR + 4 || hk.puck.y >= HK_H - HK_BR - 4;
+      if (nearSideWall && nearEndWall && Math.hypot(hk.puck.vx, hk.puck.vy) < 3.5) {
+        hk.puck.vx += (HK_W / 2 - hk.puck.x) * 0.035;
+        hk.puck.vy += (HK_H / 2 - hk.puck.y) * 0.035;
+      }
+
+      // Gentle rink friction + paddle velocity decay
+      hk.puck.vx *= 0.993;
+      hk.puck.vy *= 0.993;
+      hk.top.vx *= 0.65; hk.top.vy *= 0.65;
+      hk.bot.vx *= 0.65; hk.bot.vy *= 0.65;
+
+      // Stream lightweight 30Hz frames to online guest(s)
+      if (state.net.mode === 'host') {
+        const now = performance.now();
+        if (now - hockeyLastFrameSend > 32) {
+          hockeyLastFrameSend = now;
+          const frame = {
+            px: Math.round(hk.puck.x * 10) / 10,
+            py: Math.round(hk.puck.y * 10) / 10,
+            bx: Math.round(hk.bot.x * 10) / 10,
+            by: Math.round(hk.bot.y * 10) / 10,
+            tx: Math.round(hk.top.x * 10) / 10,
+            ty: Math.round(hk.top.y * 10) / 10,
+            st: hk.scoreTop, sb: hk.scoreBot, w: hk.winner, r: hk.running
+          };
+          Object.values(state.net.conns).forEach(c => {
+            if (c.open) c.send({ type: 'HOCKEY_FRAME', frame });
+          });
+        }
+      }
+    }
+
+    function drawHockey() {
+      const canvas = $('hockey-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const hk = state.hockey;
+      const mirrored = hockeyIsGuestMirrored();
+      const mapX = (x) => mirrored ? (HK_W - x) : x;
+      const mapY = (y) => mirrored ? (HK_H - y) : y;
+
+      // Ice Rink Cream Surface
+      ctx.fillStyle = '#f7f1e3';
+      ctx.fillRect(0, 0, HK_W, HK_H);
+
+      // Center Line & Circle
+      ctx.strokeStyle = '#d4472f';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(0, HK_H / 2);
+      ctx.lineTo(HK_W, HK_H / 2);
+      ctx.stroke();
+
+      ctx.strokeStyle = '#277e8c';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(HK_W / 2, HK_H / 2, 54, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Draw visible 45° corner bumpers on the rink
+      ctx.fillStyle = '#1d1a16';
+      const cCut = 44;
+      [[0,0,cCut,0,0,cCut], [HK_W,0,HK_W-cCut,0,HK_W,cCut], [0,HK_H,cCut,HK_H,0,HK_H-cCut], [HK_W,HK_H,HK_W-cCut,HK_H,HK_W,HK_H-cCut]].forEach(t => {
+        ctx.beginPath();
+        ctx.moveTo(t[0], t[1]);
+        ctx.lineTo(t[2], t[3]);
+        ctx.lineTo(t[4], t[5]);
+        ctx.closePath();
+        ctx.fill();
+      });
+
+      // Goal Creases
+      const gL = (HK_W - HK_GOAL_W) / 2;
+      ctx.fillStyle = '#1d1a16';
+      ctx.fillRect(gL, 0, HK_GOAL_W, 8);
+      ctx.fillRect(gL, HK_H - 8, HK_GOAL_W, 8);
+
+      ctx.strokeStyle = '#d4472f';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(HK_W / 2, 0, HK_GOAL_W / 2, 0, Math.PI);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(HK_W / 2, HK_H, HK_GOAL_W / 2, Math.PI, Math.PI * 2);
+      ctx.stroke();
+
+      // Draw Paddles
+      const drawPad = (x, y, fill) => {
+        const px = mapX(x), py = mapY(y);
+        ctx.beginPath();
+        ctx.arc(px, py, HK_PR, 0, Math.PI * 2);
+        ctx.fillStyle = fill;
+        ctx.fill();
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = '#1d1a16';
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(px, py, HK_PR * 0.44, 0, Math.PI * 2);
+        ctx.fillStyle = '#fffdf8';
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      };
+      drawPad(hk.top.x, hk.top.y, '#d4472f');
+      drawPad(hk.bot.x, hk.bot.y, '#277e8c');
+
+      // Draw Puck
+      const pkX = mapX(hk.puck.x), pkY = mapY(hk.puck.y);
+      ctx.beginPath();
+      ctx.arc(pkX, pkY, HK_BR, 0, Math.PI * 2);
+      ctx.fillStyle = '#1d1a16';
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = '#e6a732';
+      ctx.stroke();
+
+      // Pause / Winner overlay
+      if (!hk.running) {
+        ctx.fillStyle = 'rgba(29, 26, 22, 0.56)';
+        ctx.fillRect(0, HK_H / 2 - 42, HK_W, 84);
+        ctx.fillStyle = '#fffdf8';
+        ctx.font = '900 22px -apple-system, BlinkMacSystemFont, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        const msg = hk.winner
+          ? `${hk.winner === 'bottom' ? (state.players[0]?.name || 'Bottom') : (state.players[1]?.name || 'Top')} Wins!`
+          : 'Tap Start Match';
+        ctx.fillText(msg, HK_W / 2, HK_H / 2);
+      }
+    }
+
+    function startHockeyLoop() {
+      stopHockeyLoop();
+      const loop = () => {
+        if (state.view !== 'hockey') { hockeyRaf = null; return; }
+        stepHockeyPhysics();
+        drawHockey();
+        hockeyRaf = requestAnimationFrame(loop);
+      };
+      hockeyRaf = requestAnimationFrame(loop);
+    }
+
+    function stopHockeyLoop() {
+      if (hockeyRaf) cancelAnimationFrame(hockeyRaf);
+      hockeyRaf = null;
+      hockeyPointers.clear();
+    }
+
+    function initHockeyMultiTouch() {
+      const canvas = $('hockey-canvas');
+      if (!canvas) return;
+
+      const toRinkXY = (e) => {
+        const rect = canvas.getBoundingClientRect();
+        let x = ((e.clientX - rect.left) / rect.width) * HK_W;
+        let y = ((e.clientY - rect.top) / rect.height) * HK_H;
+        if (hockeyIsGuestMirrored()) {
+          x = HK_W - x;
+          y = HK_H - y;
+        }
+        return { x, y };
+      };
+
+      const moveSide = (side, x, y) => {
+        const hk = state.hockey;
+        if (side === 'top') {
+          const nx = clamp(x, HK_PR, HK_W - HK_PR);
+          const ny = clamp(y, HK_PR, HK_H / 2 - HK_PR);
+          hk.top.vx = nx - hk.top.x;
+          hk.top.vy = ny - hk.top.y;
+          hk.top.x = nx;
+          hk.top.y = ny;
+          if (state.net.mode === 'guest') {
+            const now = performance.now();
+            if (now - hockeyLastPaddleSend > 28) {
+              hockeyLastPaddleSend = now;
+              sendToHost({ type: 'ACTION', action: 'HOCKEY_PADDLE', data: { x: nx, y: ny } });
+            }
+          }
+        } else {
+          const nx = clamp(x, HK_PR, HK_W - HK_PR);
+          const ny = clamp(y, HK_H / 2 + HK_PR, HK_H - HK_PR);
+          hk.bot.vx = nx - hk.bot.x;
+          hk.bot.vy = ny - hk.bot.y;
+          hk.bot.x = nx;
+          hk.bot.y = ny;
+        }
+      };
+
+      // Each finger gets its own pointerId mapped strictly to 'top' or 'bottom'
+      canvas.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+        const { x, y } = toRinkXY(e);
+        const hk = state.hockey;
+
+        let side = null;
+        if (state.net.mode === 'host') {
+          side = 'bottom';
+        } else if (state.net.mode === 'guest') {
+          if (state.net.myPlayerId === state.players[1]?.id) side = 'top';
+        } else {
+          // Offline same-device: top half controls top paddle (if 2P), bottom half controls bottom paddle
+          if (y < HK_H / 2 && hk.settings.offlineMode !== 'ai') side = 'top';
+          else if (y >= HK_H / 2) side = 'bottom';
+        }
+
+        if (!side) return;
+        // Never allow a second finger to steal an already-held paddle
+        if (Array.from(hockeyPointers.values()).includes(side)) return;
+        hockeyPointers.set(e.pointerId, side);
+        moveSide(side, x, y);
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        const side = hockeyPointers.get(e.pointerId);
+        if (!side) return;
+        e.preventDefault();
+        const { x, y } = toRinkXY(e);
+        moveSide(side, x, y);
+      });
+
+      const releasePointer = (e) => {
+        hockeyPointers.delete(e.pointerId);
+      };
+      canvas.addEventListener('pointerup', releasePointer);
+      canvas.addEventListener('pointercancel', releasePointer);
+      canvas.addEventListener('lostpointercapture', releasePointer);
     }
 
     /* =========================================================================
@@ -6792,6 +8273,8 @@
       if (state.view === 'chameleon') renderChameleon();
       if (state.view === 'big2') renderBig2();
       if (state.view === 'stud') renderStud();
+      if (state.view === 'blackjack') renderBlackjack();
+      if (state.view === 'hockey') renderHockeyUI();
     }
 
     function syncSettingsUI() {
@@ -6826,17 +8309,26 @@
       document.querySelectorAll('#conn-coop-len-seg button').forEach(b =>
         b.classList.toggle('active', Number(b.dataset.val) === Number(cs.coopLength))
       );
+      document.querySelectorAll('#conn-next-mode-seg button').forEach(b =>
+        b.classList.toggle('active', b.dataset.val === (cs.nextPlayerMode || 'auto'))
+      );
       renderConnCustomList();
 
       // Hues & Cues settings
       document.querySelectorAll('#hues-size-seg button').forEach(b =>
         b.classList.toggle('active', b.dataset.val === state.hues.settings.size)
       );
+      document.querySelectorAll('#hues-next-mode-seg button').forEach(b =>
+        b.classList.toggle('active', b.dataset.val === (state.hues.settings.nextPlayerMode || 'auto'))
+      );
 
       // Chameleon settings
       $('cham-win-target').value = String(state.cham.settings.winTarget);
       document.querySelectorAll('#cham-clue-mode-seg button').forEach(b =>
         b.classList.toggle('active', b.dataset.val === (state.cham.settings.offlineTypedClues ? 'type' : 'aloud'))
+      );
+      document.querySelectorAll('#cham-next-mode-seg button').forEach(b =>
+        b.classList.toggle('active', b.dataset.val === (state.cham.settings.nextPlayerMode || 'auto'))
       );
 
       // Big 2 settings
@@ -6860,6 +8352,34 @@
       $('stud-start-money').value = ss.startMoney;
       document.querySelectorAll('#stud-river-seg button').forEach(b =>
         b.classList.toggle('active', b.dataset.val === (ss.downRiver ? 'down' : 'standard'))
+      );
+      document.querySelectorAll('#stud-bet-mode-seg button').forEach(b =>
+        b.classList.toggle('active', b.dataset.val === (ss.betMode || 'fixed'))
+      );
+      document.querySelectorAll('#stud-allin-seg button').forEach(b =>
+        b.classList.toggle('active', b.dataset.val === (ss.allowAllIn === false ? 'no' : 'yes'))
+      );
+
+      // Blackjack settings
+      $('bj-start-money').value = state.bj.settings.startMoney;
+      $('bj-default-bet').value = state.bj.settings.defaultBet;
+      document.querySelectorAll('#bj-dealer-mode-seg button').forEach(b =>
+        b.classList.toggle('active', b.dataset.val === (state.bj.settings.dealerMode || 'bot'))
+      );
+      document.querySelectorAll('#bj-card-mode-seg button').forEach(b =>
+        b.classList.toggle('active', b.dataset.val === (state.bj.settings.cardMode || 'modern'))
+      );
+
+      // Air Hockey settings
+      const hs = state.hockey.settings;
+      document.querySelectorAll('#hockey-ai-seg button').forEach(b =>
+        b.classList.toggle('active', b.dataset.val === (hs.offlineMode || '2p'))
+      );
+      document.querySelectorAll('#hockey-target-seg button').forEach(b =>
+        b.classList.toggle('active', Number(b.dataset.val) === Number(hs.winTarget))
+      );
+      document.querySelectorAll('#hockey-speed-seg button').forEach(b =>
+        b.classList.toggle('active', b.dataset.val === (hs.speed || 'normal'))
       );
     }
 
@@ -7166,6 +8686,16 @@
         resetConnectionsMatch();
       });
 
+      $('conn-next-mode-seg').addEventListener('click', (e) => {
+        const b = e.target.closest('button[data-val]');
+        if (!b) return;
+        state.conn.settings.nextPlayerMode = b.dataset.val;
+        saveJSON('ta_conn_settings', state.conn.settings);
+        syncSettingsUI();
+        renderConnections();
+        broadcastState();
+      });
+
       $('btn-conn-add-spec').onclick = () => {
         const l = $('conn-custom-left').value.trim();
         const r = $('conn-custom-right').value.trim();
@@ -7232,6 +8762,16 @@
         startHuesRound(false);
       });
 
+      $('hues-next-mode-seg').addEventListener('click', (e) => {
+        const b = e.target.closest('button[data-val]');
+        if (!b) return;
+        state.hues.settings.nextPlayerMode = b.dataset.val;
+        saveJSON('ta_hues_settings', state.hues.settings);
+        syncSettingsUI();
+        renderHues();
+        broadcastState();
+      });
+
       $('btn-hues-reset').onclick = () => {
         resetHuesMatch();
         closeModal('modal-hues-settings');
@@ -7273,6 +8813,16 @@
         saveJSON('ta_cham_settings', state.cham.settings);
         syncSettingsUI();
         renderChameleon();
+      });
+
+      $('cham-next-mode-seg').addEventListener('click', (e) => {
+        const b = e.target.closest('button[data-val]');
+        if (!b) return;
+        state.cham.settings.nextPlayerMode = b.dataset.val;
+        saveJSON('ta_cham_settings', state.cham.settings);
+        syncSettingsUI();
+        renderChameleon();
+        broadcastState();
       });
 
       $('btn-cham-reset').onclick = () => {
@@ -7365,8 +8915,10 @@
 
       const saveStudSettings = () => {
         const ss = state.stud.settings;
-        ss.ante = Math.max(0, Number($('stud-ante-input').value) || 0);
-        ss.bringIn = Math.max(1, Number($('stud-bringin-input').value) || 2);
+        const aVal = parseFloat($('stud-ante-input').value);
+        const bVal = parseFloat($('stud-bringin-input').value);
+        ss.ante = Number.isFinite(aVal) ? Math.max(0, aVal) : 0;
+        ss.bringIn = Number.isFinite(bVal) ? Math.max(0, bVal) : 0;
         ss.smallBet = Math.max(1, Number($('stud-small-input').value) || 4);
         ss.bigBet = Math.max(ss.smallBet, Number($('stud-big-input').value) || 8);
         ss.startMoney = Math.max(10, Number($('stud-start-money').value) || 100);
@@ -7376,6 +8928,26 @@
       };
       ['stud-ante-input', 'stud-bringin-input', 'stud-small-input', 'stud-big-input', 'stud-start-money'].forEach(id => {
         $(id).onchange = saveStudSettings;
+      });
+
+      $('stud-bet-mode-seg').addEventListener('click', (e) => {
+        const b = e.target.closest('button[data-val]');
+        if (!b) return;
+        state.stud.settings.betMode = b.dataset.val;
+        saveJSON('ta_stud_settings', state.stud.settings);
+        syncSettingsUI();
+        renderStud();
+        broadcastState();
+      });
+
+      $('stud-allin-seg').addEventListener('click', (e) => {
+        const b = e.target.closest('button[data-val]');
+        if (!b) return;
+        state.stud.settings.allowAllIn = b.dataset.val === 'yes';
+        saveJSON('ta_stud_settings', state.stud.settings);
+        syncSettingsUI();
+        renderStud();
+        broadcastState();
       });
 
       $('stud-river-seg').addEventListener('click', (e) => {
@@ -7395,6 +8967,117 @@
         showToast('Five-Card Stud bankrolls reset & dealt');
       };
 
+      // ================= BLACKJACK EVENTS =================
+      $('btn-bj-settings').onclick = () => {
+        syncSettingsUI();
+        openModal('modal-bj-settings');
+      };
+
+      $('btn-bj-rules').onclick = () => {
+        $('rules-modal-title').textContent = 'How to Play Blackjack';
+        $('rules-modal-body').innerHTML = `
+          <p><strong>Goal:</strong> Get a hand total closer to <strong>21</strong> than the Dealer without going over (busting).</p>
+          <p><strong>Card Values:</strong> Number cards = face value, Face cards (J/Q/K) = <strong>10</strong>, Aces = <strong>11 or 1</strong>.</p>
+          <p><strong>Actions:</strong> Place your bet, then choose <strong>Hit</strong> (take a card), <strong>Stand</strong> (keep your total), or <strong>Double Down</strong> (double your bet on your first 2 cards and take 1 final card).</p>
+          <p><strong>Dealer &amp; Payouts:</strong> Dealer stands on 17+. Regular win pays <strong>1:1</strong>, natural <strong>Blackjack (21 on 2 cards)</strong> pays <strong>3:2</strong>, ties push!</p>
+        `;
+        openModal('modal-rules');
+      };
+
+      $('bj-start-money').onchange = (e) => {
+        state.bj.settings.startMoney = Math.max(10, Number(e.target.value) || 100);
+        saveJSON('ta_bj_settings', state.bj.settings);
+      };
+      $('bj-default-bet').onchange = (e) => {
+        state.bj.settings.defaultBet = Math.max(1, Number(e.target.value) || 10);
+        saveJSON('ta_bj_settings', state.bj.settings);
+      };
+      $('bj-dealer-mode-seg').addEventListener('click', (e) => {
+        const b = e.target.closest('button[data-val]');
+        if (!b) return;
+        state.bj.settings.dealerMode = b.dataset.val;
+        saveJSON('ta_bj_settings', state.bj.settings);
+        syncSettingsUI();
+        if (isHostOrOffline()) startBjBetting(false);
+      });
+      $('bj-card-mode-seg').addEventListener('click', (e) => {
+        const b = e.target.closest('button[data-val]');
+        if (!b) return;
+        state.bj.settings.cardMode = b.dataset.val;
+        saveJSON('ta_bj_settings', state.bj.settings);
+        syncSettingsUI();
+        renderBlackjack();
+        broadcastState();
+      });
+      $('btn-bj-reset').onclick = () => {
+        resetBjMatch();
+        closeModal('modal-bj-settings');
+        showToast('Blackjack bankrolls reset');
+      };
+
+      // ================= AIR HOCKEY EVENTS =================
+      $('btn-hockey-start').onclick = () => {
+        if (!isHostOrOffline()) return;
+        const hk = state.hockey;
+        if (hk.winner) {
+          hockeyResetMatch();
+          hk.running = true;
+        } else {
+          hk.running = !hk.running;
+        }
+        Sound.tap();
+        renderHockeyUI();
+        broadcastState();
+      };
+
+      $('btn-hockey-reset').onclick = () => {
+        if (!isHostOrOffline()) return;
+        Sound.tap();
+        hockeyResetMatch();
+      };
+
+      $('btn-hockey-settings').onclick = () => {
+        syncSettingsUI();
+        openModal('modal-hockey-settings');
+      };
+
+      $('btn-hockey-rules').onclick = () => {
+        $('rules-modal-title').textContent = 'How to Play Air Hockey';
+        $('rules-modal-body').innerHTML = `
+          <p><strong>Offline 2-Player Multi-Touch:</strong> Place the phone between two players! Top player drags the red paddle in the top half, bottom player drags the teal paddle in the bottom half — both fingers work simultaneously without interfering!</p>
+          <p><strong>Offline vs AI:</strong> Switch to <strong>vs AI</strong> in Settings to play solo against the bot.</p>
+          <p><strong>Online 1v1:</strong> Host controls the bottom paddle, Player 2 controls the top paddle (automatically flipped so both players play from the bottom of their own phone!).</p>
+        `;
+        openModal('modal-rules');
+      };
+
+      $('hockey-ai-seg').addEventListener('click', (e) => {
+        const b = e.target.closest('button[data-val]');
+        if (!b) return;
+        state.hockey.settings.offlineMode = b.dataset.val;
+        saveJSON('ta_hockey_settings', state.hockey.settings);
+        syncSettingsUI();
+        renderHockeyUI();
+      });
+
+      $('hockey-target-seg').addEventListener('click', (e) => {
+        const b = e.target.closest('button[data-val]');
+        if (!b) return;
+        state.hockey.settings.winTarget = Number(b.dataset.val);
+        saveJSON('ta_hockey_settings', state.hockey.settings);
+        syncSettingsUI();
+        broadcastState();
+      });
+
+      $('hockey-speed-seg').addEventListener('click', (e) => {
+        const b = e.target.closest('button[data-val]');
+        if (!b) return;
+        state.hockey.settings.speed = b.dataset.val;
+        saveJSON('ta_hockey_settings', state.hockey.settings);
+        syncSettingsUI();
+        broadcastState();
+      });
+
       // Online/offline browser listeners
       window.addEventListener('online', updateNetUI);
       window.addEventListener('offline', updateNetUI);
@@ -7406,6 +9089,7 @@
     function init() {
       initDialTicks();
       initDialPointerEvents();
+      initHockeyMultiTouch();
       bindEvents();
       resetGameScoresForNewRoster();
       renderAll();
