@@ -1506,6 +1506,81 @@
       -webkit-user-select: none;
     }
 
+    /* ================= EXPLODING KITTENS STYLES ================= */
+    .ek-card-box .game-art {
+      background: #b83227;
+    }
+    .ek-table-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .ek-pile {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      text-align: center;
+      box-shadow: var(--shadow-sm);
+    }
+    .ek-pile-label {
+      font-size: 0.66rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--ink-soft);
+    }
+    .ek-pile-val {
+      font-size: 1.15rem;
+      font-weight: 900;
+      margin-top: 2px;
+    }
+    .ek-hand {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 7px;
+    }
+    @media (max-width: 360px) {
+      .ek-hand { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    .ek-card {
+      border-radius: 11px;
+      border: 2px solid #1d1a16;
+      box-shadow: 0 3px 0 #1d1a16;
+      padding: 9px 7px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      min-height: 70px;
+      color: #fffdf8;
+      font-weight: 800;
+      user-select: none;
+      transition: transform 0.08s ease, box-shadow 0.08s ease;
+    }
+    .ek-card small {
+      font-size: 0.64rem;
+      opacity: 0.88;
+      font-weight: 700;
+      line-height: 1.15;
+    }
+    .ek-card.selected {
+      transform: translateY(-6px);
+      outline: 3px solid var(--mustard);
+      box-shadow: 0 6px 0 #1d1a16;
+    }
+    .ek-log {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-align: center;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: var(--paper);
+      border: 1.5px solid var(--border);
+    }
+
     .muted { color: var(--ink-soft); font-size: 0.84rem; }
     .hidden { display: none !important; }
   </style>
@@ -1943,6 +2018,42 @@
         </div>
       </div>
     </main>
+
+    <!-- ================= GAME 9: EXPLODING KITTENS VIEW ================= -->
+    <main id="view-ek" class="view">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+        <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap;">
+          <span class="pill" id="ek-kittens-pill">3 Kittens</span>
+          <span class="pill" id="ek-turns-pill">1 turn</span>
+        </div>
+        <div style="display:flex; gap:6px;">
+          <button id="btn-ek-rules" class="icon-btn">Rules</button>
+          <button id="btn-ek-settings" class="icon-btn">Settings</button>
+        </div>
+      </div>
+
+      <!-- Players Alive & Hand Counts -->
+      <div class="card" style="padding:10px 12px;">
+        <div class="player-chips" id="ek-players"></div>
+      </div>
+
+      <!-- Draw Pile & Last Discard -->
+      <div class="ek-table-bar">
+        <div class="ek-pile">
+          <div class="ek-pile-label">Draw Pile</div>
+          <div class="ek-pile-val" id="ek-deck-count">40 cards</div>
+        </div>
+        <div class="ek-pile">
+          <div class="ek-pile-label">Last Played</div>
+          <div class="ek-pile-val" id="ek-discard-top" style="font-size:0.95rem;">—</div>
+        </div>
+      </div>
+
+      <div id="ek-log" class="ek-log">Game started — Play cards or Draw to end your turn.</div>
+
+      <!-- Hand / Action / Defuse / Nope Panel -->
+      <div id="ek-panel" class="card" style="display:flex; flex-direction:column; gap:10px;"></div>
+    </main>
   </div>
 
   <!-- ================= ONLINE / OFFLINE MODAL ================= -->
@@ -2343,6 +2454,17 @@
           <option value="classic13">Classic 13 Cards Each</option>
         </select>
       </div>
+      <div class="setting-row" style="flex-direction:column; align-items:stretch; gap:8px;">
+        <div class="setting-label">
+          <strong>Host Give Money</strong>
+          <span>Top up a specific player, $0 players, or everyone</span>
+        </div>
+        <div style="display:flex; gap:6px; align-items:center;">
+          <select id="big2-give-target" class="input" style="flex:1; min-height:36px; padding:5px 8px; font-size:0.82rem;"></select>
+          <input id="big2-give-amt" class="input" type="number" min="1" max="10000" step="10" value="50" style="width:74px; min-height:36px; padding:5px 6px; text-align:center;" />
+          <button id="btn-big2-give" class="btn btn-success btn-sm" style="flex-shrink:0;">Give</button>
+        </div>
+      </div>
       <div class="btn-row">
         <button id="btn-big2-reset" class="btn btn-danger btn-sm">Reset Money &amp; Deal</button>
         <button class="btn btn-success btn-sm" data-close-modal="modal-big2-settings">Done</button>
@@ -2367,9 +2489,19 @@
       <div class="setting-row">
         <div class="setting-label">
           <strong>Bring-In ($)</strong>
-          <span>Lowest door card starts 2nd Street (set 0 for no bring-in)</span>
+          <span>Door card starter posts this bet (set 0 for no bring-in)</span>
         </div>
         <input id="stud-bringin-input" class="input" type="number" min="0" max="200" step="1" value="2" style="width:80px; min-height:36px; padding:6px 8px; text-align:center;" />
+      </div>
+      <div class="setting-row">
+        <div class="setting-label">
+          <strong>1st Round Starter</strong>
+          <span>Whether lowest or highest face-up door card starts 2nd Street</span>
+        </div>
+        <div class="segmented" id="stud-starter-seg">
+          <button data-val="low" class="active">Lowest Card</button>
+          <button data-val="high">Highest Card</button>
+        </div>
       </div>
       <div class="setting-row">
         <div class="setting-label">
@@ -2419,6 +2551,17 @@
         </div>
         <input id="stud-start-money" class="input" type="number" min="10" max="10000" step="10" value="100" style="width:84px; min-height:36px; padding:6px 8px; text-align:center;" />
       </div>
+      <div class="setting-row" style="flex-direction:column; align-items:stretch; gap:8px;">
+        <div class="setting-label">
+          <strong>Host Give Money</strong>
+          <span>Top up a specific player, $0 players, or everyone</span>
+        </div>
+        <div style="display:flex; gap:6px; align-items:center;">
+          <select id="stud-give-target" class="input" style="flex:1; min-height:36px; padding:5px 8px; font-size:0.82rem;"></select>
+          <input id="stud-give-amt" class="input" type="number" min="1" max="10000" step="10" value="50" style="width:74px; min-height:36px; padding:5px 6px; text-align:center;" />
+          <button id="btn-stud-give" class="btn btn-success btn-sm" style="flex-shrink:0;">Give</button>
+        </div>
+      </div>
       <div class="btn-row">
         <button id="btn-stud-reset" class="btn btn-danger btn-sm">Reset Money &amp; Deal</button>
         <button class="btn btn-blue btn-sm" data-close-modal="modal-stud-settings">Done</button>
@@ -2467,6 +2610,17 @@
         </div>
         <input id="bj-default-bet" class="input" type="number" min="1" max="1000" step="5" value="10" style="width:84px; min-height:36px; padding:6px 8px; text-align:center;" />
       </div>
+      <div class="setting-row" style="flex-direction:column; align-items:stretch; gap:8px;">
+        <div class="setting-label">
+          <strong>Host Give Money</strong>
+          <span>Top up a specific player, $0 players, or everyone</span>
+        </div>
+        <div style="display:flex; gap:6px; align-items:center;">
+          <select id="bj-give-target" class="input" style="flex:1; min-height:36px; padding:5px 8px; font-size:0.82rem;"></select>
+          <input id="bj-give-amt" class="input" type="number" min="1" max="10000" step="10" value="50" style="width:74px; min-height:36px; padding:5px 6px; text-align:center;" />
+          <button id="btn-bj-give" class="btn btn-success btn-sm" style="flex-shrink:0;">Give</button>
+        </div>
+      </div>
       <div class="btn-row">
         <button id="btn-bj-reset" class="btn btn-danger btn-sm">Reset Money &amp; Hand</button>
         <button class="btn btn-success btn-sm" data-close-modal="modal-bj-settings">Done</button>
@@ -2514,6 +2668,30 @@
       </div>
       <div class="btn-row">
         <button class="btn btn-blue btn-block btn-sm" data-close-modal="modal-hockey-settings">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= EXPLODING KITTENS SETTINGS MODAL ================= -->
+  <div id="modal-ek-settings" class="modal-backdrop">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2>Exploding Kittens Settings</h2>
+        <button class="icon-btn" data-close-modal="modal-ek-settings" aria-label="Close">&times;</button>
+      </div>
+      <div class="setting-row">
+        <div class="setting-label">
+          <strong>Exploding Kittens in Deck</strong>
+          <span>Standard (Players &minus; 1) or All 4 Kittens in the deck</span>
+        </div>
+        <div class="segmented" id="ek-kittens-mode-seg">
+          <button data-val="standard" class="active">Players &minus; 1</button>
+          <button data-val="all">All Kittens (4)</button>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button id="btn-ek-reset" class="btn btn-danger btn-sm">New Deal</button>
+        <button class="btn btn-primary btn-sm" data-close-modal="modal-ek-settings">Done</button>
       </div>
     </div>
   </div>
@@ -2692,6 +2870,25 @@
             <circle cx="28" cy="28" r="9" fill="#d4472f" stroke="#1d1a16" stroke-width="2"/>
             <circle cx="84" cy="28" r="9" fill="#277e8c" stroke="#1d1a16" stroke-width="2"/>
             <circle cx="56" cy="28" r="5" fill="#1d1a16"/>
+          </svg>
+        `,
+        playable: true
+      },
+      {
+        id: 'ek',
+        title: 'Exploding Kittens',
+        subtitle: 'Draw cards, play Attack/Skip/Nope/Defuse, and avoid exploding.',
+        tag: '2–5 Players • Party Cards',
+        cardClass: 'ek-card-box',
+        art: `
+          <svg width="108" height="58" viewBox="0 0 108 58" aria-hidden="true">
+            <circle cx="54" cy="33" r="17" fill="#1d1a16"/>
+            <polygon points="41,21 46,10 53,19" fill="#1d1a16"/>
+            <polygon points="67,21 62,10 55,19" fill="#1d1a16"/>
+            <circle cx="48" cy="31" r="2.6" fill="#fffdf8"/>
+            <circle cx="60" cy="31" r="2.6" fill="#fffdf8"/>
+            <path d="M 54 14 Q 62 4 72 10" fill="none" stroke="#e6a732" stroke-width="2.5" stroke-linecap="round"/>
+            <circle cx="74" cy="11" r="4" fill="#e6a732"/>
           </svg>
         `,
         playable: true
@@ -3121,7 +3318,7 @@
       // Game 6: Five-Card Stud state
       stud: {
         initialized: false,
-        settings: loadJSON('ta_stud_settings', { ante: 1, bringIn: 2, smallBet: 4, bigBet: 8, startMoney: 100, downRiver: false, betMode: 'fixed', allowAllIn: true }),
+        settings: loadJSON('ta_stud_settings', { ante: 1, bringIn: 2, smallBet: 4, bigBet: 8, startMoney: 100, downRiver: false, betMode: 'fixed', allowAllIn: true, firstRoundStarter: 'low' }),
         handNum: 1,
         money: {}, // playerId -> dollars
         seatIds: [], // 2..8 seated players
@@ -3173,6 +3370,34 @@
         puck: { x: 180, y: 270, vx: 0, vy: 0 },
         top: { x: 180, y: 80, vx: 0, vy: 0 },
         bot: { x: 180, y: 460, vx: 0, vy: 0 }
+      },
+
+      // Game 9: Exploding Kittens state
+      ek: {
+        initialized: false,
+        settings: loadJSON('ta_ek_settings', { kittenMode: 'standard' }), // 'standard' (players-1) | 'all' (4)
+        seatIds: [],
+        aliveIds: [],
+        hands: {}, // playerId -> array of card objects { id, type }
+        handCounts: {},
+        drawPile: [], // host only
+        deckCount: 0,
+        kittensInDeck: 0,
+        discardPile: [],
+        turnIndex: 0,
+        turnsRemaining: 1, // >1 when Attacked
+        phase: 'playing', // 'playing' | 'nope_window' | 'defuse_insert' | 'favor_give' | 'future_peek' | 'gameover'
+        pendingAction: null, // { byId, type, label, targetId, nopeCount, cardTypes }
+        futureCards: [], // top 3 cards shown ONLY to player who played See the Future
+        futureViewerId: null,
+        favorTargetId: null,
+        favorRequesterId: null,
+        defusingPlayerId: null,
+        winnerId: null,
+        log: 'Play cards or tap Draw to end your turn.',
+        // Local UI only
+        selectedIds: [],
+        offlineHandVisible: false
       }
     };
 
@@ -3294,6 +3519,16 @@
             : (state.bj.dealerCards || []).map((c, idx) => (idx === 1 ? null : c))
         };
 
+        // Exploding Kittens: send only THIS guest's own hand & futureCards (never drawPile or others' hands)
+        const sanitizedEk = {
+          ...state.ek,
+          drawPile: [],
+          selectedIds: [],
+          offlineHandVisible: false,
+          hands: (guestPlayerId && state.ek.hands[guestPlayerId]) ? { [guestPlayerId]: state.ek.hands[guestPlayerId] } : {},
+          futureCards: (guestPlayerId && guestPlayerId === state.ek.futureViewerId) ? state.ek.futureCards : []
+        };
+
         const liveTappleRemaining = (state.tapple.running && !state.tapple.paused)
           ? Math.max(0, state.tapple.turnDeadline - Date.now())
           : state.tapple.remainingMs;
@@ -3315,6 +3550,7 @@
             stud: sanitizedStud,
             bj: sanitizedBj,
             hockey: state.hockey,
+            ek: sanitizedEk,
             chat: state.chat
           }
         });
@@ -3608,6 +3844,32 @@
           hockeyApplyRemoteTopPaddle(data.x, data.y);
         }
       }
+      // Exploding Kittens actions
+      else if (action === 'EK_PLAY') {
+        if (state.ek.phase === 'playing' && state.ek.aliveIds[state.ek.turnIndex] === playerId) {
+          ekPlaySelected(playerId, data.cardIds, data.targetId);
+        }
+      } else if (action === 'EK_DRAW') {
+        if (state.ek.phase === 'playing' && state.ek.aliveIds[state.ek.turnIndex] === playerId) {
+          ekDrawCard(playerId);
+        }
+      } else if (action === 'EK_NOPE') {
+        if (state.ek.phase === 'nope_window') ekPlayNope(playerId);
+      } else if (action === 'EK_RESOLVE_NOPE') {
+        if (state.ek.phase === 'nope_window') ekResolvePendingAction();
+      } else if (action === 'EK_DEFUSE_INSERT') {
+        if (state.ek.phase === 'defuse_insert' && state.ek.defusingPlayerId === playerId) {
+          ekInsertKitten(playerId, data.pos);
+        }
+      } else if (action === 'EK_FAVOR_GIVE') {
+        if (state.ek.phase === 'favor_give' && state.ek.favorTargetId === playerId) {
+          ekFavorGiveCard(playerId, data.cardId);
+        }
+      } else if (action === 'EK_FUTURE_DONE') {
+        if (state.ek.phase === 'future_peek' && state.ek.futureViewerId === playerId) {
+          ekFinishFuturePeek();
+        }
+      }
     }
 
     function applySyncedState(payload) {
@@ -3637,6 +3899,11 @@
       if (payload.stud) state.stud = payload.stud;
       if (payload.bj) state.bj = payload.bj;
       if (payload.hockey) state.hockey = payload.hockey;
+      if (payload.ek) {
+        const myCards = (payload.ek.hands?.[state.net.myPlayerId] || []).map(c => c.id);
+        const keepSel = state.ek.selectedIds.filter(id => myCards.includes(id));
+        state.ek = { ...payload.ek, selectedIds: keepSel };
+      }
       if (Array.isArray(payload.chat)) {
         state.chat = payload.chat;
         renderChat();
@@ -3776,7 +4043,8 @@
         big2: 'Big 2',
         stud: 'Five-Card Stud',
         blackjack: 'Blackjack',
-        hockey: 'Air Hockey'
+        hockey: 'Air Hockey',
+        ek: 'Exploding Kittens'
       };
       $('topbar-title').textContent = titles[viewName] || 'Boardgame Shelf';
 
@@ -3810,6 +4078,9 @@
       } else if (viewName === 'hockey') {
         renderHockeyUI();
         startHockeyLoop();
+      } else if (viewName === 'ek') {
+        ensureEkInitialized();
+        renderEk();
       } else {
         renderHub();
       }
@@ -6690,13 +6961,14 @@
         s.hands[pid] = [s.deck.pop(), s.deck.pop()];
       });
 
-      // Find lowest door card (cards[1]) for Bring-In
-      let lowVal = 999;
+      // Find lowest or highest door card (cards[1]) for 1st round starter / Bring-In
+      const pickHigh = s.settings.firstRoundStarter === 'high';
+      let bestVal = pickHigh ? -1 : 999;
       let bringInIdx = 0;
       s.seatIds.forEach((pid, idx) => {
         const door = s.hands[pid][1];
-        if (door < lowVal) {
-          lowVal = door;
+        if (pickHigh ? door > bestVal : door < bestVal) {
+          bestVal = door;
           bringInIdx = idx;
         }
       });
@@ -6705,17 +6977,18 @@
       const bp = state.players.find(p => p.id === bringInPid);
       const bringInRaw = Number(s.settings.bringIn);
       const bringInAmt = Number.isFinite(bringInRaw) ? Math.max(0, bringInRaw) : 2;
+      const starterDesc = pickHigh ? 'highest' : 'lowest';
 
       if (bringInAmt > 0) {
         const posted = studPostChips(bringInPid, bringInAmt);
         s.currentBet = posted;
         s.actedIds = [bringInPid];
-        s.lastActionText = `${bp?.name || 'Player'} posted ${formatMoney(posted)} bring-in (${studLabel(s.hands[bringInPid][1])})`;
+        s.lastActionText = `${bp?.name || 'Player'} posted ${formatMoney(posted)} bring-in (${starterDesc}: ${studLabel(s.hands[bringInPid][1])})`;
         s.turnIndex = studFindNextTurn(bringInIdx);
       } else {
         s.currentBet = 0;
         s.actedIds = [];
-        s.lastActionText = `${bp?.name || 'Player'} has lowest card (${studLabel(s.hands[bringInPid][1])}) — acts first ($0 bring-in)`;
+        s.lastActionText = `${bp?.name || 'Player'} has ${starterDesc} card (${studLabel(s.hands[bringInPid][1])}) — acts first ($0 bring-in)`;
         s.turnIndex = bringInIdx;
       }
 
@@ -8262,6 +8535,706 @@
     }
 
     /* =========================================================================
+       8H. GAME 9: EXPLODING KITTENS
+       ========================================================================= */
+    const EK_CARDS = {
+      kitten:  { name: 'Exploding Kitten', sub: 'BOOM! Need Defuse', bg: '#b83227', isCat: false },
+      defuse:  { name: 'Defuse',           sub: 'Stop a Kitten',     bg: '#2e7d5b', isCat: false },
+      attack:  { name: 'Attack ×2',        sub: 'End turn +2 next',  bg: '#d96b27', isCat: false },
+      skip:    { name: 'Skip',             sub: 'End turn no draw',  bg: '#277e8c', isCat: false },
+      nope:    { name: 'Nope',             sub: 'Cancel an action',  bg: '#7c4d8a', isCat: false },
+      future:  { name: 'See Future',       sub: 'Peek top 3 cards',  bg: '#345d99', isCat: false },
+      shuffle: { name: 'Shuffle',          sub: 'Mix draw pile',     bg: '#5c554c', isCat: false },
+      favor:   { name: 'Favor',            sub: 'Take 1 card',       bg: '#c85a7c', isCat: false },
+      taco:    { name: 'Taco Cat',         sub: 'Cat (Play Pair)',   bg: '#b8832a', isCat: true },
+      beard:   { name: 'Beard Cat',        sub: 'Cat (Play Pair)',   bg: '#8a5a3a', isCat: true },
+      melon:   { name: 'Cattermelon',      sub: 'Cat (Play Pair)',   bg: '#4d7c4f', isCat: true },
+      potato:  { name: 'Potato Cat',       sub: 'Cat (Play Pair)',   bg: '#7d6b52', isCat: true },
+      rainbow: { name: 'Rainbow Cat',      sub: 'Cat (Play Pair)',   bg: '#5e5ca8', isCat: true }
+    };
+
+    let ekCardSeq = 1;
+    function ekMakeCard(type) { return { id: 'ek' + (ekCardSeq++), type }; }
+
+    function ekShuffleArr(arr) {
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(randomFloat() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function ensureEkInitialized() {
+      if (!state.ek.initialized && isHostOrOffline()) {
+        state.ek.initialized = true;
+        startEkGame();
+      }
+    }
+
+    function startEkGame() {
+      if (!isHostOrOffline()) return;
+      const ek = state.ek;
+      ek.initialized = true;
+      ek.seatIds = state.players.slice(0, 5).map(p => p.id);
+      ek.aliveIds = [...ek.seatIds];
+      ek.hands = {};
+      ek.handCounts = {};
+      ek.discardPile = [];
+      ek.turnIndex = 0;
+      ek.turnsRemaining = 1;
+      ek.phase = 'playing';
+      ek.pendingAction = null;
+      ek.futureCards = [];
+      ek.futureViewerId = null;
+      ek.favorTargetId = null;
+      ek.favorRequesterId = null;
+      ek.defusingPlayerId = null;
+      ek.winnerId = null;
+      ek.selectedIds = [];
+      ek.offlineHandVisible = false;
+
+      if (ek.seatIds.length < 2) {
+        ek.drawPile = [];
+        ek.deckCount = 0;
+        ek.kittensInDeck = 0;
+        ek.log = 'Add at least 2 players on the Shelf to play!';
+        renderEk();
+        broadcastState();
+        return;
+      }
+
+      // Build base deck without Kittens & Defuses
+      const deck = [];
+      const addN = (type, n) => { for (let i = 0; i < n; i++) deck.push(ekMakeCard(type)); };
+      addN('attack', 4);
+      addN('skip', 4);
+      addN('favor', 4);
+      addN('shuffle', 4);
+      addN('future', 5);
+      addN('nope', 5);
+      addN('taco', 4);
+      addN('beard', 4);
+      addN('melon', 4);
+      addN('potato', 4);
+      addN('rainbow', 4);
+      ekShuffleArr(deck);
+
+      // Deal 4 cards + 1 Defuse to each player (5 starting cards)
+      ek.seatIds.forEach(pid => {
+        const hand = deck.splice(0, 4);
+        hand.push(ekMakeCard('defuse'));
+        ek.hands[pid] = hand;
+        ek.handCounts[pid] = hand.length;
+      });
+
+      // Add extra Defuses back in (2 extra for 2-player, remaining up to 6 total for 3-5 players)
+      const extraDefuses = ek.seatIds.length === 2 ? 2 : Math.max(1, 6 - ek.seatIds.length);
+      addN('defuse', extraDefuses);
+
+      // Add Exploding Kittens: Standard (players - 1) OR All 4 Kittens!
+      const kittenCount = ek.settings.kittenMode === 'all' ? 4 : Math.max(1, ek.seatIds.length - 1);
+      addN('kitten', kittenCount);
+      ekShuffleArr(deck);
+
+      ek.drawPile = deck;
+      ek.deckCount = deck.length;
+      ek.kittensInDeck = kittenCount;
+      const firstP = state.players.find(p => p.id === ek.aliveIds[0]);
+      ek.log = `Dealt! ${kittenCount} Exploding Kitten${kittenCount === 1 ? '' : 's'} in the deck. ${firstP?.name || 'Player 1'}'s turn!`;
+
+      renderEk();
+      broadcastState();
+    }
+
+    function ekSyncCounts() {
+      const ek = state.ek;
+      ek.deckCount = ek.drawPile.length;
+      ek.kittensInDeck = ek.drawPile.filter(c => c.type === 'kitten').length;
+      ek.seatIds.forEach(pid => {
+        ek.handCounts[pid] = (ek.hands[pid] || []).length;
+      });
+    }
+
+    function ekValidateSelection(cards) {
+      if (!cards.length) return null;
+      if (cards.length === 1) {
+        const t = cards[0].type;
+        if (['attack', 'skip', 'future', 'shuffle', 'favor'].includes(t)) {
+          return { kind: 'single', type: t, needsTarget: t === 'favor', label: EK_CARDS[t].name };
+        }
+        return null;
+      }
+      if (cards.length === 2) {
+        if (cards[0].type === cards[1].type && EK_CARDS[cards[0].type]?.isCat) {
+          return { kind: 'pair', type: cards[0].type, needsTarget: true, label: `Pair of ${EK_CARDS[cards[0].type].name}s (Steal Random)` };
+        }
+        return null;
+      }
+      if (cards.length === 3) {
+        if (cards[0].type === cards[1].type && cards[1].type === cards[2].type) {
+          return { kind: 'triple', type: cards[0].type, needsTarget: true, label: `3× ${EK_CARDS[cards[0].type].name} (Steal Random)` };
+        }
+        return null;
+      }
+      if (cards.length === 5) {
+        const uniq = new Set(cards.map(c => c.type));
+        if (uniq.size === 5 && state.ek.discardPile.length > 0) {
+          return { kind: 'five', type: 'five', needsTarget: false, label: '5 Different Cards (Take from Discard)' };
+        }
+      }
+      return null;
+    }
+
+    function ekPlaySelected(playerId, cardIds, targetId) {
+      const ek = state.ek;
+      if (ek.phase !== 'playing') return;
+      if (state.net.mode === 'guest') {
+        sendToHost({ type: 'ACTION', action: 'EK_PLAY', data: { cardIds, targetId } });
+        ek.selectedIds = [];
+        return;
+      }
+
+      const hand = ek.hands[playerId] || [];
+      const cards = cardIds.map(id => hand.find(c => c.id === id)).filter(Boolean);
+      const valid = ekValidateSelection(cards);
+      if (!valid) return showToast('Invalid card or combo');
+
+      const otherAlive = ek.aliveIds.filter(id => id !== playerId && (ek.hands[id] || []).length > 0);
+      if (valid.needsTarget && !targetId) {
+        targetId = otherAlive[0] || null;
+      }
+      if (valid.needsTarget && !targetId) return showToast('No valid target with cards');
+
+      // Move played cards from hand to discard
+      ek.hands[playerId] = hand.filter(c => !cardIds.includes(c.id));
+      cards.forEach(c => ek.discardPile.push(c));
+      ek.selectedIds = [];
+      ekSyncCounts();
+
+      const pName = state.players.find(p => p.id === playerId)?.name || 'Player';
+      const tName = targetId ? (state.players.find(p => p.id === targetId)?.name || 'Player') : '';
+
+      ek.pendingAction = {
+        byId: playerId,
+        byName: pName,
+        kind: valid.kind,
+        type: valid.type,
+        label: valid.label,
+        targetId,
+        targetName: tName,
+        nopeCount: 0
+      };
+
+      Sound.tap();
+      broadcastSfx('tap');
+
+      // Check if any OTHER alive player holds a Nope card
+      const someoneHasNope = ek.aliveIds.some(pid =>
+        pid !== playerId && (ek.hands[pid] || []).some(c => c.type === 'nope')
+      );
+
+      if (someoneHasNope) {
+        ek.phase = 'nope_window';
+        ek.log = `${pName} played ${valid.label}${tName ? ' on ' + tName : ''} — Anyone want to NOPE?`;
+        renderEk();
+        broadcastState();
+      } else {
+        ekResolvePendingAction();
+      }
+    }
+
+    function ekPlayNope(playerId) {
+      const ek = state.ek;
+      if (ek.phase !== 'nope_window' || !ek.pendingAction) return;
+      if (state.net.mode === 'guest') {
+        sendToHost({ type: 'ACTION', action: 'EK_NOPE', data: {} });
+        return;
+      }
+      const hand = ek.hands[playerId] || [];
+      const nopeIdx = hand.findIndex(c => c.type === 'nope');
+      if (nopeIdx < 0) return showToast('You do not have a Nope card');
+
+      const [nopeCard] = hand.splice(nopeIdx, 1);
+      ek.discardPile.push(nopeCard);
+      ek.pendingAction.nopeCount++;
+      ekSyncCounts();
+
+      const pName = state.players.find(p => p.id === playerId)?.name || 'Player';
+      const cancelled = ek.pendingAction.nopeCount % 2 === 1;
+      ek.log = `${pName} played NOPE! (${cancelled ? 'Action CANCELLED!' : 'YUP — Action is BACK ON!'})`;
+      Sound.buzz();
+      broadcastSfx('buzz');
+      renderEk();
+      broadcastState();
+    }
+
+    function ekResolvePendingAction() {
+      const ek = state.ek;
+      const act = ek.pendingAction;
+      ek.pendingAction = null;
+      if (!act) { ek.phase = 'playing'; renderEk(); broadcastState(); return; }
+
+      // Odd number of Nopes = cancelled!
+      if (act.nopeCount % 2 === 1) {
+        ek.phase = 'playing';
+        ek.log = `${act.byName}'s ${act.label} was NOPED! Still ${act.byName}'s turn.`;
+        renderEk();
+        broadcastState();
+        return;
+      }
+
+      ek.phase = 'playing';
+      if (act.kind === 'single') {
+        if (act.type === 'skip') {
+          ek.log = `${act.byName} played Skip!`;
+          ekEndSingleTurn();
+          return;
+        }
+        if (act.type === 'attack') {
+          const added = ek.turnsRemaining > 1 ? ek.turnsRemaining + 2 : 2;
+          ek.turnIndex = (ek.turnIndex + 1) % ek.aliveIds.length;
+          ek.turnsRemaining = added;
+          ek.offlineHandVisible = false;
+          const nextP = state.players.find(p => p.id === ek.aliveIds[ek.turnIndex]);
+          ek.log = `${act.byName} played Attack! ${nextP?.name || 'Next player'} must take ${added} turns!`;
+          renderEk();
+          broadcastState();
+          return;
+        }
+        if (act.type === 'shuffle') {
+          ekShuffleArr(ek.drawPile);
+          ek.log = `${act.byName} shuffled the Draw Pile!`;
+        } else if (act.type === 'future') {
+          ek.futureCards = ek.drawPile.slice(0, 3);
+          ek.futureViewerId = act.byId;
+          ek.phase = 'future_peek';
+          ek.log = `${act.byName} is peeking at the top 3 cards...`;
+        } else if (act.type === 'favor') {
+          const targetHand = ek.hands[act.targetId] || [];
+          if (!targetHand.length) {
+            ek.log = `${act.targetName} has no cards to give!`;
+          } else {
+            ek.favorTargetId = act.targetId;
+            ek.favorRequesterId = act.byId;
+            ek.phase = 'favor_give';
+            ek.offlineHandVisible = false;
+            ek.log = `${act.byName} asked ${act.targetName} for a Favor!`;
+          }
+        }
+      } else if (act.kind === 'pair' || act.kind === 'triple') {
+        const targetHand = ek.hands[act.targetId] || [];
+        if (targetHand.length > 0) {
+          const rIdx = Math.floor(randomFloat() * targetHand.length);
+          const [stolen] = targetHand.splice(rIdx, 1);
+          ek.hands[act.byId].push(stolen);
+          ekSyncCounts();
+          ek.log = `${act.byName} played ${act.label} and stole a random card from ${act.targetName}!`;
+        }
+      } else if (act.kind === 'five') {
+        // Take top non-kitten card from discard (or random discard)
+        const pool = ek.discardPile.filter(c => c.type !== 'kitten');
+        if (pool.length) {
+          const best = pool[pool.length - 1];
+          ek.discardPile = ek.discardPile.filter(c => c.id !== best.id);
+          ek.hands[act.byId].push(best);
+          ekSyncCounts();
+          ek.log = `${act.byName} played 5 Different Cards and claimed ${EK_CARDS[best.type].name} from discard!`;
+        }
+      }
+
+      renderEk();
+      broadcastState();
+    }
+
+    function ekFinishFuturePeek() {
+      const ek = state.ek;
+      if (state.net.mode === 'guest') {
+        sendToHost({ type: 'ACTION', action: 'EK_FUTURE_DONE', data: {} });
+        return;
+      }
+      ek.futureCards = [];
+      ek.futureViewerId = null;
+      ek.phase = 'playing';
+      renderEk();
+      broadcastState();
+    }
+
+    function ekFavorGiveCard(targetId, cardId) {
+      const ek = state.ek;
+      if (ek.phase !== 'favor_give') return;
+      if (state.net.mode === 'guest') {
+        sendToHost({ type: 'ACTION', action: 'EK_FAVOR_GIVE', data: { cardId } });
+        return;
+      }
+      const hand = ek.hands[targetId] || [];
+      const idx = hand.findIndex(c => c.id === cardId);
+      if (idx < 0) return;
+      const [given] = hand.splice(idx, 1);
+      ek.hands[ek.favorRequesterId].push(given);
+      const tName = state.players.find(p => p.id === targetId)?.name || 'Player';
+      const rName = state.players.find(p => p.id === ek.favorRequesterId)?.name || 'Player';
+      ek.favorTargetId = null;
+      ek.favorRequesterId = null;
+      ek.phase = 'playing';
+      ek.offlineHandVisible = false;
+      ekSyncCounts();
+      ek.log = `${tName} gave a card to ${rName}!`;
+      Sound.tap();
+      broadcastSfx('tap');
+      renderEk();
+      broadcastState();
+    }
+
+    function ekDrawCard(playerId) {
+      const ek = state.ek;
+      if (ek.phase !== 'playing') return;
+      if (state.net.mode === 'guest') {
+        sendToHost({ type: 'ACTION', action: 'EK_DRAW', data: {} });
+        ek.selectedIds = [];
+        return;
+      }
+
+      if (!ek.drawPile.length) return showToast('Draw pile is empty!');
+      const card = ek.drawPile.shift();
+      const pName = state.players.find(p => p.id === playerId)?.name || 'Player';
+
+      if (card.type === 'kitten') {
+        const hand = ek.hands[playerId] || [];
+        const defIdx = hand.findIndex(c => c.type === 'defuse');
+        if (defIdx >= 0) {
+          // Auto-spend Defuse & let player choose where to secretly insert the Kitten!
+          const [defCard] = hand.splice(defIdx, 1);
+          ek.discardPile.push(defCard);
+          ek.defusingPlayerId = playerId;
+          ek.phase = 'defuse_insert';
+          ekSyncCounts();
+          ek.log = `${pName} drew an EXPLODING KITTEN — and played DEFUSE! Choosing where to hide it...`;
+          Sound.reveal(4);
+          broadcastSfx('reveal', { pts: 4 });
+          renderEk();
+          broadcastState();
+          return;
+        } else {
+          // BOOM! Eliminated!
+          ek.discardPile.push(card);
+          ek.aliveIds = ek.aliveIds.filter(id => id !== playerId);
+          ekSyncCounts();
+          Sound.buzz();
+          broadcastSfx('buzz');
+          if (ek.aliveIds.length <= 1) {
+            ek.winnerId = ek.aliveIds[0] || null;
+            ek.phase = 'gameover';
+            const wName = state.players.find(p => p.id === ek.winnerId)?.name || 'Winner';
+            ek.log = `BOOM! ${pName} exploded! ${wName} is the last survivor and WINS!`;
+            Sound.win();
+            broadcastSfx('win');
+          } else {
+            ek.turnIndex = ek.turnIndex % ek.aliveIds.length;
+            ek.turnsRemaining = 1;
+            ek.offlineHandVisible = false;
+            const nextP = state.players.find(p => p.id === ek.aliveIds[ek.turnIndex]);
+            ek.log = `BOOM! ${pName} had no Defuse and exploded! ${nextP?.name || 'Next'}'s turn.`;
+          }
+          renderEk();
+          broadcastState();
+          return;
+        }
+      }
+
+      // Safe draw!
+      ek.hands[playerId].push(card);
+      ekSyncCounts();
+      Sound.tap();
+      broadcastSfx('tap');
+      ek.log = `${pName} drew a safe card.`;
+      ekEndSingleTurn();
+    }
+
+    function ekInsertKitten(playerId, posChoice) {
+      const ek = state.ek;
+      if (ek.phase !== 'defuse_insert') return;
+      if (state.net.mode === 'guest') {
+        sendToHost({ type: 'ACTION', action: 'EK_DEFUSE_INSERT', data: { pos: posChoice } });
+        return;
+      }
+
+      const len = ek.drawPile.length;
+      let idx = 0;
+      if (posChoice === 'top') idx = 0;
+      else if (posChoice === '2nd') idx = Math.min(1, len);
+      else if (posChoice === '3rd') idx = Math.min(2, len);
+      else if (posChoice === 'bottom') idx = len;
+      else idx = Math.floor(randomFloat() * (len + 1));
+
+      ek.drawPile.splice(idx, 0, ekMakeCard('kitten'));
+      ek.defusingPlayerId = null;
+      ek.phase = 'playing';
+      ekSyncCounts();
+
+      const pName = state.players.find(p => p.id === playerId)?.name || 'Player';
+      ek.log = `${pName} secretly placed the Exploding Kitten back into the deck!`;
+      Sound.tap();
+      broadcastSfx('tap');
+      ekEndSingleTurn();
+    }
+
+    function ekEndSingleTurn() {
+      const ek = state.ek;
+      ek.selectedIds = [];
+      if (ek.turnsRemaining > 1) {
+        ek.turnsRemaining--;
+      } else {
+        ek.turnIndex = (ek.turnIndex + 1) % Math.max(1, ek.aliveIds.length);
+        ek.turnsRemaining = 1;
+        ek.offlineHandVisible = false;
+      }
+      renderEk();
+      broadcastState();
+    }
+
+    function renderEkCardBtn(card, selected = false, dataAttr = 'data-ek-card') {
+      const info = EK_CARDS[card.type] || { name: card.type, sub: '', bg: '#444' };
+      return `
+        <button class="ek-card ${selected ? 'selected' : ''}" style="background:${info.bg};" ${dataAttr}="${card.id}">
+          <span style="font-size:0.84rem;">${escapeHTML(info.name)}</span>
+          <small>${escapeHTML(info.sub)}</small>
+        </button>
+      `;
+    }
+
+    function renderEk() {
+      const ek = state.ek;
+      const isOffline = state.net.mode === 'offline';
+      const myId = isOffline ? null : state.net.myPlayerId;
+      const activePid = ek.aliveIds[ek.turnIndex];
+      const activePlayer = state.players.find(p => p.id === activePid);
+
+      $('ek-kittens-pill').textContent = `${ek.kittensInDeck} Kitten${ek.kittensInDeck === 1 ? '' : 's'} left`;
+      $('ek-turns-pill').textContent = ek.turnsRemaining > 1 ? `${ek.turnsRemaining} turns owed!` : '1 turn';
+      $('ek-deck-count').textContent = `${ek.deckCount} cards`;
+      const topDis = ek.discardPile[ek.discardPile.length - 1];
+      $('ek-discard-top').textContent = topDis ? (EK_CARDS[topDis.type]?.name || topDis.type) : '—';
+      $('ek-log').textContent = ek.log;
+
+      $('ek-players').innerHTML = ek.seatIds.map(pid => {
+        const p = state.players.find(x => x.id === pid);
+        const alive = ek.aliveIds.includes(pid);
+        const isTurn = alive && pid === activePid && ek.phase !== 'gameover';
+        const cnt = ek.handCounts[pid] ?? (ek.hands[pid]?.length ?? 0);
+        return `
+          <span class="player-chip ${isTurn ? 'active-turn' : ''} ${!alive ? 'eliminated' : ''}">
+            <span class="player-dot" style="background:${p?.color || '#277e8c'}"></span>
+            <span>${escapeHTML(p?.name || 'Player')}</span>
+            <span class="player-score-badge">${alive ? cnt : 'BOOM'}</span>
+          </span>
+        `;
+      }).join('');
+
+      const panel = $('ek-panel');
+      if (ek.seatIds.length < 2) {
+        panel.innerHTML = `<div style="text-align:center; padding:8px;"><strong>Add at least 2 players on the Shelf to play Exploding Kittens!</strong></div>`;
+        return;
+      }
+
+      if (ek.phase === 'gameover') {
+        const w = state.players.find(p => p.id === ek.winnerId);
+        panel.innerHTML = `
+          <div class="score-banner">
+            <strong style="font-size:1.15rem;">${escapeHTML(w?.name || 'Survivor')} Survived &amp; Won!</strong>
+          </div>
+          ${isHostOrOffline() ? '<button class="btn btn-primary btn-block" id="btn-ek-new">Deal New Game</button>' : '<div class="muted" style="text-align:center;">Waiting for host...</div>'}
+        `;
+        const nb = $('btn-ek-new');
+        if (nb) nb.onclick = startEkGame;
+        return;
+      }
+
+      // Nope Window
+      if (ek.phase === 'nope_window' && ek.pendingAction) {
+        const act = ek.pendingAction;
+        const cancelled = act.nopeCount % 2 === 1;
+        const myHand = isOffline ? [] : (ek.hands[myId] || []);
+        const iHaveNope = !isOffline && myHand.some(c => c.type === 'nope') && ek.aliveIds.includes(myId);
+        const offlineNopeHolders = isOffline
+          ? ek.aliveIds.filter(pid => (ek.hands[pid] || []).some(c => c.type === 'nope'))
+          : [];
+
+        panel.innerHTML = `
+          <div style="text-align:center;">
+            <strong>${escapeHTML(act.byName)} played ${escapeHTML(act.label)}</strong>
+            <div class="muted" style="margin-top:3px;">Status: <strong>${cancelled ? 'NOPED (Cancelled)' : 'Active'}</strong></div>
+          </div>
+          ${!isOffline && iHaveNope ? '<button class="btn btn-danger btn-block" id="btn-ek-nope-me">Play NOPE!</button>' : ''}
+          ${isOffline && offlineNopeHolders.length ? `
+            <div class="btn-row">
+              ${offlineNopeHolders.map(pid => {
+                const p = state.players.find(x => x.id === pid);
+                return `<button class="btn btn-danger btn-sm" data-ek-offline-nope="${pid}">${escapeHTML(p?.name || 'Player')}: Play NOPE!</button>`;
+              }).join('')}
+            </div>
+          ` : ''}
+          ${isHostOrOffline() ? '<button class="btn btn-success btn-block" id="btn-ek-resolve">Continue / Resolve</button>' : '<div class="muted" style="text-align:center;">Waiting for host to resolve (or play a Nope!)...</div>'}
+        `;
+        const nm = $('btn-ek-nope-me');
+        if (nm) nm.onclick = () => ekPlayNope(myId);
+        panel.querySelectorAll('[data-ek-offline-nope]').forEach(btn => {
+          btn.onclick = () => ekPlayNope(btn.dataset.ekOfflineNope);
+        });
+        const resBtn = $('btn-ek-resolve');
+        if (resBtn) resBtn.onclick = ekResolvePendingAction;
+        return;
+      }
+
+      // Defuse: Secretly insert Kitten back into Draw Pile
+      if (ek.phase === 'defuse_insert') {
+        const defP = state.players.find(p => p.id === ek.defusingPlayerId);
+        const isMeDefusing = isOffline || myId === ek.defusingPlayerId;
+        panel.innerHTML = isMeDefusing ? `
+          <div class="score-banner">
+            <strong>Defused! Hide the Exploding Kitten back in the deck</strong>
+            <div class="muted" style="margin-top:3px;">Choose secretly where to slide it (${ek.deckCount} cards in pile):</div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-danger btn-sm" data-ek-pos="top">Top (1st)</button>
+            <button class="btn btn-secondary btn-sm" data-ek-pos="2nd">2nd Down</button>
+            <button class="btn btn-secondary btn-sm" data-ek-pos="3rd">3rd Down</button>
+            <button class="btn btn-secondary btn-sm" data-ek-pos="random">Random</button>
+            <button class="btn btn-blue btn-sm" data-ek-pos="bottom">Bottom</button>
+          </div>
+        ` : `<div style="text-align:center; padding:8px;"><strong>${escapeHTML(defP?.name || 'Player')} defused the Kitten and is hiding it back in the deck...</strong></div>`;
+        panel.querySelectorAll('[data-ek-pos]').forEach(btn => {
+          btn.onclick = () => ekInsertKitten(ek.defusingPlayerId, btn.dataset.ekPos);
+        });
+        return;
+      }
+
+      // See the Future (Top 3 cards)
+      if (ek.phase === 'future_peek') {
+        const isMeViewer = isOffline || myId === ek.futureViewerId;
+        const vp = state.players.find(p => p.id === ek.futureViewerId);
+        panel.innerHTML = isMeViewer ? `
+          <div style="text-align:center;">
+            <strong>See the Future — Top 3 Cards (1st = Next Draw)</strong>
+          </div>
+          <div class="ek-hand">
+            ${ek.futureCards.map((c, i) => `
+              <div class="ek-card" style="background:${EK_CARDS[c.type]?.bg || '#444'}; cursor:default;">
+                <small>#${i + 1} ${i === 0 ? '(TOP)' : ''}</small>
+                <span style="font-size:0.84rem;">${escapeHTML(EK_CARDS[c.type]?.name || c.type)}</span>
+              </div>
+            `).join('')}
+          </div>
+          <button class="btn btn-blue btn-block" id="btn-ek-future-done">Hide &amp; Continue Turn</button>
+        ` : `<div style="text-align:center; padding:8px;"><strong>${escapeHTML(vp?.name || 'Player')} is peeking at the top 3 cards...</strong></div>`;
+        const fd = $('btn-ek-future-done');
+        if (fd) fd.onclick = ekFinishFuturePeek;
+        return;
+      }
+
+      // Favor: Target chooses 1 card to give
+      if (ek.phase === 'favor_give') {
+        const tp = state.players.find(p => p.id === ek.favorTargetId);
+        const rp = state.players.find(p => p.id === ek.favorRequesterId);
+        const isMeTarget = isOffline || myId === ek.favorTargetId;
+        if (isOffline && !ek.offlineHandVisible) {
+          panel.innerHTML = `
+            <div class="privacy-box">
+              <strong>Pass phone to ${escapeHTML(tp?.name || 'Player')}</strong>
+              <span class="muted">${escapeHTML(rp?.name || 'Player')} played Favor — choose 1 card to give them.</span>
+              <button class="btn btn-blue" id="btn-ek-show-hand">Show My Hand</button>
+            </div>
+          `;
+          $('btn-ek-show-hand').onclick = () => { ek.offlineHandVisible = true; Sound.tap(); renderEk(); };
+          return;
+        }
+        const tHand = ek.hands[ek.favorTargetId] || [];
+        panel.innerHTML = isMeTarget ? `
+          <div style="text-align:center;">
+            <strong>${escapeHTML(tp?.name || 'Your')}: Tap 1 card to give to ${escapeHTML(rp?.name || 'Player')}</strong>
+          </div>
+          <div class="ek-hand">
+            ${tHand.map(c => renderEkCardBtn(c, false, 'data-ek-favor-give')).join('')}
+          </div>
+        ` : `<div style="text-align:center; padding:8px;"><strong>Waiting for ${escapeHTML(tp?.name || 'Player')} to choose a card for ${escapeHTML(rp?.name || 'Player')}...</strong></div>`;
+        panel.querySelectorAll('[data-ek-favor-give]').forEach(btn => {
+          btn.onclick = () => ekFavorGiveCard(ek.favorTargetId, btn.dataset.ekFavorGive);
+        });
+        return;
+      }
+
+      // Normal Playing Phase
+      if (isOffline && !ek.offlineHandVisible) {
+        panel.innerHTML = `
+          <div class="privacy-box">
+            <strong>Pass phone to ${escapeHTML(activePlayer?.name || 'Player')}</strong>
+            <span class="muted">Play action cards/combos, then Draw to end your turn.</span>
+            <button class="btn btn-primary" id="btn-ek-show-hand">Show My Hand (${ek.handCounts[activePid] || 0} cards)</button>
+          </div>
+        `;
+        $('btn-ek-show-hand').onclick = () => { ek.offlineHandVisible = true; Sound.tap(); renderEk(); };
+        return;
+      }
+
+      const viewerId = isOffline ? activePid : myId;
+      const isMyTurn = isOffline || viewerId === activePid;
+      const hand = ek.hands[viewerId] || [];
+      const selCards = hand.filter(c => ek.selectedIds.includes(c.id));
+      const validSel = ekValidateSelection(selCards);
+      const otherTargets = ek.aliveIds.filter(id => id !== viewerId && (ek.handCounts[id] || 0) > 0);
+
+      panel.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <strong style="font-size:0.9rem;">${isMyTurn ? `${escapeHTML(activePlayer?.name || 'Your')}'s Turn` : `Waiting for ${escapeHTML(activePlayer?.name || 'player')}...`}</strong>
+          ${ek.selectedIds.length ? '<button class="btn btn-secondary btn-sm" id="btn-ek-clear" style="min-height:30px; padding:3px 9px; font-size:0.75rem;">Clear</button>' : ''}
+        </div>
+        <div class="ek-hand" id="ek-hand-grid">
+          ${hand.map(c => renderEkCardBtn(c, ek.selectedIds.includes(c.id))).join('')}
+        </div>
+        ${validSel && validSel.needsTarget && isMyTurn && otherTargets.length > 1 ? `
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+            <span class="muted" style="font-size:0.78rem; font-weight:800;">Target Player:</span>
+            <select id="ek-target-select" class="input" style="width:160px; min-height:34px; padding:4px 8px; font-size:0.82rem;">
+              ${otherTargets.map(tid => `<option value="${tid}">${escapeHTML(state.players.find(p => p.id === tid)?.name || 'Player')}</option>`).join('')}
+            </select>
+          </div>
+        ` : ''}
+        <div class="muted" style="text-align:center; font-size:0.78rem; font-weight:700;">
+          ${validSel ? `Ready: ${escapeHTML(validSel.label)}` : (selCards.length ? 'Select 1 action card, 2 matching Cats, 3 of a kind, or 5 different cards' : 'Tap cards to play, or Draw to end turn')}
+        </div>
+        ${isMyTurn ? `
+          <div class="btn-row">
+            <button class="btn btn-blue btn-sm" id="btn-ek-play" ${validSel ? '' : 'disabled'}>Play Selected</button>
+            <button class="btn btn-primary" id="btn-ek-draw">Draw Card</button>
+          </div>
+        ` : ''}
+      `;
+
+      $('ek-hand-grid').onclick = (e) => {
+        const btn = e.target.closest('[data-ek-card]');
+        if (!btn) return;
+        const cid = btn.dataset.ekCard;
+        const idx = ek.selectedIds.indexOf(cid);
+        if (idx >= 0) ek.selectedIds.splice(idx, 1);
+        else if (ek.selectedIds.length < 5) ek.selectedIds.push(cid);
+        Sound.tap();
+        renderEk();
+      };
+
+      const clr = $('btn-ek-clear');
+      if (clr) clr.onclick = () => { ek.selectedIds = []; renderEk(); };
+
+      const playBtn = $('btn-ek-play');
+      if (playBtn) playBtn.onclick = () => {
+        if (!validSel) return;
+        const targetId = $('ek-target-select')?.value || otherTargets[0] || null;
+        ekPlaySelected(viewerId, [...ek.selectedIds], targetId);
+      };
+
+      const drawBtn = $('btn-ek-draw');
+      if (drawBtn) drawBtn.onclick = () => ekDrawCard(viewerId);
+    }
+
+    /* =========================================================================
        9. RENDER ALL & EVENT WIRING
        ========================================================================= */
     function renderAll() {
@@ -8275,6 +9248,7 @@
       if (state.view === 'stud') renderStud();
       if (state.view === 'blackjack') renderBlackjack();
       if (state.view === 'hockey') renderHockeyUI();
+      if (state.view === 'ek') renderEk();
     }
 
     function syncSettingsUI() {
@@ -8359,6 +9333,9 @@
       document.querySelectorAll('#stud-allin-seg button').forEach(b =>
         b.classList.toggle('active', b.dataset.val === (ss.allowAllIn === false ? 'no' : 'yes'))
       );
+      document.querySelectorAll('#stud-starter-seg button').forEach(b =>
+        b.classList.toggle('active', b.dataset.val === (ss.firstRoundStarter || 'low'))
+      );
 
       // Blackjack settings
       $('bj-start-money').value = state.bj.settings.startMoney;
@@ -8381,6 +9358,28 @@
       document.querySelectorAll('#hockey-speed-seg button').forEach(b =>
         b.classList.toggle('active', b.dataset.val === (hs.speed || 'normal'))
       );
+
+      // Exploding Kittens settings
+      document.querySelectorAll('#ek-kittens-mode-seg button').forEach(b =>
+        b.classList.toggle('active', b.dataset.val === (state.ek.settings.kittenMode || 'standard'))
+      );
+
+      // Populate Host Give Money dropdowns for Big 2, Five-Card Stud, and Blackjack
+      const fillGiveSelect = (selId, moneyMap) => {
+        const sel = $(selId);
+        if (!sel) return;
+        const prev = sel.value;
+        const opts = [
+          `<option value="__ALL__">Everyone</option>`,
+          `<option value="__ZERO__">$0 Players Only</option>`,
+          ...state.players.map(p => `<option value="${p.id}">${escapeHTML(p.name)} (${formatMoney(moneyMap[p.id] ?? 0)})</option>`)
+        ];
+        sel.innerHTML = opts.join('');
+        if (prev && [...sel.options].some(o => o.value === prev)) sel.value = prev;
+      };
+      fillGiveSelect('big2-give-target', state.big2.money);
+      fillGiveSelect('stud-give-target', state.stud.money);
+      fillGiveSelect('bj-give-target', state.bj.money);
     }
 
     function bindEvents() {
@@ -8950,6 +9949,16 @@
         broadcastState();
       });
 
+      $('stud-starter-seg').addEventListener('click', (e) => {
+        const b = e.target.closest('button[data-val]');
+        if (!b) return;
+        state.stud.settings.firstRoundStarter = b.dataset.val;
+        saveJSON('ta_stud_settings', state.stud.settings);
+        syncSettingsUI();
+        broadcastState();
+        showToast(b.dataset.val === 'high' ? 'Highest door card starts 1st round' : 'Lowest door card starts 1st round');
+      });
+
       $('stud-river-seg').addEventListener('click', (e) => {
         const b = e.target.closest('button[data-val]');
         if (!b) return;
@@ -9077,6 +10086,72 @@
         syncSettingsUI();
         broadcastState();
       });
+
+      // ================= EXPLODING KITTENS EVENTS =================
+      $('btn-ek-settings').onclick = () => {
+        syncSettingsUI();
+        openModal('modal-ek-settings');
+      };
+
+      $('btn-ek-rules').onclick = () => {
+        $('rules-modal-title').textContent = 'How to Play Exploding Kittens';
+        $('rules-modal-body').innerHTML = `
+          <p><strong>Goal:</strong> Don't explode! Be the last player standing.</p>
+          <p><strong>Your Turn:</strong> Play as many action cards or combos as you want (or none), then <strong>Draw a Card</strong> to end your turn.</p>
+          <p><strong>Key Cards:</strong> <strong>Defuse</strong> saves you from an Exploding Kitten and lets you secretly hide it anywhere in the deck. <strong>Skip</strong> ends 1 turn without drawing. <strong>Attack ×2</strong> forces the next player to take 2 turns (stacks!). <strong>Nope</strong> cancels any action card or combo (except Kittens/Defuse). <strong>See Future</strong> peeks at the top 3 cards. <strong>Favor</strong> takes 1 card from another player.</p>
+          <p><strong>Combos:</strong> Play <strong>2 matching Cat cards</strong> (or 3 of a kind) to steal a random card, or <strong>5 different cards</strong> to take a card from the discard pile!</p>
+        `;
+        openModal('modal-rules');
+      };
+
+      $('ek-kittens-mode-seg').addEventListener('click', (e) => {
+        const b = e.target.closest('button[data-val]');
+        if (!b) return;
+        state.ek.settings.kittenMode = b.dataset.val;
+        saveJSON('ta_ek_settings', state.ek.settings);
+        syncSettingsUI();
+        if (isHostOrOffline()) {
+          startEkGame();
+          showToast(b.dataset.val === 'all' ? 'All 4 Kittens shuffled in!' : 'Standard (Players - 1) Kittens dealt!');
+        }
+      });
+
+      $('btn-ek-reset').onclick = () => {
+        startEkGame();
+        closeModal('modal-ek-settings');
+        showToast('Exploding Kittens re-dealt');
+      };
+
+      const hostGiveMoney = (gameKey, targetSelId, amtInputId) => {
+        if (!isHostOrOffline()) return showToast('Only the host can give money');
+        const amt = Math.round((Number($(amtInputId)?.value) || 0) * 100) / 100;
+        if (amt <= 0) return showToast('Enter an amount above $0');
+        const target = $(targetSelId)?.value || '__ALL__';
+        const moneyMap = state[gameKey].money;
+        let recipients = [];
+        if (target === '__ALL__') {
+          recipients = state.players;
+        } else if (target === '__ZERO__') {
+          recipients = state.players.filter(p => (moneyMap[p.id] ?? 0) <= 0);
+          if (!recipients.length) return showToast('No players currently at $0');
+        } else {
+          const p = state.players.find(x => x.id === target);
+          if (p) recipients = [p];
+        }
+        recipients.forEach(p => {
+          moneyMap[p.id] = Math.round(((moneyMap[p.id] ?? 0) + amt) * 100) / 100;
+        });
+        Sound.win();
+        syncSettingsUI();
+        renderAll();
+        broadcastState();
+        const label = target === '__ALL__' ? 'everyone' : (target === '__ZERO__' ? `${recipients.length} broke player(s)` : recipients[0]?.name);
+        showToast(`Gave ${formatMoney(amt)} to ${label}!`);
+      };
+
+      $('btn-big2-give').onclick = () => hostGiveMoney('big2', 'big2-give-target', 'big2-give-amt');
+      $('btn-stud-give').onclick = () => hostGiveMoney('stud', 'stud-give-target', 'stud-give-amt');
+      $('btn-bj-give').onclick = () => hostGiveMoney('bj', 'bj-give-target', 'bj-give-amt');
 
       // Online/offline browser listeners
       window.addEventListener('online', updateNetUI);
